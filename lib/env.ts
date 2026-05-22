@@ -1,0 +1,31 @@
+import { z } from "zod";
+
+const envSchema = z.object({
+  APP_URL: z.string().url(),
+  DATABASE_URL: z.string().min(1),
+  NEXT_PUBLIC_STACK_PROJECT_ID: z.string().min(1),
+  NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY: z.string().min(1),
+  STACK_SECRET_SERVER_KEY: z.string().min(32),
+  STACK_ADMIN_EMAILS: z.string().optional(),
+});
+
+const parsed = envSchema.safeParse({
+  APP_URL: process.env.APP_URL,
+  DATABASE_URL: process.env.DATABASE_URL,
+  NEXT_PUBLIC_STACK_PROJECT_ID: process.env.NEXT_PUBLIC_STACK_PROJECT_ID,
+  NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY:
+    process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
+  STACK_SECRET_SERVER_KEY: process.env.STACK_SECRET_SERVER_KEY,
+  STACK_ADMIN_EMAILS: process.env.STACK_ADMIN_EMAILS,
+});
+
+if (!parsed.success) {
+  throw new Error(
+    `Ungueltige Konfiguration: ${parsed.error.issues
+      .map((issue) => issue.path.join("."))
+      .join(", ")}`,
+  );
+}
+
+export const env = parsed.data;
+export const appOrigin = new URL(env.APP_URL).origin;
