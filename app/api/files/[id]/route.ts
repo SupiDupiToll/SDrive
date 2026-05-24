@@ -3,12 +3,18 @@ import { getFileAccess, resolveShareLink } from "@/lib/drive";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { deleteStoredFile } from "@/lib/storage";
-import { deleteFileOnStreamshare } from "@/lib/streamshare";
+import { rejectCrossOrigin } from "@/lib/request-security";
+import { buildStreamshareDownloadLink, deleteFileOnStreamshare } from "@/lib/streamshare";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 async function saveUploadedFile(request: Request, id: string) {
+  const crossOrigin = rejectCrossOrigin(request);
+  if (crossOrigin) {
+    return crossOrigin;
+  }
+
   const user = await getCurrentUser();
 
   if (!user) {
@@ -31,13 +37,12 @@ async function saveUploadedFile(request: Request, id: string) {
     | {
         name?: string;
         size?: number;
-        mimeType?: string | null;
-        encryptionKey?: string;
-        iv?: string;
-        storageKey?: string | null;
-        deletionToken?: string | null;
-        downloadLink?: string | null;
-      }
+      mimeType?: string | null;
+      encryptionKey?: string;
+      iv?: string;
+      storageKey?: string | null;
+      deletionToken?: string | null;
+    }
     | null;
   const name = String(body?.name ?? access.file.name).trim();
   const size = Number(body?.size ?? access.file.size);
@@ -47,24 +52,15 @@ async function saveUploadedFile(request: Request, id: string) {
   const iv = String(body?.iv ?? "").trim();
   const storageKey = String(body?.storageKey ?? "").trim() || null;
   const deletionToken = String(body?.deletionToken ?? "").trim() || null;
-  const downloadLink = String(body?.downloadLink ?? "").trim() || null;
 
-  if (!name || !encryptionKey || !iv || !downloadLink || !deletionToken) {
+  if (!name || !encryptionKey || !iv || !deletionToken) {
     return NextResponse.json(
       { error: "Unvollstaendige Speicher-Daten." },
       { status: 400 },
     );
   }
 
-  const resolvedStorageKey = storageKey ?? (() => {
-    try {
-      const url = new URL(downloadLink);
-      const parts = url.pathname.split("/").filter(Boolean);
-      return parts[parts.length - 1] || null;
-    } catch {
-      return null;
-    }
-  })();
+  const resolvedStorageKey = storageKey ?? null;
 
   if (!resolvedStorageKey) {
     return NextResponse.json(
@@ -73,13 +69,15 @@ async function saveUploadedFile(request: Request, id: string) {
     );
   }
 
+  const resolvedDownloadLink = buildStreamshareDownloadLink(resolvedStorageKey);
+
   const updated = await prisma.driveFile.update({
     where: { id },
     data: {
       name,
       storageKey: resolvedStorageKey,
       deletionToken,
-      downloadLink,
+      downloadLink: resolvedDownloadLink,
       size: Number.isFinite(size) ? Math.max(0, Math.floor(size)) : access.file.size,
       mimeType,
       encryptionKey,
@@ -139,10 +137,15 @@ export async function GET(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    const crossOrigin = rejectCrossOrigin(request);
+    if (crossOrigin) {
+      return crossOrigin;
+    }
+
     const { id } = await context.params;
     const user = await getCurrentUser();
 

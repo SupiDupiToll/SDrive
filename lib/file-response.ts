@@ -1,5 +1,6 @@
 import { webcrypto } from "node:crypto";
 import { NextResponse } from "next/server";
+import { STREAMSHARE_BASE } from "@/lib/streamshare";
 
 type FilePayload = {
   storageKey: string;
@@ -36,6 +37,25 @@ function isChunkedPayload(bytes: Uint8Array) {
     CHUNKED_MAGIC.every((value, index) => bytes[index] === value) &&
     bytes[4] === 1
   );
+}
+
+function isSafeStreamshareDownloadLink(
+  downloadLink: string | null | undefined,
+): downloadLink is string {
+  if (!downloadLink) {
+    return false;
+  }
+
+  try {
+    const url = new URL(downloadLink);
+    return (
+      url.origin === STREAMSHARE_BASE &&
+      url.pathname.startsWith("/download/") &&
+      url.pathname.split("/").filter(Boolean).length >= 2
+    );
+  } catch {
+    return false;
+  }
 }
 
 type ChunkRecord = {
@@ -128,8 +148,9 @@ export async function createDecryptedFileResponse(
 }
 
 async function loadEncryptedFile(file: FilePayload) {
-  if (file.downloadLink) {
-    const response = await fetch(file.downloadLink, { cache: "no-store" });
+  const downloadLink = file.downloadLink;
+  if (isSafeStreamshareDownloadLink(downloadLink)) {
+    const response = await fetch(downloadLink, { cache: "no-store" });
     if (!response.ok) {
       throw new Error(
         `Datei konnte nicht von Streamshare geladen werden (${response.status}).`,

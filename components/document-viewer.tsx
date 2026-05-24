@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { LoadingSpinner } from "@/components/loading-spinner";
 import { isMicrosoftOfficeViewerSupportedFile } from "@/lib/file-types";
 
 type OfficeFile = {
@@ -162,7 +163,7 @@ export default function DocumentViewer({
                   </button>
                 </div>
               ) : (
-                "Microsoft Office Online Viewer wird geladen..."
+                <LoadingSpinner label="Datei wird geladen" />
               )}
             </div>
           ) : error ? (

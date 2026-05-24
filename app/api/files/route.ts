@@ -3,23 +3,11 @@ import { listAccessibleFiles } from "@/lib/drive";
 import { getCurrentUser, requireUser } from "@/lib/auth";
 import { ensureUploadWithinLimit } from "@/lib/limits";
 import { prisma } from "@/lib/prisma";
+import { rejectCrossOrigin } from "@/lib/request-security";
+import { buildStreamshareDownloadLink } from "@/lib/streamshare";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function extractStreamshareIdentifier(downloadLink: string | null) {
-  if (!downloadLink) {
-    return null;
-  }
-
-  try {
-    const url = new URL(downloadLink);
-    const parts = url.pathname.split("/").filter(Boolean);
-    return parts[parts.length - 1] || null;
-  } catch {
-    return null;
-  }
-}
 
 export async function GET() {
   try {
@@ -39,6 +27,11 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const crossOrigin = rejectCrossOrigin(request);
+    if (crossOrigin) {
+      return crossOrigin;
+    }
+
     const user = await requireUser();
     const body = (await request.json().catch(() => null)) as
       | {
@@ -49,7 +42,6 @@ export async function POST(request: NextRequest) {
           iv?: string;
           storageKey?: string | null;
           deletionToken?: string | null;
-          downloadLink?: string | null;
           folderId?: string | null;
         }
       | null;
@@ -61,10 +53,9 @@ export async function POST(request: NextRequest) {
     const iv = String(body?.iv ?? "").trim();
     const storageKey = String(body?.storageKey ?? "").trim() || null;
     const deletionToken = String(body?.deletionToken ?? "").trim() || null;
-    const downloadLink = String(body?.downloadLink ?? "").trim() || null;
     const folderId = String(body?.folderId ?? "").trim() || null;
 
-    if (!name || !encryptionKey || !iv || !downloadLink || !deletionToken) {
+    if (!name || !encryptionKey || !iv || !deletionToken) {
       return NextResponse.json(
         { error: "Unvollstaendige Upload-Daten." },
         { status: 400 },
@@ -86,7 +77,7 @@ export async function POST(request: NextRequest) {
 
     await ensureUploadWithinLimit(user.id, Number.isFinite(size) ? Math.max(0, Math.floor(size)) : 0);
 
-    const resolvedStorageKey = storageKey ?? extractStreamshareIdentifier(downloadLink);
+    const resolvedStorageKey = storageKey ?? null;
 
     if (!resolvedStorageKey) {
       return NextResponse.json(
@@ -95,13 +86,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const resolvedDownloadLink = buildStreamshareDownloadLink(resolvedStorageKey);
+
     const created = await prisma.driveFile.create({
       data: {
         ownerId: user.id,
         name,
         storageKey: resolvedStorageKey,
         deletionToken,
-        downloadLink,
+        downloadLink: resolvedDownloadLink,
         size: Number.isFinite(size) ? Math.max(0, Math.floor(size)) : 0,
         mimeType,
         encryptionKey,

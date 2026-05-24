@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
+import { CustomVideoPlayer } from "@/components/custom-video-player";
+import { LoadingSpinner } from "@/components/loading-spinner";
 import {
   canPreviewFile,
   isAudioLikeFile,
@@ -114,8 +116,8 @@ export function SharePreview({
   if (officeLike) {
     if (!viewerUrl) {
       return (
-        <div className="viewer-empty">
-          <p>Vorschau wird geladen...</p>
+        <div className="viewer-empty viewer-loading-shell">
+          <LoadingSpinner label="Vorschau wird geladen" />
         </div>
       );
     }
@@ -143,8 +145,8 @@ export function SharePreview({
     }
 
     return (
-      <div className="viewer-empty">
-        <p>Vorschau wird geladen...</p>
+      <div className="viewer-empty viewer-loading-shell">
+        <LoadingSpinner label="Vorschau wird geladen" />
       </div>
     );
   }
@@ -169,17 +171,7 @@ export function SharePreview({
   }
 
   if (videoLike) {
-    return (
-      <div className="share-preview-media-shell">
-        <video
-          className="share-preview-media"
-          controls
-          playsInline
-          preload="metadata"
-          src={previewUrl}
-        />
-      </div>
-    );
+    return <CustomVideoPlayer className="share-preview-video" src={previewUrl} title={file.name} />;
   }
 
   if (audioLike) {

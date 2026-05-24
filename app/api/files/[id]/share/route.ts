@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { createShareLink } from "@/lib/drive";
 import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
+import { rejectCrossOrigin } from "@/lib/request-security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,6 +26,11 @@ export async function POST(
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    const crossOrigin = rejectCrossOrigin(request);
+    if (crossOrigin) {
+      return crossOrigin;
+    }
+
     const user = await requireUser();
     const { id: fileId } = await context.params;
     const file = await prisma.driveFile.findUnique({ where: { id: fileId } });

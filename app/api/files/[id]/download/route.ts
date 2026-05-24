@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getFileAccess, resolveShareLink } from "@/lib/drive";
 import { createDecryptedFileResponse } from "@/lib/file-response";
+import { buildStreamshareDownloadLink } from "@/lib/streamshare";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,7 +42,7 @@ export async function GET(
         mode: "client",
         name: file.name,
         mimeType: file.mimeType,
-        downloadLink: file.downloadLink,
+        downloadLink: buildStreamshareDownloadLink(file.storageKey),
         encryptionKey: file.encryptionKey,
         iv: file.iv,
       });

@@ -1,15 +1,21 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { rejectCrossOrigin } from "@/lib/request-security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    const crossOrigin = rejectCrossOrigin(request);
+    if (crossOrigin) {
+      return crossOrigin;
+    }
+
     const user = await requireUser();
     const { id } = await context.params;
 

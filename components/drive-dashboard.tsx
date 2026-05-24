@@ -4,6 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { CustomVideoPlayer } from "@/components/custom-video-player";
+import { LoadingSpinner } from "@/components/loading-spinner";
 import { LogoutButton } from "@/components/logout-button";
 import { encryptFile } from "@/lib/file-crypto";
 import {
@@ -553,7 +555,6 @@ export function DriveDashboard({
             iv: encrypted.iv,
             storageKey: streamshare.fileIdentifier,
             deletionToken: streamshare.deletionToken,
-            downloadLink: streamshare.downloadLink,
             folderId: resolvedFolderId,
           }),
         });
@@ -745,7 +746,6 @@ export function DriveDashboard({
             iv: encrypted.iv,
             storageKey: streamshare.fileIdentifier,
             deletionToken: streamshare.deletionToken,
-            downloadLink: streamshare.downloadLink,
           }),
         });
 
@@ -1540,11 +1540,14 @@ export function DriveDashboard({
                     value={editorText}
                     onChange={(event) => setEditorText(event.target.value)}
                   />
+                  {editorLoading ? (
+                    <div className="viewer-loading-shell viewer-loading-shell-overlay">
+                      <LoadingSpinner label="Datei wird geladen" />
+                    </div>
+                  ) : null}
                   <div className="text-editor-footer">
                     <span>
-                      {editorLoading
-                        ? "Lade Datei..."
-                        : `${editorText.length} Zeichen · ${formatBytes(
+                      {`${editorText.length} Zeichen · ${formatBytes(
                             new TextEncoder().encode(editorText).byteLength,
                           )}`}
                     </span>
@@ -1574,15 +1577,7 @@ export function DriveDashboard({
                       />
                     </div>
                   ) : isVideoLikeFile(selectedFile) ? (
-                    <div className="viewer-media-shell">
-                      <video
-                        className="viewer-media"
-                        controls
-                        playsInline
-                        preload="metadata"
-                        src={previewUrl}
-                      />
-                    </div>
+                    <CustomVideoPlayer src={previewUrl} title={selectedFile.name} />
                   ) : isAudioLikeFile(selectedFile) ? (
                     <div className="viewer-media-shell viewer-media-shell-audio">
                       <audio

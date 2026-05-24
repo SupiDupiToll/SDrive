@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { ensureFolderWithinLimit } from "@/lib/limits";
 import { prisma } from "@/lib/prisma";
+import { rejectCrossOrigin } from "@/lib/request-security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +15,11 @@ const createFolderSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    const crossOrigin = rejectCrossOrigin(request);
+    if (crossOrigin) {
+      return crossOrigin;
+    }
+
     const user = await requireUser();
     const parsed = createFolderSchema.safeParse(await request.json().catch(() => null));
 

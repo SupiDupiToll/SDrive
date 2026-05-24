@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { listAdminUsers, upsertUserLimit } from "@/lib/limits";
+import { rejectCrossOrigin } from "@/lib/request-security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,6 +29,11 @@ export async function GET() {
 
 export async function PATCH(request: NextRequest) {
   try {
+    const crossOrigin = rejectCrossOrigin(request);
+    if (crossOrigin) {
+      return crossOrigin;
+    }
+
     await requireAdmin();
     const parsed = limitSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {

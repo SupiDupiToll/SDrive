@@ -1,4 +1,4 @@
-const STREAMSHARE_BASE = "https://streamshare.wireway.ch";
+export const STREAMSHARE_BASE = "https://streamshare.wireway.ch";
 
 type JsonLike = Record<string, unknown>;
 
@@ -70,6 +70,10 @@ function toWebSocketUploadUrl(uploadUrl: string) {
   }
 
   return `wss://streamshare.wireway.ch/api/upload/${encodeURIComponent(uploadUrl)}`;
+}
+
+export function buildStreamshareDownloadLink(fileIdentifier: string) {
+  return `${STREAMSHARE_BASE}/download/${encodeURIComponent(fileIdentifier)}`;
 }
 
 async function createUploadSlot(fileName: string) {
