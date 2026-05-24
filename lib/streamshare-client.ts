@@ -165,10 +165,8 @@ async function uploadEncryptedToStreamshareWithProgress(
 
   await new Promise<void>((resolve, reject) => {
     let settled = false;
-    let sent = false;
     const timeoutMs = 30000;
-    const chunkSize = 256 * 1024;
-    const yieldThreshold = 1024 * 1024;
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
 
     const socket = new WebSocket(wsUrl);
 
@@ -176,6 +174,10 @@ async function uploadEncryptedToStreamshareWithProgress(
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
       if (socket.readyState === WebSocket.OPEN) {
         try {
           socket.close(1000, "done");
@@ -191,33 +193,6 @@ async function uploadEncryptedToStreamshareWithProgress(
       }
     };
 
-    const sendChunks = async () => {
-      let sentBytes = 0;
-      let nextYieldAt = yieldThreshold;
-
-      for (let offset = 0; offset < payload.length; offset += chunkSize) {
-        if (settled) {
-          return;
-        }
-
-        if (socket.readyState !== WebSocket.OPEN) {
-          throw new Error("WebSocket-Verbindung ist nicht offen.");
-        }
-
-        const chunk = payload.slice(offset, Math.min(offset + chunkSize, payload.length));
-        socket.send(chunk);
-        sentBytes += chunk.byteLength;
-        onProgress?.({ sentBytes, totalBytes: payload.length });
-
-        if (sentBytes >= nextYieldAt) {
-          nextYieldAt += yieldThreshold;
-          await new Promise<void>((resolve) => setTimeout(resolve, 0));
-        }
-      }
-
-      sent = true;
-    };
-
     const timer = setTimeout(() => {
       finalize(
         new Error("WebSocket-Upload zu Streamshare hat ein Timeout erreicht."),
@@ -225,7 +200,22 @@ async function uploadEncryptedToStreamshareWithProgress(
     }, timeoutMs);
 
     socket.addEventListener("open", () => {
-      void sendChunks().catch((error) => {
+      try {
+        socket.send(payload);
+        onProgress?.({ sentBytes: 0, totalBytes: payload.length });
+
+        pollTimer = setInterval(() => {
+          if (settled) {
+            return;
+          }
+
+          const sentBytes = Math.max(
+            0,
+            payload.length - socket.bufferedAmount,
+          );
+          onProgress?.({ sentBytes, totalBytes: payload.length });
+        }, 120);
+      } catch (error) {
         const message =
           error instanceof Error ? error.message : "Senden fehlgeschlagen.";
         finalize(
@@ -233,7 +223,7 @@ async function uploadEncryptedToStreamshareWithProgress(
             `WebSocket-Upload konnte nicht gesendet werden: ${message}`,
           ),
         );
-      });
+      }
     });
 
     socket.addEventListener("message", (event) => {
@@ -272,7 +262,8 @@ async function uploadEncryptedToStreamshareWithProgress(
     socket.addEventListener("close", (event) => {
       if (settled) return;
 
-      if (sent && (event.code === 1000 || event.code === 1001)) {
+      if (event.code === 1000 || event.code === 1001) {
+        onProgress?.({ sentBytes: payload.length, totalBytes: payload.length });
         finalize();
         return;
       }
