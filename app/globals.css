@@ -1951,6 +1951,43 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
     monospace;
 }
 
+.rich-text-preview {
+  min-height: 100%;
+  padding: 28px 30px;
+  overflow: auto;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(27, 46, 84, 0.08);
+  color: var(--text-strong);
+  line-height: 1.65;
+  font-family:
+    "Georgia",
+    "Iowan Old Style",
+    "Palatino Linotype",
+    "Times New Roman",
+    serif;
+}
+
+.rich-text-preview p {
+  margin: 0 0 1em;
+}
+
+.rich-text-preview p:last-child {
+  margin-bottom: 0;
+}
+
+.rich-text-preview br {
+  line-height: 1.5;
+}
+
+.viewer-richtext {
+  height: 100%;
+}
+
+.share-preview-richtext {
+  height: clamp(280px, 52vh, 680px);
+}
+
 .drive-dark .share-preview-frame,
 .drive-dark .share-preview-image-shell,
 .drive-dark .share-preview-text {
@@ -1959,6 +1996,12 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
 }
 
 .drive-dark .share-preview-text {
+  color: var(--text-strong);
+}
+
+.drive-dark .rich-text-preview {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
   color: var(--text-strong);
 }
 

@@ -41,6 +41,16 @@ export function isTextLikeFile(file: FileLike) {
   );
 }
 
+export function isRichTextLikeFile(file: FileLike) {
+  const mime = file.mimeType?.toLowerCase() ?? "";
+  const name = getLowerName(file);
+
+  return (
+    mime.includes("rtf") ||
+    name.endsWith(".rtf")
+  );
+}
+
 export function isImageLikeFile(file: FileLike) {
   return (file.mimeType?.toLowerCase() ?? "").startsWith("image/");
 }
@@ -111,7 +121,8 @@ export function canPreviewFile(file: FileLike) {
     isVideoLikeFile(file) ||
     isAudioLikeFile(file) ||
     isPdfLikeFile(file) ||
-    isTextLikeFile(file)
+    isTextLikeFile(file) ||
+    isRichTextLikeFile(file)
   );
 }
 
@@ -133,6 +144,10 @@ export function getFileTypeLabel(file: FileLike) {
 
   if (isAudioLikeFile(file)) {
     return "Audio";
+  }
+
+  if (isRichTextLikeFile(file)) {
+    return "RTF";
   }
 
   if (mime.includes("spreadsheet") || name.endsWith(".xlsx") || name.endsWith(".ods") || name.endsWith(".csv")) {

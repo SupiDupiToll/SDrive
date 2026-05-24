@@ -41,6 +41,10 @@ function getShareTypeLabel(mimeType: string | null, name: string) {
     lowerName.endsWith(".odt") ||
     lowerName.endsWith(".rtf")
   ) {
+    if (lowerName.endsWith(".rtf") || mime.includes("rtf")) {
+      return "RTF";
+    }
+
     return "Dokument";
   }
 

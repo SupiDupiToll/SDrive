@@ -4,11 +4,13 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { CustomVideoPlayer } from "@/components/custom-video-player";
 import { LoadingSpinner } from "@/components/loading-spinner";
+import { RichTextPreview } from "@/components/rich-text-preview";
 import {
   canPreviewFile,
   isAudioLikeFile,
   isImageLikeFile,
   isMicrosoftOfficeViewerSupportedFile,
+  isRichTextLikeFile,
   isVideoLikeFile,
   isTextLikeFile,
 } from "@/lib/file-types";
@@ -37,6 +39,7 @@ export function SharePreview({
     [file],
   );
   const textLike = useMemo(() => isTextLikeFile(file), [file]);
+  const richTextLike = useMemo(() => isRichTextLikeFile(file), [file]);
   const imageLike = useMemo(() => isImageLikeFile(file), [file]);
   const videoLike = useMemo(() => isVideoLikeFile(file), [file]);
   const audioLike = useMemo(() => isAudioLikeFile(file), [file]);
@@ -70,7 +73,7 @@ export function SharePreview({
           throw new Error("Vorschau konnte nicht geladen werden.");
         }
 
-        if (textLike) {
+        if (textLike || richTextLike) {
           const text = await response.text();
           if (!active) {
             return;
@@ -111,7 +114,7 @@ export function SharePreview({
         return null;
       });
     };
-  }, [canPreview, file.id, officeLike, textLike, token]);
+  }, [canPreview, file.id, officeLike, richTextLike, textLike, token]);
 
   if (officeLike) {
     if (!viewerUrl) {
@@ -140,8 +143,12 @@ export function SharePreview({
   }
 
   if (loading || !previewUrl) {
-    if (textLike && textContent) {
+    if (textLike) {
       return <pre className="share-preview-text">{textContent}</pre>;
+    }
+
+    if (richTextLike) {
+      return <RichTextPreview className="share-preview-richtext" content={textContent} />;
     }
 
     return (
@@ -153,6 +160,10 @@ export function SharePreview({
 
   if (textLike) {
     return <pre className="share-preview-text">{textContent}</pre>;
+  }
+
+  if (richTextLike) {
+    return <RichTextPreview className="share-preview-richtext" content={textContent} />;
   }
 
   if (imageLike) {

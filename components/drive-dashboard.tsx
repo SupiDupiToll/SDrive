@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { CustomVideoPlayer } from "@/components/custom-video-player";
 import { LoadingSpinner } from "@/components/loading-spinner";
+import { RichTextPreview } from "@/components/rich-text-preview";
 import { LogoutButton } from "@/components/logout-button";
 import { encryptFile } from "@/lib/file-crypto";
 import {
@@ -19,6 +20,7 @@ import {
   isImageLikeFile,
   isMicrosoftOfficeViewerSupportedFile,
   isPdfLikeFile,
+  isRichTextLikeFile,
   isVideoLikeFile,
   isTextLikeFile,
 } from "@/lib/file-types";
@@ -82,6 +84,8 @@ type UploadStatus = {
   fileName: string;
   sentBytes: number;
   totalBytes: number;
+  fileIndex: number;
+  fileCount: number;
 };
 
 type AdminUserRow = {
@@ -149,6 +153,7 @@ function getFileBadge(file: FileItem) {
   if (mime.startsWith("image/")) return "IMG";
   if (mime.startsWith("video/")) return "VID";
   if (mime.startsWith("audio/")) return "AUD";
+  if (mime.includes("rtf") || name.endsWith(".rtf")) return "RTF";
   if (mime.includes("pdf") || name.endsWith(".pdf")) return "PDF";
   if (mime.includes("spreadsheet") || name.endsWith(".xlsx") || name.endsWith(".csv")) return "SHEET";
   if (mime.includes("document") || name.endsWith(".doc") || name.endsWith(".docx")) return "DOC";
@@ -280,6 +285,8 @@ export function DriveDashboard({
   const [editorText, setEditorText] = useState("");
   const [editorLoading, setEditorLoading] = useState(false);
   const [editorSaving, setEditorSaving] = useState(false);
+  const [viewerRichText, setViewerRichText] = useState("");
+  const [viewerRichTextLoading, setViewerRichTextLoading] = useState(false);
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -482,6 +489,51 @@ export function DriveDashboard({
     };
   }, [selectedFile, selectedFileRole]);
 
+  useEffect(() => {
+    let active = true;
+
+    async function loadRichTextPreview() {
+      if (!selectedFile || !isRichTextLikeFile(selectedFile)) {
+        setViewerRichText("");
+        setViewerRichTextLoading(false);
+        return;
+      }
+
+      setViewerRichTextLoading(true);
+      setViewerRichText("");
+
+      try {
+        const response = await fetch(
+          `/api/files/${selectedFile.id}/download?disposition=inline`,
+          { cache: "no-store" },
+        );
+
+        if (!response.ok) {
+          throw new Error("Datei konnte nicht geladen werden.");
+        }
+
+        const text = await response.text();
+        if (active) {
+          setViewerRichText(text);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Unbekannter Fehler");
+        }
+      } finally {
+        if (active) {
+          setViewerRichTextLoading(false);
+        }
+      }
+    }
+
+    void loadRichTextPreview();
+
+    return () => {
+      active = false;
+    };
+  }, [selectedFile]);
+
   async function reload() {
     const response = await fetch("/api/drive", { cache: "no-store" });
     if (!response.ok) {
@@ -506,76 +558,99 @@ export function DriveDashboard({
     setAdminDrafts(makeAdminDrafts(payload.adminUsers ?? []));
   }
 
-  async function handleUpload(event: { currentTarget: HTMLInputElement }) {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
-    if (!file) return;
-
-    setUploading(true);
-    setError(null);
+  async function uploadSingleFile(file: File, fileIndex: number, fileCount: number) {
     setUploadStatus({
       phase: "encrypting",
       fileName: file.name,
       sentBytes: 0,
       totalBytes: file.size,
+      fileIndex,
+      fileCount,
     });
 
-    try {
-      const encrypted = await encryptFile(file);
-      const encryptedFile = new File([encrypted.encryptedBlob], `${file.name}.enc`, {
-        type: "application/octet-stream",
-      });
-      setUploadStatus({
-        phase: "creating",
-        fileName: file.name,
-        sentBytes: 0,
-        totalBytes: file.size,
-      });
-      const streamshare = await uploadFileToStreamshareWithProgress(
-        encryptedFile,
-        ({ sentBytes, totalBytes }) => {
-          setUploadStatus({
-            phase: "uploading",
-            fileName: file.name,
-            sentBytes,
-            totalBytes,
-          });
-        },
-      );
+    const encrypted = await encryptFile(file);
+    const encryptedFile = new File([encrypted.encryptedBlob], `${file.name}.enc`, {
+      type: "application/octet-stream",
+    });
 
-      try {
-        const response = await fetch("/api/files", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            name: file.name,
-            size: file.size,
-            mimeType: file.type || "application/octet-stream",
-            encryptionKey: encrypted.encryptionKey,
-            iv: encrypted.iv,
-            storageKey: streamshare.fileIdentifier,
-            deletionToken: streamshare.deletionToken,
-            folderId: resolvedFolderId,
-          }),
+    setUploadStatus({
+      phase: "creating",
+      fileName: file.name,
+      sentBytes: 0,
+      totalBytes: file.size,
+      fileIndex,
+      fileCount,
+    });
+
+    const streamshare = await uploadFileToStreamshareWithProgress(
+      encryptedFile,
+      ({ sentBytes, totalBytes }) => {
+        setUploadStatus({
+          phase: "uploading",
+          fileName: file.name,
+          sentBytes,
+          totalBytes,
+          fileIndex,
+          fileCount,
         });
+      },
+    );
 
-        if (!response.ok) {
-          const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-          throw new Error(payload?.error || "Upload fehlgeschlagen.");
-        }
-      } catch (error) {
-        await deleteFileOnStreamshare({
-          fileIdentifier: streamshare.fileIdentifier,
+    try {
+      const response = await fetch("/api/files", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: file.name,
+          size: file.size,
+          mimeType: file.type || "application/octet-stream",
+          encryptionKey: encrypted.encryptionKey,
+          iv: encrypted.iv,
+          storageKey: streamshare.fileIdentifier,
           deletionToken: streamshare.deletionToken,
-        }).catch(() => undefined);
-        throw error;
+          folderId: resolvedFolderId,
+        }),
+      });
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(payload?.error || "Upload fehlgeschlagen.");
+      }
+    } catch (error) {
+      await deleteFileOnStreamshare({
+        fileIdentifier: streamshare.fileIdentifier,
+        deletionToken: streamshare.deletionToken,
+      }).catch(() => undefined);
+      throw error;
+    }
+  }
+
+  async function handleUpload(event: { currentTarget: HTMLInputElement }) {
+    const input = event.currentTarget;
+    const filesToUpload = Array.from(input.files ?? []);
+    if (filesToUpload.length === 0) return;
+
+    setUploading(true);
+    setError(null);
+
+    try {
+      for (const [index, file] of filesToUpload.entries()) {
+        await uploadSingleFile(file, index + 1, filesToUpload.length);
       }
 
       await reload();
-      showMessage("Datei hochgeladen.");
+      showMessage(
+        filesToUpload.length === 1
+          ? "Datei hochgeladen."
+          : `${filesToUpload.length} Dateien hochgeladen.`,
+      );
       input.value = "";
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unbekannter Fehler");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unbekannter Fehler beim Hochladen mehrerer Dateien.",
+      );
     } finally {
       setUploading(false);
       setUploadStatus(null);
@@ -711,6 +786,8 @@ export function DriveDashboard({
         fileName: selectedFile.name,
         sentBytes: 0,
         totalBytes: updatedFile.size,
+        fileIndex: 1,
+        fileCount: 1,
       });
       const encrypted = await encryptFile(updatedFile);
       const encryptedFile = new File([encrypted.encryptedBlob], `${selectedFile.name}.enc`, {
@@ -721,6 +798,8 @@ export function DriveDashboard({
         fileName: selectedFile.name,
         sentBytes: 0,
         totalBytes: updatedFile.size,
+        fileIndex: 1,
+        fileCount: 1,
       });
       const streamshare = await uploadFileToStreamshareWithProgress(
         encryptedFile,
@@ -730,6 +809,8 @@ export function DriveDashboard({
             fileName: selectedFile.name,
             sentBytes,
             totalBytes,
+            fileIndex: 1,
+            fileCount: 1,
           });
         },
       );
@@ -885,6 +966,8 @@ export function DriveDashboard({
       ? selectedFileRole === "VIEWER"
         ? "Nur lesen"
         : "Direkt bearbeiten"
+      : isRichTextLikeFile(selectedFile)
+        ? "RTF-Vorschau"
       : isMicrosoftOfficeViewerSupportedFile(selectedFile)
         ? "Microsoft Office Online Viewer"
         : isImageLikeFile(selectedFile)
@@ -960,6 +1043,7 @@ export function DriveDashboard({
               accept="*/*"
               disabled={uploading}
               onChange={(event) => void handleUpload(event)}
+              multiple
               type="file"
             />
             Upload
@@ -1002,6 +1086,11 @@ export function DriveDashboard({
                   }}
                 />
               </div>
+              {uploadStatus.fileCount > 1 ? (
+                <small>
+                  Datei {uploadStatus.fileIndex}/{uploadStatus.fileCount}
+                </small>
+              ) : null}
               <small>
                 {uploadStatus.phase === "uploading"
                   ? `${formatBytes(uploadStatus.sentBytes)} / ${formatBytes(uploadStatus.totalBytes)}`
@@ -1563,6 +1652,14 @@ export function DriveDashboard({
                     ) : null}
                   </div>
                 </div>
+              ) : isRichTextLikeFile(selectedFile) ? (
+                viewerRichTextLoading ? (
+                  <div className="viewer-empty viewer-loading-shell">
+                    <LoadingSpinner label="Datei wird geladen" />
+                  </div>
+                ) : (
+                  <RichTextPreview className="viewer-richtext" content={viewerRichText} />
+                )
               ) : canPreviewFile(selectedFile) && previewUrl ? (
                 <div className="viewer-preview">
                   {isImageLikeFile(selectedFile) ? (
