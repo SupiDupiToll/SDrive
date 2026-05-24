@@ -10,11 +10,76 @@ type FilePayload = {
   downloadLink?: string | null;
 };
 
-function toArrayBuffer(bytes: ArrayBufferView) {
+function toArrayBuffer(bytes: ArrayBufferView | ArrayBuffer) {
+  if (bytes instanceof ArrayBuffer) {
+    return bytes;
+  }
+
   return bytes.buffer.slice(
     bytes.byteOffset,
     bytes.byteOffset + bytes.byteLength,
   ) as ArrayBuffer;
+}
+
+const CHUNKED_MAGIC = [0x53, 0x44, 0x43, 0x31]; // SDC1
+
+function readUint32BE(bytes: Uint8Array, offset: number) {
+  return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(
+    offset,
+    false,
+  );
+}
+
+function isChunkedPayload(bytes: Uint8Array) {
+  return (
+    bytes.length > 9 &&
+    CHUNKED_MAGIC.every((value, index) => bytes[index] === value) &&
+    bytes[4] === 1
+  );
+}
+
+type ChunkRecord = {
+  iv: Uint8Array;
+  encrypted: Uint8Array;
+};
+
+function parseChunkedPayload(bytes: Uint8Array) {
+  if (!isChunkedPayload(bytes)) {
+    return null;
+  }
+
+  const chunkSize = readUint32BE(bytes, 5);
+  let offset = 9;
+  const chunks: ChunkRecord[] = [];
+
+  while (offset < bytes.length) {
+    if (offset + 1 > bytes.length) {
+      throw new Error("Datei ist beschädigt.");
+    }
+
+    const ivLength = bytes[offset];
+    offset += 1;
+
+    if (offset + ivLength + 4 > bytes.length) {
+      throw new Error("Datei ist beschädigt.");
+    }
+
+    const iv = bytes.slice(offset, offset + ivLength);
+    offset += ivLength;
+
+    const encryptedLength = readUint32BE(bytes, offset);
+    offset += 4;
+
+    if (offset + encryptedLength > bytes.length) {
+      throw new Error("Datei ist beschädigt.");
+    }
+
+    const encrypted = bytes.slice(offset, offset + encryptedLength);
+    offset += encryptedLength;
+    chunks.push({ iv, encrypted });
+  }
+
+  return { chunkSize, chunks };
 }
 
 export async function createDecryptedFileResponse(
@@ -26,10 +91,8 @@ export async function createDecryptedFileResponse(
     throw new Error("WebCrypto ist in diesem Umfeld nicht verfuegbar.");
   }
 
-  const encrypted = await loadEncryptedFile(file);
-  const keyBytes = Buffer.from(file.encryptionKey, "base64");
-  const ivBytes = Buffer.from(file.iv, "base64");
-
+  const encrypted = Uint8Array.from(await loadEncryptedFile(file));
+  const keyBytes = Uint8Array.from(Buffer.from(file.encryptionKey, "base64"));
   const key = await cryptoApi.subtle.importKey(
     "raw",
     toArrayBuffer(keyBytes),
@@ -38,13 +101,19 @@ export async function createDecryptedFileResponse(
     ["decrypt"],
   );
 
-  const plain = await cryptoApi.subtle.decrypt(
-    { name: "AES-GCM", iv: toArrayBuffer(ivBytes) },
-    key,
-    toArrayBuffer(encrypted),
-  );
-
-  const responseBytes = new Uint8Array(plain);
+  const chunked = parseChunkedPayload(encrypted);
+  const responseBytes = chunked
+    ? await decryptChunkedPayload(cryptoApi, key, chunked.chunks)
+    : new Uint8Array(
+        await cryptoApi.subtle.decrypt(
+          {
+            name: "AES-GCM",
+            iv: toArrayBuffer(Uint8Array.from(Buffer.from(file.iv, "base64"))),
+          },
+          key,
+          toArrayBuffer(encrypted),
+        ),
+      );
   const contentType = file.mimeType || "application/octet-stream";
   const contentName = file.name;
 
@@ -72,4 +141,32 @@ async function loadEncryptedFile(file: FilePayload) {
 
   const { readStoredFile } = await import("@/lib/storage");
   return readStoredFile(file.storageKey);
+}
+
+async function decryptChunkedPayload(
+  cryptoApi: Crypto,
+  key: CryptoKey,
+  chunks: ChunkRecord[],
+) {
+  const plainChunks: Uint8Array[] = [];
+
+  for (const chunk of chunks) {
+    const plain = await cryptoApi.subtle.decrypt(
+      { name: "AES-GCM", iv: toArrayBuffer(chunk.iv) },
+      key,
+      toArrayBuffer(chunk.encrypted),
+    );
+    plainChunks.push(new Uint8Array(plain));
+  }
+
+  const totalLength = plainChunks.reduce((sum, entry) => sum + entry.byteLength, 0);
+  const response = new Uint8Array(totalLength);
+  let offset = 0;
+
+  for (const entry of plainChunks) {
+    response.set(entry, offset);
+    offset += entry.byteLength;
+  }
+
+  return response;
 }
