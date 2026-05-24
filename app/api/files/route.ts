@@ -3,10 +3,23 @@ import { listAccessibleFiles } from "@/lib/drive";
 import { getCurrentUser, requireUser } from "@/lib/auth";
 import { ensureUploadWithinLimit } from "@/lib/limits";
 import { prisma } from "@/lib/prisma";
-import { uploadFileToStreamshare } from "@/lib/streamshare";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+function extractStreamshareIdentifier(downloadLink: string | null) {
+  if (!downloadLink) {
+    return null;
+  }
+
+  try {
+    const url = new URL(downloadLink);
+    const parts = url.pathname.split("/").filter(Boolean);
+    return parts[parts.length - 1] || null;
+  } catch {
+    return null;
+  }
+}
 
 export async function GET() {
   try {
@@ -27,16 +40,31 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const user = await requireUser();
-    const formData = await request.formData();
-    const file = formData.get("file");
-    const name = String(formData.get("name") ?? "").trim();
-    const size = Number(formData.get("size") ?? 0);
-    const mimeType = String(formData.get("mimeType") ?? "").trim() || null;
-    const encryptionKey = String(formData.get("encryptionKey") ?? "").trim();
-    const iv = String(formData.get("iv") ?? "").trim();
-    const folderId = String(formData.get("folderId") ?? "").trim() || null;
+    const body = (await request.json().catch(() => null)) as
+      | {
+          name?: string;
+          size?: number;
+          mimeType?: string | null;
+          encryptionKey?: string;
+          iv?: string;
+          storageKey?: string | null;
+          deletionToken?: string | null;
+          downloadLink?: string | null;
+          folderId?: string | null;
+        }
+      | null;
 
-    if (!(file instanceof File) || !name || !encryptionKey || !iv) {
+    const name = String(body?.name ?? "").trim();
+    const size = Number(body?.size ?? 0);
+    const mimeType = String(body?.mimeType ?? "").trim() || null;
+    const encryptionKey = String(body?.encryptionKey ?? "").trim();
+    const iv = String(body?.iv ?? "").trim();
+    const storageKey = String(body?.storageKey ?? "").trim() || null;
+    const deletionToken = String(body?.deletionToken ?? "").trim() || null;
+    const downloadLink = String(body?.downloadLink ?? "").trim() || null;
+    const folderId = String(body?.folderId ?? "").trim() || null;
+
+    if (!name || !encryptionKey || !iv || !downloadLink || !deletionToken) {
       return NextResponse.json(
         { error: "Unvollstaendige Upload-Daten." },
         { status: 400 },
@@ -58,16 +86,23 @@ export async function POST(request: NextRequest) {
 
     await ensureUploadWithinLimit(user.id, Number.isFinite(size) ? Math.max(0, Math.floor(size)) : 0);
 
-    const streamshare = await uploadFileToStreamshare(file);
+    const resolvedStorageKey = storageKey ?? extractStreamshareIdentifier(downloadLink);
+
+    if (!resolvedStorageKey) {
+      return NextResponse.json(
+        { error: "Streamshare-Dateischluessel fehlt." },
+        { status: 400 },
+      );
+    }
 
     const created = await prisma.driveFile.create({
       data: {
         ownerId: user.id,
         name,
-        storageKey: streamshare.fileIdentifier,
-        deletionToken: streamshare.deletionToken,
-        downloadLink: streamshare.downloadLink,
-        size: Number.isFinite(size) ? Math.max(0, Math.floor(size)) : file.size,
+        storageKey: resolvedStorageKey,
+        deletionToken,
+        downloadLink,
+        size: Number.isFinite(size) ? Math.max(0, Math.floor(size)) : 0,
         mimeType,
         encryptionKey,
         iv,

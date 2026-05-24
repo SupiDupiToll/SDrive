@@ -304,6 +304,7 @@ body.drive-dark::before {
 .drive-dark .secondary-button,
 .drive-dark .ghost-button,
 .drive-dark .upload-button,
+.drive-dark .upload-status,
 .drive-dark .toolbar-icon-button,
 .drive-dark .crumb-link {
   background: rgba(255, 255, 255, 0.04);
@@ -335,6 +336,14 @@ body.drive-dark::before {
 
 .drive-dark .usage-bar span {
   background: linear-gradient(90deg, #4c8fff, #58c777);
+}
+
+.drive-dark .upload-status {
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+}
+
+.drive-dark .upload-progress {
+  background: rgba(76, 143, 255, 0.16);
 }
 
 .drive-dark .sidebar-count,
@@ -1196,6 +1205,52 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
 
 .upload-button-inline {
   white-space: nowrap;
+}
+
+.upload-status {
+  display: grid;
+  gap: 6px;
+  min-width: 186px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--shadow-soft);
+}
+
+.upload-status-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.upload-status-head strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.upload-progress {
+  overflow: hidden;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(26, 115, 232, 0.12);
+}
+
+.upload-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  transition: width 120ms linear;
+}
+
+.upload-status small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 
 .drive-layout {
@@ -2582,6 +2637,27 @@ html:not(.drive-dark) .editor-stage {
     padding-top: 20px;
   }
 
+  .topbar {
+    top: 10px;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .brand-block {
+    gap: 12px;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+  }
+
+  .search-bar {
+    height: 48px;
+    padding: 0 14px;
+  }
+
   .auth-copy,
   .preview-panel,
   .stack-auth-copy,
@@ -2591,12 +2667,45 @@ html:not(.drive-dark) .editor-stage {
   .sidebar,
   .workspace-card,
   .detail-card {
-    padding: 18px;
+    padding: 16px;
   }
 
   .actions-row,
   .topbar-actions,
   .detail-actions {
+    width: 100%;
+  }
+
+  .topbar-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .topbar-actions > * {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .topbar-actions .inline-create,
+  .topbar-actions .upload-status {
+    grid-column: 1 / -1;
+  }
+
+  .topbar-actions .inline-create {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 6px;
+  }
+
+  .topbar-actions .inline-create input {
+    min-width: 0;
+  }
+
+  .upload-status {
+    min-width: 0;
     width: 100%;
   }
 
@@ -2616,6 +2725,56 @@ html:not(.drive-dark) .editor-stage {
   .detail-form-link,
   .detail-form {
     grid-template-columns: 1fr;
+  }
+
+  .drive-layout {
+    gap: 14px;
+  }
+
+  .sidebar {
+    gap: 14px;
+  }
+
+  .sidebar-nav {
+    gap: 6px;
+  }
+
+  .sidebar-nav-item {
+    padding: 12px 14px;
+  }
+
+  .explorer-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .explorer-toolbar-group {
+    width: 100%;
+  }
+
+  .explorer-toolbar-meta {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .toolbar-path {
+    width: 100%;
+  }
+
+  .explorer-row {
+    padding: 12px 13px;
+  }
+
+  .explorer-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+
+  .explorer-meta small {
+    margin-top: 2px;
   }
 
   .auth-window {

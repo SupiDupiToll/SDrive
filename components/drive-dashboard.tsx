@@ -7,6 +7,10 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { LogoutButton } from "@/components/logout-button";
 import { encryptFile } from "@/lib/file-crypto";
 import {
+  deleteFileOnStreamshare,
+  uploadFileToStreamshareWithProgress,
+} from "@/lib/streamshare-client";
+import {
   canPreviewFile,
   getFileTypeLabel,
   isAudioLikeFile,
@@ -69,6 +73,13 @@ type Usage = {
   storageBytes: number;
   fileCount: number;
   folderCount: number;
+};
+
+type UploadStatus = {
+  phase: "encrypting" | "creating" | "uploading";
+  fileName: string;
+  sentBytes: number;
+  totalBytes: number;
 };
 
 type AdminUserRow = {
@@ -270,6 +281,7 @@ export function DriveDashboard({
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<UploadStatus | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [adminBusyId, setAdminBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -499,28 +511,63 @@ export function DriveDashboard({
 
     setUploading(true);
     setError(null);
+    setUploadStatus({
+      phase: "encrypting",
+      fileName: file.name,
+      sentBytes: 0,
+      totalBytes: file.size,
+    });
 
     try {
       const encrypted = await encryptFile(file);
-      const formData = new FormData();
-      formData.append("file", encrypted.encryptedBlob, `${file.name}.enc`);
-      formData.append("name", file.name);
-      formData.append("size", String(file.size));
-      formData.append("mimeType", file.type || "application/octet-stream");
-      formData.append("encryptionKey", encrypted.encryptionKey);
-      formData.append("iv", encrypted.iv);
-      if (resolvedFolderId) {
-        formData.append("folderId", resolvedFolderId);
-      }
-
-      const response = await fetch("/api/files", {
-        method: "POST",
-        body: formData,
+      const encryptedFile = new File([encrypted.encryptedBlob], `${file.name}.enc`, {
+        type: "application/octet-stream",
       });
+      setUploadStatus({
+        phase: "creating",
+        fileName: file.name,
+        sentBytes: 0,
+        totalBytes: file.size,
+      });
+      const streamshare = await uploadFileToStreamshareWithProgress(
+        encryptedFile,
+        ({ sentBytes, totalBytes }) => {
+          setUploadStatus({
+            phase: "uploading",
+            fileName: file.name,
+            sentBytes,
+            totalBytes,
+          });
+        },
+      );
 
-      if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error || "Upload fehlgeschlagen.");
+      try {
+        const response = await fetch("/api/files", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            name: file.name,
+            size: file.size,
+            mimeType: file.type || "application/octet-stream",
+            encryptionKey: encrypted.encryptionKey,
+            iv: encrypted.iv,
+            storageKey: streamshare.fileIdentifier,
+            deletionToken: streamshare.deletionToken,
+            downloadLink: streamshare.downloadLink,
+            folderId: resolvedFolderId,
+          }),
+        });
+
+        if (!response.ok) {
+          const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+          throw new Error(payload?.error || "Upload fehlgeschlagen.");
+        }
+      } catch (error) {
+        await deleteFileOnStreamshare({
+          fileIdentifier: streamshare.fileIdentifier,
+          deletionToken: streamshare.deletionToken,
+        }).catch(() => undefined);
+        throw error;
       }
 
       await reload();
@@ -530,6 +577,7 @@ export function DriveDashboard({
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");
     } finally {
       setUploading(false);
+      setUploadStatus(null);
     }
   }
 
@@ -657,23 +705,60 @@ export function DriveDashboard({
       const updatedFile = new File([editorText], selectedFile.name, {
         type: selectedFile.mimeType || "text/plain",
       });
-      const encrypted = await encryptFile(updatedFile);
-      const formData = new FormData();
-      formData.append("file", encrypted.encryptedBlob, `${selectedFile.name}.enc`);
-      formData.append("name", selectedFile.name);
-      formData.append("size", String(updatedFile.size));
-      formData.append("mimeType", selectedFile.mimeType || "text/plain");
-      formData.append("encryptionKey", encrypted.encryptionKey);
-      formData.append("iv", encrypted.iv);
-
-      const response = await fetch(`/api/files/${selectedFile.id}`, {
-        method: "PATCH",
-        body: formData,
+      setUploadStatus({
+        phase: "encrypting",
+        fileName: selectedFile.name,
+        sentBytes: 0,
+        totalBytes: updatedFile.size,
       });
+      const encrypted = await encryptFile(updatedFile);
+      const encryptedFile = new File([encrypted.encryptedBlob], `${selectedFile.name}.enc`, {
+        type: "application/octet-stream",
+      });
+      setUploadStatus({
+        phase: "creating",
+        fileName: selectedFile.name,
+        sentBytes: 0,
+        totalBytes: updatedFile.size,
+      });
+      const streamshare = await uploadFileToStreamshareWithProgress(
+        encryptedFile,
+        ({ sentBytes, totalBytes }) => {
+          setUploadStatus({
+            phase: "uploading",
+            fileName: selectedFile.name,
+            sentBytes,
+            totalBytes,
+          });
+        },
+      );
 
-      if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error || "Datei konnte nicht gespeichert werden.");
+      try {
+        const response = await fetch(`/api/files/${selectedFile.id}`, {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            name: selectedFile.name,
+            size: updatedFile.size,
+            mimeType: selectedFile.mimeType || "text/plain",
+            encryptionKey: encrypted.encryptionKey,
+            iv: encrypted.iv,
+            storageKey: streamshare.fileIdentifier,
+            deletionToken: streamshare.deletionToken,
+            downloadLink: streamshare.downloadLink,
+          }),
+        });
+
+        if (!response.ok) {
+          const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+          throw new Error(payload?.error || "Datei konnte nicht gespeichert werden.");
+        }
+      } catch (error) {
+        await deleteFileOnStreamshare({
+          fileIdentifier: streamshare.fileIdentifier,
+          deletionToken: streamshare.deletionToken,
+        }).catch(() => undefined);
+        throw error;
       }
 
       await reload();
@@ -683,6 +768,7 @@ export function DriveDashboard({
     } finally {
       setEditorSaving(false);
       setBusyId(null);
+      setUploadStatus(null);
     }
   }
 
@@ -876,8 +962,53 @@ export function DriveDashboard({
               onChange={(event) => void handleUpload(event)}
               type="file"
             />
-            {uploading ? "..." : "Upload"}
+            Upload
           </label>
+
+          {uploadStatus ? (
+            <div className="upload-status" aria-live="polite">
+              <div className="upload-status-head">
+                <span>
+                  {uploadStatus.phase === "encrypting"
+                    ? "Verschlüsseln"
+                    : uploadStatus.phase === "creating"
+                      ? "Vorbereiten"
+                      : "Hochladen"}
+                </span>
+                <strong>
+                  {uploadStatus.phase === "uploading"
+                    ? `${Math.min(100, Math.round((uploadStatus.sentBytes / Math.max(1, uploadStatus.totalBytes)) * 100))}%`
+                    : "0%"}
+                </strong>
+              </div>
+              <div
+                className="upload-progress"
+                role="progressbar"
+                aria-label="Upload-Fortschritt"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={
+                  uploadStatus.phase === "uploading"
+                    ? Math.min(100, Math.round((uploadStatus.sentBytes / Math.max(1, uploadStatus.totalBytes)) * 100))
+                    : 0
+                }
+              >
+                <span
+                  style={{
+                    width:
+                      uploadStatus.phase === "uploading"
+                        ? `${Math.min(100, Math.round((uploadStatus.sentBytes / Math.max(1, uploadStatus.totalBytes)) * 100))}%`
+                        : "0%",
+                  }}
+                />
+              </div>
+              <small>
+                {uploadStatus.phase === "uploading"
+                  ? `${formatBytes(uploadStatus.sentBytes)} / ${formatBytes(uploadStatus.totalBytes)}`
+                  : uploadStatus.fileName}
+              </small>
+            </div>
+          ) : null}
 
           <LogoutButton />
         </div>

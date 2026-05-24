@@ -3,7 +3,7 @@ import { getFileAccess, resolveShareLink } from "@/lib/drive";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { deleteStoredFile } from "@/lib/storage";
-import { deleteFileOnStreamshare, uploadFileToStreamshare } from "@/lib/streamshare";
+import { deleteFileOnStreamshare } from "@/lib/streamshare";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,32 +27,60 @@ async function saveUploadedFile(request: Request, id: string) {
     );
   }
 
-  const formData = await request.formData();
-  const file = formData.get("file");
-  const name = String(formData.get("name") ?? access.file.name).trim();
-  const size = Number(formData.get("size") ?? access.file.size);
-  const mimeType = String(formData.get("mimeType") ?? access.file.mimeType ?? "")
+  const body = (await request.json().catch(() => null)) as
+    | {
+        name?: string;
+        size?: number;
+        mimeType?: string | null;
+        encryptionKey?: string;
+        iv?: string;
+        storageKey?: string | null;
+        deletionToken?: string | null;
+        downloadLink?: string | null;
+      }
+    | null;
+  const name = String(body?.name ?? access.file.name).trim();
+  const size = Number(body?.size ?? access.file.size);
+  const mimeType = String(body?.mimeType ?? access.file.mimeType ?? "")
     .trim() || null;
-  const encryptionKey = String(formData.get("encryptionKey") ?? "").trim();
-  const iv = String(formData.get("iv") ?? "").trim();
+  const encryptionKey = String(body?.encryptionKey ?? "").trim();
+  const iv = String(body?.iv ?? "").trim();
+  const storageKey = String(body?.storageKey ?? "").trim() || null;
+  const deletionToken = String(body?.deletionToken ?? "").trim() || null;
+  const downloadLink = String(body?.downloadLink ?? "").trim() || null;
 
-  if (!(file instanceof File) || !name || !encryptionKey || !iv) {
+  if (!name || !encryptionKey || !iv || !downloadLink || !deletionToken) {
     return NextResponse.json(
       { error: "Unvollstaendige Speicher-Daten." },
       { status: 400 },
     );
   }
 
-  const streamshare = await uploadFileToStreamshare(file);
+  const resolvedStorageKey = storageKey ?? (() => {
+    try {
+      const url = new URL(downloadLink);
+      const parts = url.pathname.split("/").filter(Boolean);
+      return parts[parts.length - 1] || null;
+    } catch {
+      return null;
+    }
+  })();
+
+  if (!resolvedStorageKey) {
+    return NextResponse.json(
+      { error: "Streamshare-Dateischluessel fehlt." },
+      { status: 400 },
+    );
+  }
 
   const updated = await prisma.driveFile.update({
     where: { id },
     data: {
       name,
-      storageKey: streamshare.fileIdentifier,
-      deletionToken: streamshare.deletionToken,
-      downloadLink: streamshare.downloadLink,
-      size: Number.isFinite(size) ? Math.max(0, Math.floor(size)) : file.size,
+      storageKey: resolvedStorageKey,
+      deletionToken,
+      downloadLink,
+      size: Number.isFinite(size) ? Math.max(0, Math.floor(size)) : access.file.size,
       mimeType,
       encryptionKey,
       iv,
