@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createStorageKey, listAccessibleFiles } from "@/lib/drive";
+import { listAccessibleFiles } from "@/lib/drive";
 import { getCurrentUser, requireUser } from "@/lib/auth";
 import { ensureUploadWithinLimit } from "@/lib/limits";
 import { prisma } from "@/lib/prisma";
-import { writeStoredFile } from "@/lib/storage";
+import { uploadFileToStreamshare } from "@/lib/streamshare";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -58,16 +58,16 @@ export async function POST(request: NextRequest) {
 
     await ensureUploadWithinLimit(user.id, Number.isFinite(size) ? Math.max(0, Math.floor(size)) : 0);
 
-    const storageKey = createStorageKey();
-    const payload = new Uint8Array(await file.arrayBuffer());
-    await writeStoredFile(storageKey, payload);
+    const streamshare = await uploadFileToStreamshare(file);
 
     const created = await prisma.driveFile.create({
       data: {
         ownerId: user.id,
         name,
-        storageKey,
-        size: Number.isFinite(size) ? Math.max(0, Math.floor(size)) : payload.byteLength,
+        storageKey: streamshare.fileIdentifier,
+        deletionToken: streamshare.deletionToken,
+        downloadLink: streamshare.downloadLink,
+        size: Number.isFinite(size) ? Math.max(0, Math.floor(size)) : file.size,
         mimeType,
         encryptionKey,
         iv,

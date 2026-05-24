@@ -813,7 +813,7 @@ export function DriveDashboard({
     : "Mein SDrive";
 
   return (
-    <main id="main-content" className="app-shell drive-dark">
+    <main id="main-content" className="app-shell">
       <header className="topbar">
         <div className="brand-block">
           <div className="brand-mark" aria-hidden="true" />

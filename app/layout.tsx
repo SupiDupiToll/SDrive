@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Providers } from "@/app/providers";
+import { ThemeToggle } from "@/components/theme-toggle";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,12 +14,36 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html data-scroll-behavior="smooth" lang="de">
+    <html data-scroll-behavior="smooth" lang="de" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (() => {
+                try {
+                  const key = "drive-theme";
+                  const stored = localStorage.getItem(key);
+                  const theme = stored === "light" || stored === "dark"
+                    ? stored
+                    : window.matchMedia("(prefers-color-scheme: dark)").matches
+                      ? "dark"
+                      : "light";
+                  document.documentElement.classList.toggle("drive-dark", theme === "dark");
+                  document.documentElement.style.colorScheme = theme;
+                } catch (error) {
+                  // Ignore theme bootstrap failures.
+                }
+              })();
+            `,
+          }}
+        />
+      </head>
       <body>
         <a className="skip-link" href="#main-content">
           Zum Inhalt springen
         </a>
         <Providers>{children}</Providers>
+        <ThemeToggle />
       </body>
     </html>
   );

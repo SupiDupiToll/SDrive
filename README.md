@@ -23,8 +23,9 @@ Copy `.env.example` to `.env.local` and set:
 ## Notes
 
 - File contents are encrypted in the browser with AES-GCM before upload.
-- Uploads are stored locally in `storage/files`.
-- Files are persistent; deletion is disabled and share links point directly to the decrypted file response.
+- Uploads are encrypted in the browser, uploaded to Streamshare, and the app stores only metadata in Neon.
+- Local `storage/files` access is kept only as a fallback for legacy records.
+- Deletion removes the remote Streamshare object when the app has a deletion token, otherwise it falls back to legacy local cleanup.
 - Office documents open in Microsoft Office Online Viewer via short-lived public URLs.
 - Metadata, ownership, permissions, and share links live in Neon via Prisma.
 - Stack Auth is used for login and account creation.

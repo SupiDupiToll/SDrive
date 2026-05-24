@@ -1,6 +1,5 @@
 import { webcrypto } from "node:crypto";
 import { NextResponse } from "next/server";
-import { readStoredFile } from "@/lib/storage";
 
 type FilePayload = {
   storageKey: string;
@@ -8,6 +7,7 @@ type FilePayload = {
   mimeType: string | null;
   encryptionKey: string;
   iv: string;
+  downloadLink?: string | null;
 };
 
 function toArrayBuffer(bytes: ArrayBufferView) {
@@ -26,7 +26,7 @@ export async function createDecryptedFileResponse(
     throw new Error("WebCrypto ist in diesem Umfeld nicht verfuegbar.");
   }
 
-  const encrypted = await readStoredFile(file.storageKey);
+  const encrypted = await loadEncryptedFile(file);
   const keyBytes = Buffer.from(file.encryptionKey, "base64");
   const ivBytes = Buffer.from(file.iv, "base64");
 
@@ -56,4 +56,20 @@ export async function createDecryptedFileResponse(
       "Cache-Control": "no-store",
     },
   });
+}
+
+async function loadEncryptedFile(file: FilePayload) {
+  if (file.downloadLink) {
+    const response = await fetch(file.downloadLink, { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(
+        `Datei konnte nicht von Streamshare geladen werden (${response.status}).`,
+      );
+    }
+
+    return Buffer.from(await response.arrayBuffer());
+  }
+
+  const { readStoredFile } = await import("@/lib/storage");
+  return readStoredFile(file.storageKey);
 }

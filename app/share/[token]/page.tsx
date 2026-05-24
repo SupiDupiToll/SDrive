@@ -61,7 +61,7 @@ export default async function SharePage({
   ).toString();
 
   return (
-    <main id="main-content" className="landing-shell auth-shell drive-dark">
+    <main id="main-content" className="landing-shell auth-shell">
       <section className="auth-grid">
         <div className="auth-copy">
           <p className="eyebrow">Geteilt</p>

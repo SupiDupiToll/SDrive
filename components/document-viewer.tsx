@@ -101,7 +101,7 @@ export default function DocumentViewer({
     : null;
 
   return (
-    <main id="main-content" className="app-shell drive-dark editor-shell">
+    <main id="main-content" className="app-shell editor-shell">
       <header className="topbar editor-topbar">
         <div className="brand-block">
           <div className="brand-mark" aria-hidden="true" />

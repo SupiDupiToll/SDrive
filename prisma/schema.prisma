@@ -41,6 +41,8 @@ model DriveFile {
   folderId       String?        @map("folder_id")
   name           String
   storageKey     String         @unique @map("storage_key")
+  deletionToken  String?        @map("deletion_token")
+  downloadLink   String?        @map("download_link")
   size           Int
   mimeType       String?        @map("mime_type")
   encryptionKey  String         @map("encryption_key")

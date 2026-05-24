@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { getFileAccess, resolveShareLink } from "@/lib/drive";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { deleteStoredFile, writeStoredFile } from "@/lib/storage";
+import { deleteStoredFile } from "@/lib/storage";
+import { deleteFileOnStreamshare, uploadFileToStreamshare } from "@/lib/streamshare";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,19 +43,30 @@ async function saveUploadedFile(request: Request, id: string) {
     );
   }
 
-  const payload = new Uint8Array(await file.arrayBuffer());
-  await writeStoredFile(access.file.storageKey, payload);
+  const streamshare = await uploadFileToStreamshare(file);
 
   const updated = await prisma.driveFile.update({
     where: { id },
     data: {
       name,
-      size: Number.isFinite(size) ? Math.max(0, Math.floor(size)) : payload.byteLength,
+      storageKey: streamshare.fileIdentifier,
+      deletionToken: streamshare.deletionToken,
+      downloadLink: streamshare.downloadLink,
+      size: Number.isFinite(size) ? Math.max(0, Math.floor(size)) : file.size,
       mimeType,
       encryptionKey,
       iv,
     },
   });
+
+  if (access.file.deletionToken) {
+    void deleteFileOnStreamshare({
+      fileIdentifier: access.file.storageKey,
+      deletionToken: access.file.deletionToken,
+    }).catch(() => undefined);
+  } else {
+    void deleteStoredFile(access.file.storageKey).catch(() => undefined);
+  }
 
   return NextResponse.json({ file: updated });
 }
@@ -122,7 +134,14 @@ export async function DELETE(
       );
     }
 
-    await deleteStoredFile(access.file.storageKey);
+    if (access.file.deletionToken) {
+      await deleteFileOnStreamshare({
+        fileIdentifier: access.file.storageKey,
+        deletionToken: access.file.deletionToken,
+      });
+    } else {
+      await deleteStoredFile(access.file.storageKey);
+    }
     await prisma.driveFile.delete({ where: { id } });
 
     return NextResponse.json({ message: "Datei gelöscht." });
