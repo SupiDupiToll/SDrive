@@ -61,6 +61,65 @@ async function encryptChunk(
   };
 }
 
+function readUint32BE(bytes: Uint8Array, offset: number) {
+  return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(
+    offset,
+    false,
+  );
+}
+
+function isChunkedPayload(bytes: Uint8Array) {
+  return (
+    bytes.length > 9 &&
+    CHUNKED_MAGIC.every((value, index) => bytes[index] === value) &&
+    bytes[4] === 1
+  );
+}
+
+type ChunkRecord = {
+  iv: Uint8Array;
+  encrypted: Uint8Array;
+};
+
+function parseChunkedPayload(bytes: Uint8Array) {
+  if (!isChunkedPayload(bytes)) {
+    return null;
+  }
+
+  const chunkSize = readUint32BE(bytes, 5);
+  let offset = 9;
+  const chunks: ChunkRecord[] = [];
+
+  while (offset < bytes.length) {
+    if (offset + 1 > bytes.length) {
+      throw new Error("Datei ist beschädigt.");
+    }
+
+    const ivLength = bytes[offset];
+    offset += 1;
+
+    if (offset + ivLength + 4 > bytes.length) {
+      throw new Error("Datei ist beschädigt.");
+    }
+
+    const iv = bytes.slice(offset, offset + ivLength);
+    offset += ivLength;
+
+    const encryptedLength = readUint32BE(bytes, offset);
+    offset += 4;
+
+    if (offset + encryptedLength > bytes.length) {
+      throw new Error("Datei ist beschädigt.");
+    }
+
+    const encrypted = bytes.slice(offset, offset + encryptedLength);
+    offset += encryptedLength;
+    chunks.push({ iv, encrypted });
+  }
+
+  return { chunkSize, chunks };
+}
+
 export async function encryptBlob(blob: Blob) {
   const cryptoApi = globalThis.crypto;
   if (!cryptoApi?.subtle) {
@@ -108,4 +167,70 @@ export async function encryptBlob(blob: Blob) {
 
 export async function encryptFile(file: File) {
   return encryptBlob(file);
+}
+
+export async function decryptBlob(blob: Blob, options: {
+  encryptionKey: string;
+  iv: string;
+  mimeType?: string | null;
+}) {
+  const cryptoApi = globalThis.crypto;
+  if (!cryptoApi?.subtle) {
+    throw new Error("WebCrypto ist in diesem Browser nicht verfuegbar.");
+  }
+
+  const encrypted = new Uint8Array(await blob.arrayBuffer());
+  const key = await cryptoApi.subtle.importKey(
+    "raw",
+    toArrayBuffer(base64ToBytes(options.encryptionKey)),
+    { name: "AES-GCM" },
+    false,
+    ["decrypt"],
+  );
+
+  const chunked = parseChunkedPayload(encrypted);
+  const plainBytes = chunked
+    ? await decryptChunkedPayload(cryptoApi, key, chunked.chunks)
+    : new Uint8Array(
+        await cryptoApi.subtle.decrypt(
+          {
+            name: "AES-GCM",
+            iv: toArrayBuffer(base64ToBytes(options.iv)),
+          },
+          key,
+          toArrayBuffer(encrypted),
+        ),
+      );
+
+  return new Blob([plainBytes], {
+    type: options.mimeType || "application/octet-stream",
+  });
+}
+
+async function decryptChunkedPayload(
+  cryptoApi: Crypto,
+  key: CryptoKey,
+  chunks: ChunkRecord[],
+) {
+  const plainChunks: Uint8Array[] = [];
+
+  for (const chunk of chunks) {
+    const plain = await cryptoApi.subtle.decrypt(
+      { name: "AES-GCM", iv: toArrayBuffer(chunk.iv) },
+      key,
+      toArrayBuffer(chunk.encrypted),
+    );
+    plainChunks.push(new Uint8Array(plain));
+  }
+
+  const totalLength = plainChunks.reduce((sum, entry) => sum + entry.byteLength, 0);
+  const response = new Uint8Array(totalLength);
+  let offset = 0;
+
+  for (const entry of plainChunks) {
+    response.set(entry, offset);
+    offset += entry.byteLength;
+  }
+
+  return response;
 }

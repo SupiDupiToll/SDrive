@@ -6,6 +6,8 @@ import { createDecryptedFileResponse } from "@/lib/file-response";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const CLIENT_DOWNLOAD_THRESHOLD_BYTES = 10 * 1024 * 1024;
+
 export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> },
@@ -16,6 +18,7 @@ export async function GET(
     const disposition = new URL(request.url).searchParams.get("disposition") === "inline"
       ? "inline"
       : "attachment";
+    const clientDownload = new URL(request.url).searchParams.get("client") === "1";
     const user = await getCurrentUser();
 
     const access = user ? await getFileAccess(id, user.id) : null;
@@ -24,6 +27,24 @@ export async function GET(
 
     if (!file) {
       return NextResponse.json({ error: "Nicht autorisiert." }, { status: 401 });
+    }
+
+    if (clientDownload && file.size > CLIENT_DOWNLOAD_THRESHOLD_BYTES) {
+      if (!file.downloadLink) {
+        return NextResponse.json(
+          { error: "Client-Download erfordert einen Streamshare-Link." },
+          { status: 409 },
+        );
+      }
+
+      return NextResponse.json({
+        mode: "client",
+        name: file.name,
+        mimeType: file.mimeType,
+        downloadLink: file.downloadLink,
+        encryptionKey: file.encryptionKey,
+        iv: file.iv,
+      });
     }
 
     return createDecryptedFileResponse(file, disposition);

@@ -89,6 +89,7 @@ export default async function SharePage({
             <EncryptedDownloadButton
               fileId={share.file.id}
               label="Direktdownload"
+              filename={share.file.name}
               token={token}
             />
           </div>

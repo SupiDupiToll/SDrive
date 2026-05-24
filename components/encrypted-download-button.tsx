@@ -1,22 +1,66 @@
 "use client";
 
 import { useState } from "react";
+import { decryptBlob } from "@/lib/file-crypto";
 
 type Props = {
   fileId: string;
   token?: string | null;
+  filename: string;
   label?: string;
 };
 
-function openDirectFile(url: string) {
+function triggerDownload(blob: Blob, filename: string) {
   const link = document.createElement("a");
-  link.href = url;
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
   link.click();
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+async function downloadFromResponse(response: Response, filename: string) {
+  const contentType = response.headers.get("content-type") ?? "";
+
+  if (contentType.includes("application/json")) {
+    const payload = (await response.json()) as {
+      downloadLink?: string | null;
+      encryptionKey?: string | null;
+      iv?: string | null;
+      mimeType?: string | null;
+      name?: string | null;
+    };
+
+    if (!payload.downloadLink || !payload.encryptionKey || !payload.iv) {
+      throw new Error("Download-Metadaten fehlen.");
+    }
+
+    const encryptedResponse = await fetch(payload.downloadLink, {
+      cache: "no-store",
+    });
+
+    if (!encryptedResponse.ok) {
+      throw new Error("Datei konnte nicht von Streamshare geladen werden.");
+    }
+
+    const encryptedBlob = await encryptedResponse.blob();
+    const decryptedBlob = await decryptBlob(encryptedBlob, {
+      encryptionKey: payload.encryptionKey,
+      iv: payload.iv,
+      mimeType: payload.mimeType,
+    });
+
+    triggerDownload(decryptedBlob, payload.name || filename);
+    return;
+  }
+
+  const blob = await response.blob();
+  triggerDownload(blob, filename);
 }
 
 export function EncryptedDownloadButton({
   fileId,
   token,
+  filename,
   label = "Download",
 }: Props) {
   const [busy, setBusy] = useState(false);
@@ -28,9 +72,18 @@ export function EncryptedDownloadButton({
 
     try {
       const url = token
-        ? `/d/${encodeURIComponent(token)}`
-        : `/api/files/${fileId}/download`;
-      openDirectFile(url);
+        ? `/api/files/${fileId}/download?token=${encodeURIComponent(token)}&client=1`
+        : `/api/files/${fileId}/download?client=1`;
+      const response = await fetch(url, { cache: "no-store" });
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(payload?.error || "Download fehlgeschlagen.");
+      }
+
+      await downloadFromResponse(response, filename);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");
     } finally {
