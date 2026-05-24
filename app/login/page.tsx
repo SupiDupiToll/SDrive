@@ -2,13 +2,55 @@ import Link from "next/link";
 
 export default function LoginPage() {
   return (
-    <main id="main-content" className="landing-shell auth-shell">
-      <section className="auth-grid auth-grid-login">
-        <div className="auth-copy">
-          <p className="eyebrow">Zugang</p>
-          <h1>Mit dem Konto rein.</h1>
-          <p className="hero-copy">Danach liegen Dateien und Freigaben in SDrive.</p>
-          <div className="actions-row">
+    <main id="main-content" className="login-shell auth-shell">
+      <section className="auth-window">
+        <div className="auth-window-copy">
+          <p className="eyebrow">SDrive Access</p>
+          <h1>Anmelden und direkt in die Ablage.</h1>
+          <p className="hero-copy">
+            Ein klarer Login-Einstieg mit Fokus auf Dateien, Freigaben und Bearbeitung.
+          </p>
+
+          <div className="auth-badges">
+            <span className="status-pill status-pill-accent">Stack Auth</span>
+            <span className="status-pill">Privater Zugriff</span>
+            <span className="status-pill">Schnell startklar</span>
+          </div>
+
+          <div className="auth-steps">
+            <article>
+              <strong>1. Einloggen</strong>
+              <span>Mit deinem bestehenden Stack-Konto anmelden.</span>
+            </article>
+            <article>
+              <strong>2. Dateien öffnen</strong>
+              <span>Nach dem Login landest du direkt im Drive.</span>
+            </article>
+            <article>
+              <strong>3. Freigeben</strong>
+              <span>Links und Editor-Rechte bleiben im Blick.</span>
+            </article>
+          </div>
+        </div>
+
+        <aside className="auth-window-panel">
+          <div className="auth-panel-top">
+            <div>
+              <p className="eyebrow">Konto</p>
+              <strong>Weiter zu Stack Auth</strong>
+            </div>
+            <span className="status-pill status-pill-accent">Secure</span>
+          </div>
+
+          <div className="auth-panel-card">
+            <div className="drive-icon drive-icon-blue">S</div>
+            <div>
+              <strong>SDrive</strong>
+              <p>Private Cloud-Ablage mit Viewer und Editor.</p>
+            </div>
+          </div>
+
+          <div className="actions-row auth-actions">
             <Link className="primary-button" href="/handler/sign-in">
               Einloggen
             </Link>
@@ -16,30 +58,10 @@ export default function LoginPage() {
               Registrieren
             </Link>
           </div>
-        </div>
 
-        <aside className="preview-panel">
-          <div className="preview-panel-head">
-            <div>
-              <p className="eyebrow">Warum</p>
-              <strong>Weniger Text, mehr Struktur</strong>
-            </div>
-          </div>
-
-          <div className="feature-stack">
-            <article className="feature-card">
-              <strong>Links</strong>
-              <p>Navigation bleibt sichtbar.</p>
-            </article>
-            <article className="feature-card">
-              <strong>Dateien</strong>
-              <p>Ordner und Inhalte getrennt.</p>
-            </article>
-            <article className="feature-card">
-              <strong>Limits</strong>
-              <p>Admins steuern Quoten pro Konto.</p>
-            </article>
-          </div>
+          <p className="auth-footnote">
+            Beim ersten Login wird dein Konto automatisch mit der App verknüpft.
+          </p>
         </aside>
       </section>
     </main>

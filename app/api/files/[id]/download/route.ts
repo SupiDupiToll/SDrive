@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getFileAccess, resolveShareLink } from "@/lib/drive";
-import { readStoredFile } from "@/lib/storage";
+import { createDecryptedFileResponse } from "@/lib/file-response";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,6 +13,9 @@ export async function GET(
   try {
     const { id } = await context.params;
     const token = new URL(request.url).searchParams.get("token");
+    const disposition = new URL(request.url).searchParams.get("disposition") === "inline"
+      ? "inline"
+      : "attachment";
     const user = await getCurrentUser();
 
     const access = user ? await getFileAccess(id, user.id) : null;
@@ -23,17 +26,7 @@ export async function GET(
       return NextResponse.json({ error: "Nicht autorisiert." }, { status: 401 });
     }
 
-    const payload = await readStoredFile(file.storageKey);
-
-    return new NextResponse(new Uint8Array(payload), {
-      headers: {
-        "Content-Type": "application/octet-stream",
-        "Content-Length": payload.byteLength.toString(),
-        "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(
-          `${file.name}.enc`,
-        )}`,
-      },
-    });
+    return createDecryptedFileResponse(file, disposition);
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Unbekannter Serverfehler";

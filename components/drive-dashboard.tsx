@@ -1,12 +1,19 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { LogoutButton } from "@/components/logout-button";
+import { encryptFile } from "@/lib/file-crypto";
 import {
-  base64ToBytes,
-  bytesToBase64,
-  toArrayBuffer,
-} from "@/lib/file-crypto";
+  canPreviewFile,
+  getFileTypeLabel,
+  isImageLikeFile,
+  isMicrosoftOfficeViewerSupportedFile,
+  isPdfLikeFile,
+  isTextLikeFile,
+} from "@/lib/file-types";
 
 type PermissionRole = "VIEWER" | "EDITOR";
 
@@ -20,6 +27,7 @@ type FolderItem = {
 
 type FileItem = {
   id: string;
+  ownerId: string;
   name: string;
   size: number;
   mimeType: string | null;
@@ -73,6 +81,7 @@ type AdminUserRow = {
 type Props = {
   files: FileItem[];
   folders: FolderItem[];
+  currentUserId: string;
   currentUserEmail: string;
   currentUserName: string;
   currentUserLimit: UserLimit;
@@ -130,6 +139,9 @@ function getFileBadge(file: FileItem) {
   if (mime.includes("document") || name.endsWith(".doc") || name.endsWith(".docx")) return "DOC";
   if (name.endsWith(".zip") || name.endsWith(".rar") || name.endsWith(".tar")) return "ZIP";
   return "FILE";
+}
+function canEditFile(file: FileItem, accessRole: "OWNER" | "EDITOR" | "VIEWER") {
+  return accessRole !== "VIEWER" && isTextLikeFile(file);
 }
 
 function matchesQuery(value: string, query: string) {
@@ -204,63 +216,10 @@ function buildUsageLabel(limit: UserLimit, usage: Usage) {
   return `${formatBytes(usage.storageBytes)} / ${formatBytes(limit.maxStorageBytes)}`;
 }
 
-async function encryptFile(file: File) {
-  const cryptoApi = globalThis.crypto;
-  if (!cryptoApi?.subtle) {
-    throw new Error("WebCrypto ist in diesem Browser nicht verfuegbar.");
-  }
-
-  const data = await file.arrayBuffer();
-  const key = await cryptoApi.subtle.generateKey(
-    { name: "AES-GCM", length: 256 },
-    true,
-    ["encrypt", "decrypt"],
-  );
-  const iv = cryptoApi.getRandomValues(new Uint8Array(12));
-  const encrypted = await cryptoApi.subtle.encrypt(
-    { name: "AES-GCM", iv: toArrayBuffer(iv) },
-    key,
-    data,
-  );
-  const rawKey = await cryptoApi.subtle.exportKey("raw", key);
-
-  return {
-    encryptedBlob: new Blob([encrypted], { type: "application/octet-stream" }),
-    encryptionKey: bytesToBase64(new Uint8Array(rawKey)),
-    iv: bytesToBase64(iv),
-  };
-}
-
-async function decryptAndDownload(file: FileItem, encrypted: ArrayBuffer) {
-  const cryptoApi = globalThis.crypto;
-  if (!cryptoApi?.subtle) {
-    throw new Error("WebCrypto ist in diesem Browser nicht verfuegbar.");
-  }
-
-  const keyBytes = base64ToBytes(file.encryptionKey);
-  const key = await cryptoApi.subtle.importKey(
-    "raw",
-    toArrayBuffer(keyBytes),
-    { name: "AES-GCM" },
-    false,
-    ["decrypt"],
-  );
-
-  const plain = await cryptoApi.subtle.decrypt(
-    { name: "AES-GCM", iv: toArrayBuffer(base64ToBytes(file.iv)) },
-    key,
-    encrypted,
-  );
-
-  const blob = new Blob([plain], {
-    type: file.mimeType || "application/octet-stream",
-  });
-  const url = URL.createObjectURL(blob);
+function openDirectFile(url: string) {
   const link = document.createElement("a");
   link.href = url;
-  link.download = file.name;
   link.click();
-  URL.revokeObjectURL(url);
 }
 
 function makeAdminDrafts(users: AdminUserRow[]) {
@@ -279,6 +238,7 @@ function makeAdminDrafts(users: AdminUserRow[]) {
 export function DriveDashboard({
   files: initialFiles,
   folders: initialFolders,
+  currentUserId,
   currentUserEmail,
   currentUserName,
   currentUserLimit,
@@ -301,6 +261,10 @@ export function DriveDashboard({
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [selectedKind, setSelectedKind] = useState<"folder" | "file" | null>(null);
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [editorText, setEditorText] = useState("");
+  const [editorLoading, setEditorLoading] = useState(false);
+  const [editorSaving, setEditorSaving] = useState(false);
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -311,6 +275,7 @@ export function DriveDashboard({
   const [shareEmail, setShareEmail] = useState("");
   const [shareRole, setShareRole] = useState<PermissionRole>("VIEWER");
   const [linkRole, setLinkRole] = useState<PermissionRole>("VIEWER");
+  const router = useRouter();
 
   const folderMap = useMemo(
     () => new Map(folders.map((folder) => [folder.id, folder])),
@@ -396,6 +361,50 @@ export function DriveDashboard({
 
   const selectedFolder = selectedItem && "parentId" in selectedItem ? selectedItem : null;
   const selectedFile = selectedItem && "encryptionKey" in selectedItem ? selectedItem : null;
+  const selectedFileRole = useMemo(() => {
+    if (!selectedFile) {
+      return null;
+    }
+
+    if (selectedFile.owner.email === currentUserEmail) {
+      return "OWNER" as const;
+    }
+
+    const permission = selectedFile.permissions.find(
+      (entry) => entry.user.id === currentUserId,
+    );
+
+    return permission?.role ?? "VIEWER";
+  }, [currentUserEmail, currentUserId, selectedFile]);
+
+  useEffect(() => {
+    if (!viewerOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setViewerOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [viewerOpen]);
+
+  useEffect(() => {
+    if (!viewerOpen) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [viewerOpen]);
+
   const currentFolderStats = getFolderStats(resolvedFolderId, folders, files);
   const recentCutoff = referenceTime - 7 * 24 * 60 * 60 * 1000;
   const recentCount = files.filter(
@@ -407,6 +416,55 @@ export function DriveDashboard({
     setError(null);
     window.setTimeout(() => setSuccess(null), 2200);
   }
+
+  function openDocumentViewer(fileId: string) {
+    router.push(`/editor/${fileId}`);
+  }
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadEditorText() {
+      if (!selectedFile || !isTextLikeFile(selectedFile)) {
+        setEditorText("");
+        setEditorLoading(false);
+        return;
+      }
+
+      setEditorLoading(true);
+      setEditorText("");
+
+      try {
+        const response = await fetch(
+          `/api/files/${selectedFile.id}/download?disposition=inline`,
+          { cache: "no-store" },
+        );
+
+        if (!response.ok) {
+          throw new Error("Datei konnte nicht geladen werden.");
+        }
+
+        const text = await response.text();
+        if (active) {
+          setEditorText(text);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Unbekannter Fehler");
+        }
+      } finally {
+        if (active) {
+          setEditorLoading(false);
+        }
+      }
+    }
+
+    void loadEditorText();
+
+    return () => {
+      active = false;
+    };
+  }, [selectedFile, selectedFileRole]);
 
   async function reload() {
     const response = await fetch("/api/drive", { cache: "no-store" });
@@ -527,6 +585,7 @@ export function DriveDashboard({
       setActiveFolderId(nextParentId);
       setSelectedItemId(null);
       setSelectedKind(null);
+      setViewerOpen(false);
       await reload();
       showMessage("Ordner geloescht.");
     } catch (err) {
@@ -541,15 +600,7 @@ export function DriveDashboard({
     setError(null);
 
     try {
-      const response = await fetch(`/api/files/${file.id}/download`, {
-        cache: "no-store",
-      });
-      if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error || "Download fehlgeschlagen.");
-      }
-
-      await decryptAndDownload(file, await response.arrayBuffer());
+      openDirectFile(`/api/files/${file.id}/download`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");
     } finally {
@@ -557,18 +608,29 @@ export function DriveDashboard({
     }
   }
 
-  async function handleDelete(fileId: string) {
-    setBusyId(fileId);
+  async function handleDeleteFile(file: FileItem) {
+    setBusyId(file.id);
     setError(null);
 
     try {
-      const response = await fetch(`/api/files/${fileId}`, {
+      const confirmed = window.confirm(`Datei "${file.name}" wirklich löschen?`);
+      if (!confirmed) {
+        return;
+      }
+
+      const response = await fetch(`/api/files/${file.id}`, {
         method: "DELETE",
       });
 
       if (!response.ok) {
         const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error || "Loeschen fehlgeschlagen.");
+        throw new Error(payload?.error || "Datei konnte nicht geloescht werden.");
+      }
+
+      if (selectedFile?.id === file.id) {
+        setSelectedItemId(null);
+        setSelectedKind(null);
+        setViewerOpen(false);
       }
 
       await reload();
@@ -576,6 +638,48 @@ export function DriveDashboard({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");
     } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleSaveTextFile() {
+    if (!selectedFile || !canEditFile(selectedFile, selectedFileRole ?? "VIEWER")) {
+      return;
+    }
+
+    setEditorSaving(true);
+    setBusyId(selectedFile.id);
+    setError(null);
+
+    try {
+      const updatedFile = new File([editorText], selectedFile.name, {
+        type: selectedFile.mimeType || "text/plain",
+      });
+      const encrypted = await encryptFile(updatedFile);
+      const formData = new FormData();
+      formData.append("file", encrypted.encryptedBlob, `${selectedFile.name}.enc`);
+      formData.append("name", selectedFile.name);
+      formData.append("size", String(updatedFile.size));
+      formData.append("mimeType", selectedFile.mimeType || "text/plain");
+      formData.append("encryptionKey", encrypted.encryptionKey);
+      formData.append("iv", encrypted.iv);
+
+      const response = await fetch(`/api/files/${selectedFile.id}`, {
+        method: "PATCH",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(payload?.error || "Datei konnte nicht gespeichert werden.");
+      }
+
+      await reload();
+      showMessage("Datei gespeichert.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unbekannter Fehler");
+    } finally {
+      setEditorSaving(false);
       setBusyId(null);
     }
   }
@@ -684,6 +788,24 @@ export function DriveDashboard({
     ? getFolderStats(selectedFolder.id, folders, files)
     : null;
 
+  const previewUrl = selectedFile
+    ? `/api/files/${selectedFile.id}/download?disposition=inline`
+    : null;
+
+  const viewerTitle = selectedFile
+    ? isTextLikeFile(selectedFile)
+      ? selectedFileRole === "VIEWER"
+        ? "Nur lesen"
+        : "Direkt bearbeiten"
+      : isMicrosoftOfficeViewerSupportedFile(selectedFile)
+        ? "Microsoft Office Online Viewer"
+        : isImageLikeFile(selectedFile)
+          ? "Bild"
+          : isPdfLikeFile(selectedFile)
+            ? "PDF"
+            : "Vorschau"
+    : "";
+
   const parentFolderId = breadcrumbs.length > 0 ? breadcrumbs[breadcrumbs.length - 1].parentId : null;
 
   const activeFolderLabel = resolvedFolderId
@@ -691,7 +813,7 @@ export function DriveDashboard({
     : "Mein SDrive";
 
   return (
-    <main id="main-content" className="app-shell">
+    <main id="main-content" className="app-shell drive-dark">
       <header className="topbar">
         <div className="brand-block">
           <div className="brand-mark" aria-hidden="true" />
@@ -711,6 +833,9 @@ export function DriveDashboard({
         </label>
 
         <div className="topbar-actions">
+          <Link className="secondary-button" href="/account">
+            Account
+          </Link>
           {creatingFolder ? (
             <div className="inline-create">
               <input
@@ -804,6 +929,7 @@ export function DriveDashboard({
                 setActiveFolderId(null);
                 setSelectedItemId(null);
                 setSelectedKind(null);
+                setViewerOpen(false);
               }}
               type="button"
             >
@@ -824,6 +950,7 @@ export function DriveDashboard({
                   setActiveFolderId(folderId);
                   setSelectedItemId(null);
                   setSelectedKind(null);
+                  setViewerOpen(false);
                 }}
               />
             ))}
@@ -839,6 +966,7 @@ export function DriveDashboard({
                   setActiveFolderId(null);
                   setSelectedItemId(null);
                   setSelectedKind(null);
+                  setViewerOpen(false);
                 }}
                 type="button"
               >
@@ -852,6 +980,7 @@ export function DriveDashboard({
                     setActiveFolderId(folder.id);
                     setSelectedItemId(null);
                     setSelectedKind(null);
+                    setViewerOpen(false);
                   }}
                   type="button"
                 >
@@ -885,6 +1014,7 @@ export function DriveDashboard({
                     setActiveFolderId(parentFolderId);
                     setSelectedItemId(null);
                     setSelectedKind(null);
+                    setViewerOpen(false);
                   }}
                   type="button"
                 >
@@ -897,6 +1027,7 @@ export function DriveDashboard({
                     setActiveFolderId(parentFolderId);
                     setSelectedItemId(null);
                     setSelectedKind(null);
+                    setViewerOpen(false);
                   }}
                   type="button"
                 >
@@ -950,7 +1081,18 @@ export function DriveDashboard({
                           setActiveFolderId(entry.id);
                           setSelectedItemId(null);
                           setSelectedKind(null);
+                          setViewerOpen(false);
+                          return;
                         }
+
+                        setSelectedItemId(entry.id);
+                        setSelectedKind(entry.kind);
+                        if (isMicrosoftOfficeViewerSupportedFile(entry.file)) {
+                          openDocumentViewer(entry.id);
+                          return;
+                        }
+
+                        setViewerOpen(true);
                       }}
                       type="button"
                     >
@@ -1021,7 +1163,7 @@ export function DriveDashboard({
               <div className="detail-meta-grid">
                 <div>
                   <span>Typ</span>
-                  <strong>{selectedFile.mimeType || "Datei"}</strong>
+                  <strong>{getFileTypeLabel(selectedFile)}</strong>
                 </div>
                 <div>
                   <span>Größe</span>
@@ -1041,6 +1183,20 @@ export function DriveDashboard({
 
               <div className="detail-actions">
                 <button
+                  className="secondary-button"
+                  onClick={() => {
+                    if (isMicrosoftOfficeViewerSupportedFile(selectedFile)) {
+                      openDocumentViewer(selectedFile.id);
+                      return;
+                    }
+
+                    setViewerOpen(true);
+                  }}
+                  type="button"
+                >
+                  {isMicrosoftOfficeViewerSupportedFile(selectedFile) ? "Im Viewer öffnen" : "Öffnen"}
+                </button>
+                <button
                   className="primary-button"
                   disabled={busyId === selectedFile.id}
                   onClick={() => void handleDownload(selectedFile)}
@@ -1049,9 +1205,9 @@ export function DriveDashboard({
                   Download
                 </button>
                 <button
-                  className="secondary-button"
-                  disabled={busyId === selectedFile.id}
-                  onClick={() => void handleDelete(selectedFile.id)}
+                  className="ghost-button"
+                  disabled={busyId === selectedFile.id || selectedFile.ownerId !== currentUserId}
+                  onClick={() => void handleDeleteFile(selectedFile)}
                   type="button"
                 >
                   Löschen
@@ -1063,6 +1219,9 @@ export function DriveDashboard({
           {selectedFile ? (
             <section className="detail-card">
               <p className="eyebrow">Freigabe</p>
+              <p className="section-copy">
+                Mit Personen freigeben oder direkt einen Link erzeugen.
+              </p>
               <div className="detail-form">
                 <label>
                   E-Mail
@@ -1089,7 +1248,7 @@ export function DriveDashboard({
                   onClick={() => void handleCreateUserShare(selectedFile.id)}
                   type="button"
                 >
-                  Nutzer
+                  Teilen
                 </button>
               </div>
               <div className="detail-form detail-form-link">
@@ -1109,7 +1268,7 @@ export function DriveDashboard({
                   onClick={() => void handleCreateLink(selectedFile.id)}
                   type="button"
                 >
-                  Link
+                  Link erstellen
                 </button>
               </div>
               <div className="share-counts">
@@ -1198,6 +1357,102 @@ export function DriveDashboard({
           ) : null}
         </aside>
       </div>
+
+      {viewerOpen && selectedFile ? (
+        <div
+          className="viewer-overlay"
+          onClick={() => setViewerOpen(false)}
+          role="presentation"
+        >
+          <section
+            aria-label={`Vollbildansicht von ${selectedFile.name}`}
+            className="viewer-shell"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="viewer-header">
+              <div className="viewer-title-block">
+                <p className="eyebrow">Fullscreen</p>
+                <strong>{selectedFile.name}</strong>
+                <span>{viewerTitle}</span>
+              </div>
+
+              <div className="viewer-actions">
+                <button
+                  className="secondary-button"
+                  onClick={() => void handleDownload(selectedFile)}
+                  type="button"
+                >
+                  Download
+                </button>
+                <button
+                  className="primary-button"
+                  onClick={() => setViewerOpen(false)}
+                  type="button"
+                >
+                  Schließen
+                </button>
+              </div>
+            </header>
+
+            <div className="viewer-content">
+              {isTextLikeFile(selectedFile) ? (
+                <div className="text-editor viewer-text-editor">
+                  <textarea
+                    readOnly={!canEditFile(selectedFile, selectedFileRole ?? "VIEWER") || editorLoading}
+                    spellCheck={false}
+                    value={editorText}
+                    onChange={(event) => setEditorText(event.target.value)}
+                  />
+                  <div className="text-editor-footer">
+                    <span>
+                      {editorLoading
+                        ? "Lade Datei..."
+                        : `${editorText.length} Zeichen · ${formatBytes(
+                            new TextEncoder().encode(editorText).byteLength,
+                          )}`}
+                    </span>
+                    {canEditFile(selectedFile, selectedFileRole ?? "VIEWER") ? (
+                      <button
+                        className="primary-button"
+                        disabled={editorSaving || editorLoading}
+                        onClick={() => void handleSaveTextFile()}
+                        type="button"
+                      >
+                        {editorSaving ? "Speichern..." : "Speichern"}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              ) : canPreviewFile(selectedFile) && previewUrl ? (
+                <div className="viewer-preview">
+                  {isImageLikeFile(selectedFile) ? (
+                    <div className="viewer-image-shell">
+                      <Image
+                        alt={selectedFile.name}
+                        className="viewer-image"
+                        fill
+                        sizes="100vw"
+                        src={previewUrl}
+                        unoptimized
+                      />
+                    </div>
+                  ) : (
+                    <iframe
+                      className="viewer-iframe"
+                      src={previewUrl}
+                      title={`Vorschau von ${selectedFile.name}`}
+                    />
+                  )}
+                </div>
+              ) : (
+                <div className="viewer-empty">
+                  <p>Für dieses Format gibt es keine eingebettete Vorschau.</p>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      ) : null}
     </main>
   );
 }

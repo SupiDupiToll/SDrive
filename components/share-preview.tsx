@@ -1,0 +1,174 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
+import {
+  canPreviewFile,
+  isImageLikeFile,
+  isMicrosoftOfficeViewerSupportedFile,
+  isTextLikeFile,
+} from "@/lib/file-types";
+
+type SharePreviewFile = {
+  id: string;
+  name: string;
+  mimeType: string | null;
+};
+
+export function SharePreview({
+  file,
+  token,
+  publicUrl,
+}: {
+  file: SharePreviewFile;
+  token: string;
+  publicUrl?: string | null;
+}) {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [textContent, setTextContent] = useState<string>("");
+  const [loading, setLoading] = useState(false);
+  const canPreview = useMemo(() => canPreviewFile(file), [file]);
+  const officeLike = useMemo(
+    () => isMicrosoftOfficeViewerSupportedFile(file),
+    [file],
+  );
+  const textLike = useMemo(() => isTextLikeFile(file), [file]);
+  const imageLike = useMemo(() => isImageLikeFile(file), [file]);
+  const viewerUrl = useMemo(() => {
+    if (!officeLike || !publicUrl) {
+      return null;
+    }
+
+    return `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(publicUrl)}`;
+  }, [officeLike, publicUrl]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadPreview() {
+      if (!canPreview || officeLike) {
+        setPreviewUrl(null);
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const response = await fetch(
+          `/api/files/${file.id}/download?token=${encodeURIComponent(token)}&disposition=inline`,
+          { cache: "no-store" },
+        );
+
+        if (!response.ok) {
+          throw new Error("Vorschau konnte nicht geladen werden.");
+        }
+
+        if (textLike) {
+          const text = await response.text();
+          if (!active) {
+            return;
+          }
+
+          setTextContent(text);
+          setPreviewUrl(null);
+          return;
+        }
+
+        const blob = await response.blob();
+        if (!active) {
+          return;
+        }
+
+        const url = URL.createObjectURL(blob);
+        setPreviewUrl(url);
+      } catch {
+        if (active) {
+          setPreviewUrl(null);
+          setTextContent("");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadPreview();
+
+    return () => {
+      active = false;
+      setPreviewUrl((current) => {
+        if (current) {
+          URL.revokeObjectURL(current);
+        }
+        return null;
+      });
+    };
+  }, [canPreview, file.id, officeLike, textLike, token]);
+
+  if (officeLike) {
+    if (!viewerUrl) {
+      return (
+        <div className="viewer-empty">
+          <p>Vorschau wird geladen...</p>
+        </div>
+      );
+    }
+
+    return (
+      <iframe
+        className="share-preview-frame"
+        src={viewerUrl}
+        title={`Microsoft Office Online Viewer: ${file.name}`}
+      />
+    );
+  }
+
+  if (!canPreview) {
+    return (
+      <div className="viewer-empty">
+        <p>Für dieses Format gibt es keine eingebettete Vorschau.</p>
+      </div>
+    );
+  }
+
+  if (loading || !previewUrl) {
+    if (textLike && textContent) {
+      return <pre className="share-preview-text">{textContent}</pre>;
+    }
+
+    return (
+      <div className="viewer-empty">
+        <p>Vorschau wird geladen...</p>
+      </div>
+    );
+  }
+
+  if (textLike) {
+    return <pre className="share-preview-text">{textContent}</pre>;
+  }
+
+  if (imageLike) {
+    return (
+      <div className="share-preview-image-shell">
+        <Image
+          alt={file.name}
+          className="share-preview-image"
+          fill
+          sizes="100vw"
+          src={previewUrl}
+          unoptimized
+        />
+      </div>
+    );
+  }
+
+  return (
+    <iframe
+      className="share-preview-frame"
+      src={previewUrl}
+      title={`Vorschau von ${file.name}`}
+    />
+  );
+}

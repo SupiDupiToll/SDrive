@@ -24,5 +24,7 @@ Copy `.env.example` to `.env.local` and set:
 
 - File contents are encrypted in the browser with AES-GCM before upload.
 - Uploads are stored locally in `storage/files`.
+- Files are persistent; deletion is disabled and share links point directly to the decrypted file response.
+- Office documents open in Microsoft Office Online Viewer via short-lived public URLs.
 - Metadata, ownership, permissions, and share links live in Neon via Prisma.
 - Stack Auth is used for login and account creation.

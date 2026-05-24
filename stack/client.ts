@@ -8,7 +8,7 @@ export const stackClientApp = new StackClientApp({
     signIn: "/handler/sign-in",
     signUp: "/handler/sign-up",
     signOut: "/handler/sign-out",
-    accountSettings: "/",
+    accountSettings: "/account",
     afterSignIn: "/auth/finish",
     afterSignOut: "/",
   },

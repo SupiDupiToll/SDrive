@@ -73,6 +73,7 @@ export default async function HomePage() {
 
   return (
     <DriveDashboard
+      currentUserId={user.id}
       currentUserEmail={user.email}
       currentUserName={user.displayName}
       currentUserLimit={
@@ -103,6 +104,7 @@ export default async function HomePage() {
       referenceTime={getReferenceTime()}
       files={files.map((file) => ({
         id: file.id,
+        ownerId: file.ownerId,
         name: file.name,
         size: file.size,
         mimeType: file.mimeType,
