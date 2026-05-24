@@ -4,8 +4,10 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import {
   canPreviewFile,
+  isAudioLikeFile,
   isImageLikeFile,
   isMicrosoftOfficeViewerSupportedFile,
+  isVideoLikeFile,
   isTextLikeFile,
 } from "@/lib/file-types";
 
@@ -34,6 +36,8 @@ export function SharePreview({
   );
   const textLike = useMemo(() => isTextLikeFile(file), [file]);
   const imageLike = useMemo(() => isImageLikeFile(file), [file]);
+  const videoLike = useMemo(() => isVideoLikeFile(file), [file]);
+  const audioLike = useMemo(() => isAudioLikeFile(file), [file]);
   const viewerUrl = useMemo(() => {
     if (!officeLike || !publicUrl) {
       return null;
@@ -159,6 +163,33 @@ export function SharePreview({
           sizes="100vw"
           src={previewUrl}
           unoptimized
+        />
+      </div>
+    );
+  }
+
+  if (videoLike) {
+    return (
+      <div className="share-preview-media-shell">
+        <video
+          className="share-preview-media"
+          controls
+          playsInline
+          preload="metadata"
+          src={previewUrl}
+        />
+      </div>
+    );
+  }
+
+  if (audioLike) {
+    return (
+      <div className="share-preview-media-shell share-preview-media-shell-audio">
+        <audio
+          className="share-preview-media"
+          controls
+          preload="metadata"
+          src={previewUrl}
         />
       </div>
     );

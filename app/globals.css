@@ -1000,8 +1000,14 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
 
 .share-preview-panel .share-preview-frame,
 .share-preview-panel .share-preview-image-shell,
-.share-preview-panel .share-preview-text {
-  flex: 1;
+.share-preview-panel .share-preview-text,
+.share-preview-panel .share-preview-media-shell {
+  height: clamp(280px, 52vh, 680px);
+  min-height: 0;
+}
+
+.share-preview-panel .share-preview-media-shell-audio {
+  height: clamp(220px, 28vh, 360px);
 }
 
 .preview-panel-head {
@@ -1605,7 +1611,8 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
 }
 
 .file-preview-iframe,
-.file-preview-image {
+.file-preview-image,
+.file-preview-media-shell {
   width: 100%;
   min-height: 320px;
   border: 0;
@@ -1614,6 +1621,21 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
 
 .file-preview-image {
   object-fit: contain;
+}
+
+.file-preview-media-shell {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.file-preview-media {
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 14px;
 }
 
 .text-editor {
@@ -1737,11 +1759,39 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   min-height: 0;
 }
 
+.viewer-media-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(27, 46, 84, 0.08);
+  overflow: hidden;
+}
+
+.viewer-media-shell-audio {
+  align-items: center;
+}
+
+.viewer-media {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 18px;
+  object-fit: contain;
+  display: block;
+}
+
 .share-preview-frame,
 .share-preview-image-shell,
-.share-preview-text {
+.share-preview-text,
+.share-preview-media-shell {
   width: 100%;
-  min-height: 640px;
+  min-height: 0;
 }
 
 .share-preview-frame {
@@ -1756,6 +1806,30 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   border-radius: 24px;
   background: #fff;
   border: 1px solid rgba(27, 46, 84, 0.08);
+}
+
+.share-preview-media-shell {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(27, 46, 84, 0.08);
+}
+
+.share-preview-media-shell-audio {
+  min-height: 320px;
+}
+
+.share-preview-media {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 18px;
+  object-fit: contain;
+  display: block;
 }
 
 .share-preview-image {

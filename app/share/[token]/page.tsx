@@ -12,6 +12,14 @@ function getShareTypeLabel(mimeType: string | null, name: string) {
     return "Bild";
   }
 
+  if (mime.startsWith("video/") || /\.(mp4|webm|mov|m4v|mkv|avi|ogv|3gp)$/.test(lowerName)) {
+    return "Video";
+  }
+
+  if (mime.startsWith("audio/") || /\.(mp3|wav|aac|m4a|flac|ogg|oga|opus|weba)$/.test(lowerName)) {
+    return "Audio";
+  }
+
   if (mime.includes("pdf") || lowerName.endsWith(".pdf")) {
     return "PDF";
   }

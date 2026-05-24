@@ -45,6 +45,41 @@ export function isImageLikeFile(file: FileLike) {
   return (file.mimeType?.toLowerCase() ?? "").startsWith("image/");
 }
 
+export function isVideoLikeFile(file: FileLike) {
+  const mime = file.mimeType?.toLowerCase() ?? "";
+  const name = getLowerName(file);
+
+  return (
+    mime.startsWith("video/") ||
+    name.endsWith(".mp4") ||
+    name.endsWith(".webm") ||
+    name.endsWith(".mov") ||
+    name.endsWith(".m4v") ||
+    name.endsWith(".mkv") ||
+    name.endsWith(".avi") ||
+    name.endsWith(".ogv") ||
+    name.endsWith(".3gp")
+  );
+}
+
+export function isAudioLikeFile(file: FileLike) {
+  const mime = file.mimeType?.toLowerCase() ?? "";
+  const name = getLowerName(file);
+
+  return (
+    mime.startsWith("audio/") ||
+    name.endsWith(".mp3") ||
+    name.endsWith(".wav") ||
+    name.endsWith(".aac") ||
+    name.endsWith(".m4a") ||
+    name.endsWith(".flac") ||
+    name.endsWith(".ogg") ||
+    name.endsWith(".oga") ||
+    name.endsWith(".opus") ||
+    name.endsWith(".weba")
+  );
+}
+
 export function isPdfLikeFile(file: FileLike) {
   const mime = file.mimeType?.toLowerCase() ?? "";
   return mime.includes("pdf") || getLowerName(file).endsWith(".pdf");
@@ -71,7 +106,13 @@ export function isMicrosoftOfficeViewerSupportedFile(file: FileLike) {
 }
 
 export function canPreviewFile(file: FileLike) {
-  return isImageLikeFile(file) || isPdfLikeFile(file) || isTextLikeFile(file);
+  return (
+    isImageLikeFile(file) ||
+    isVideoLikeFile(file) ||
+    isAudioLikeFile(file) ||
+    isPdfLikeFile(file) ||
+    isTextLikeFile(file)
+  );
 }
 
 export function getFileTypeLabel(file: FileLike) {
@@ -84,6 +125,14 @@ export function getFileTypeLabel(file: FileLike) {
 
   if (isPdfLikeFile(file)) {
     return "PDF";
+  }
+
+  if (isVideoLikeFile(file)) {
+    return "Video";
+  }
+
+  if (isAudioLikeFile(file)) {
+    return "Audio";
   }
 
   if (mime.includes("spreadsheet") || name.endsWith(".xlsx") || name.endsWith(".ods") || name.endsWith(".csv")) {

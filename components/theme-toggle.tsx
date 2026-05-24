@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark";
 
 const storageKey = "drive-theme";
+const themeListeners = new Set<() => void>();
+let currentTheme: Theme =
+  typeof window === "undefined" ? "light" : getPreferredTheme();
 
 function getPreferredTheme(): Theme {
   if (typeof window === "undefined") {
@@ -26,24 +29,35 @@ function applyTheme(theme: Theme) {
   document.body?.classList.toggle("drive-dark", theme === "dark");
 }
 
+function subscribe(listener: () => void) {
+  themeListeners.add(listener);
+
+  return () => {
+    themeListeners.delete(listener);
+  };
+}
+
+function setTheme(theme: Theme) {
+  currentTheme = theme;
+  window.localStorage.setItem(storageKey, theme);
+  applyTheme(theme);
+  themeListeners.forEach((listener) => listener());
+}
+
+function getSnapshot() {
+  return currentTheme;
+}
+
+function getServerSnapshot() {
+  return "light" as Theme;
+}
+
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof document !== "undefined" && document.documentElement.classList.contains("drive-dark")) {
-      return "dark";
-    }
-
-    return getPreferredTheme();
-  });
-
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   function handleToggle() {
     const nextTheme = theme === "dark" ? "light" : "dark";
     setTheme(nextTheme);
-    window.localStorage.setItem(storageKey, nextTheme);
-    applyTheme(nextTheme);
   }
 
   return (
@@ -51,7 +65,6 @@ export function ThemeToggle() {
       aria-label={theme === "dark" ? "White mode aktivieren" : "Dark mode aktivieren"}
       aria-pressed={theme === "dark"}
       className="theme-toggle"
-      suppressHydrationWarning
       onClick={handleToggle}
       type="button"
     >

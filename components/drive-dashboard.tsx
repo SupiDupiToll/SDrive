@@ -9,9 +9,11 @@ import { encryptFile } from "@/lib/file-crypto";
 import {
   canPreviewFile,
   getFileTypeLabel,
+  isAudioLikeFile,
   isImageLikeFile,
   isMicrosoftOfficeViewerSupportedFile,
   isPdfLikeFile,
+  isVideoLikeFile,
   isTextLikeFile,
 } from "@/lib/file-types";
 
@@ -801,6 +803,10 @@ export function DriveDashboard({
         ? "Microsoft Office Online Viewer"
         : isImageLikeFile(selectedFile)
           ? "Bild"
+          : isVideoLikeFile(selectedFile)
+            ? "Video"
+            : isAudioLikeFile(selectedFile)
+              ? "Audio"
           : isPdfLikeFile(selectedFile)
             ? "PDF"
             : "Vorschau"
@@ -1434,6 +1440,25 @@ export function DriveDashboard({
                         sizes="100vw"
                         src={previewUrl}
                         unoptimized
+                      />
+                    </div>
+                  ) : isVideoLikeFile(selectedFile) ? (
+                    <div className="viewer-media-shell">
+                      <video
+                        className="viewer-media"
+                        controls
+                        playsInline
+                        preload="metadata"
+                        src={previewUrl}
+                      />
+                    </div>
+                  ) : isAudioLikeFile(selectedFile) ? (
+                    <div className="viewer-media-shell viewer-media-shell-audio">
+                      <audio
+                        className="viewer-media"
+                        controls
+                        preload="metadata"
+                        src={previewUrl}
                       />
                     </div>
                   ) : (
