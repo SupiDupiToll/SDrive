@@ -8,7 +8,7 @@ import { CustomVideoPlayer } from "@/components/custom-video-player";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { RichTextPreview } from "@/components/rich-text-preview";
 import { LogoutButton } from "@/components/logout-button";
-import { encryptFile } from "@/lib/file-crypto";
+import { decryptBlob, encryptFile } from "@/lib/file-crypto";
 import {
   deleteFileOnStreamshare,
   uploadFileToStreamshareWithProgress,
@@ -41,6 +41,7 @@ type FileItem = {
   name: string;
   size: number;
   mimeType: string | null;
+  downloadLink?: string | null;
   createdAt: string;
   updatedAt: string;
   folderId: string | null;
@@ -236,10 +237,46 @@ function buildUsageLabel(limit: UserLimit, usage: Usage) {
   return `${formatBytes(usage.storageBytes)} / ${formatBytes(limit.maxStorageBytes)}`;
 }
 
-function openDirectFile(url: string) {
+function triggerDownload(blob: Blob, filename: string) {
   const link = document.createElement("a");
-  link.href = url;
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
   link.click();
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+async function loadPreviewBlob(file: FileItem) {
+  if (file.downloadLink) {
+    try {
+      const response = await fetch(file.downloadLink, { cache: "no-store" });
+
+      if (!response.ok) {
+        throw new Error(
+          `Datei konnte nicht direkt von Streamshare geladen werden (${response.status}).`,
+        );
+      }
+
+      const encryptedBlob = await response.blob();
+      return decryptBlob(encryptedBlob, {
+        encryptionKey: file.encryptionKey,
+        iv: file.iv,
+        mimeType: file.mimeType,
+      });
+    } catch {
+      // Browser-Download von Streamshare kann an CORS oder einer alten Datei scheitern.
+    }
+  }
+
+  const response = await fetch(
+    `/api/files/${file.id}/download?disposition=inline`,
+    { cache: "no-store" },
+  );
+
+  if (!response.ok) {
+    throw new Error("Datei konnte nicht geladen werden.");
+  }
+
+  return response.blob();
 }
 
 function makeAdminDrafts(users: AdminUserRow[]) {
@@ -287,6 +324,8 @@ export function DriveDashboard({
   const [editorSaving, setEditorSaving] = useState(false);
   const [viewerRichText, setViewerRichText] = useState("");
   const [viewerRichTextLoading, setViewerRichTextLoading] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -458,16 +497,8 @@ export function DriveDashboard({
       setEditorText("");
 
       try {
-        const response = await fetch(
-          `/api/files/${selectedFile.id}/download?disposition=inline`,
-          { cache: "no-store" },
-        );
-
-        if (!response.ok) {
-          throw new Error("Datei konnte nicht geladen werden.");
-        }
-
-        const text = await response.text();
+        const blob = await loadPreviewBlob(selectedFile);
+        const text = await blob.text();
         if (active) {
           setEditorText(text);
         }
@@ -503,16 +534,8 @@ export function DriveDashboard({
       setViewerRichText("");
 
       try {
-        const response = await fetch(
-          `/api/files/${selectedFile.id}/download?disposition=inline`,
-          { cache: "no-store" },
-        );
-
-        if (!response.ok) {
-          throw new Error("Datei konnte nicht geladen werden.");
-        }
-
-        const text = await response.text();
+        const blob = await loadPreviewBlob(selectedFile);
+        const text = await blob.text();
         if (active) {
           setViewerRichText(text);
         }
@@ -533,6 +556,61 @@ export function DriveDashboard({
       active = false;
     };
   }, [selectedFile]);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+
+    async function loadBinaryPreview() {
+      if (
+        !selectedFile ||
+        !viewerOpen ||
+        !canPreviewFile(selectedFile) ||
+        isTextLikeFile(selectedFile) ||
+        isRichTextLikeFile(selectedFile)
+      ) {
+        setPreviewUrl(null);
+        setPreviewLoading(false);
+        return;
+      }
+
+      setPreviewLoading(true);
+      setPreviewUrl(null);
+      setError(null);
+
+      try {
+        const blob = await loadPreviewBlob(selectedFile);
+        if (!active) {
+          return;
+        }
+
+        objectUrl = URL.createObjectURL(blob);
+        setPreviewUrl(objectUrl);
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Die Vorschau konnte nicht geladen werden.",
+          );
+          setPreviewUrl(null);
+        }
+      } finally {
+        if (active) {
+          setPreviewLoading(false);
+        }
+      }
+    }
+
+    void loadBinaryPreview();
+
+    return () => {
+      active = false;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [selectedFile, viewerOpen]);
 
   async function reload() {
     const response = await fetch("/api/drive", { cache: "no-store" });
@@ -726,7 +804,8 @@ export function DriveDashboard({
     setError(null);
 
     try {
-      openDirectFile(`/api/files/${file.id}/download`);
+      const blob = await loadPreviewBlob(file);
+      triggerDownload(blob, file.name);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");
     } finally {
@@ -955,10 +1034,6 @@ export function DriveDashboard({
 
   const selectedFolderStats = selectedFolder
     ? getFolderStats(selectedFolder.id, folders, files)
-    : null;
-
-  const previewUrl = selectedFile
-    ? `/api/files/${selectedFile.id}/download?disposition=inline`
     : null;
 
   const viewerTitle = selectedFile
@@ -1660,38 +1735,60 @@ export function DriveDashboard({
                 ) : (
                   <RichTextPreview className="viewer-richtext" content={viewerRichText} />
                 )
-              ) : canPreviewFile(selectedFile) && previewUrl ? (
-                <div className="viewer-preview">
-                  {isImageLikeFile(selectedFile) ? (
-                    <div className="viewer-image-shell">
-                      <Image
-                        alt={selectedFile.name}
-                        className="viewer-image"
-                        fill
-                        sizes="100vw"
-                        src={previewUrl}
-                        unoptimized
-                      />
-                    </div>
-                  ) : isVideoLikeFile(selectedFile) ? (
-                    <CustomVideoPlayer src={previewUrl} title={selectedFile.name} />
-                  ) : isAudioLikeFile(selectedFile) ? (
-                    <div className="viewer-media-shell viewer-media-shell-audio">
-                      <audio
-                        className="viewer-media"
-                        controls
-                        preload="metadata"
-                        src={previewUrl}
-                      />
+              ) : canPreviewFile(selectedFile) ? (
+                previewLoading || !previewUrl ? (
+                  error ? (
+                    <div className="viewer-empty">
+                      <div>
+                        <p>{error}</p>
+                        <p>Du kannst die Datei stattdessen herunterladen.</p>
+                      </div>
+                      <button
+                        className="primary-button"
+                        onClick={() => void handleDownload(selectedFile)}
+                        type="button"
+                      >
+                        Download
+                      </button>
                     </div>
                   ) : (
-                    <iframe
-                      className="viewer-iframe"
-                      src={previewUrl}
-                      title={`Vorschau von ${selectedFile.name}`}
-                    />
-                  )}
-                </div>
+                    <div className="viewer-empty viewer-loading-shell">
+                      <LoadingSpinner label="Datei wird geladen" />
+                    </div>
+                  )
+                ) : (
+                  <div className="viewer-preview">
+                    {isImageLikeFile(selectedFile) ? (
+                      <div className="viewer-image-shell">
+                        <Image
+                          alt={selectedFile.name}
+                          className="viewer-image"
+                          fill
+                          sizes="100vw"
+                          src={previewUrl}
+                          unoptimized
+                        />
+                      </div>
+                    ) : isVideoLikeFile(selectedFile) ? (
+                      <CustomVideoPlayer src={previewUrl} title={selectedFile.name} />
+                    ) : isAudioLikeFile(selectedFile) ? (
+                      <div className="viewer-media-shell viewer-media-shell-audio">
+                        <audio
+                          className="viewer-media"
+                          controls
+                          preload="metadata"
+                          src={previewUrl}
+                        />
+                      </div>
+                    ) : (
+                      <iframe
+                        className="viewer-iframe"
+                        src={previewUrl}
+                        title={`Vorschau von ${selectedFile.name}`}
+                      />
+                    )}
+                  </div>
+                )
               ) : (
                 <div className="viewer-empty">
                   <p>Für dieses Format gibt es keine eingebettete Vorschau.</p>
