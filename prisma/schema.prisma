@@ -97,6 +97,39 @@ model FileShareLink {
   @@index([token, revokedAt])
 }
 
+model TransferPackage {
+  id           String          @id @default(cuid())
+  token        String          @unique
+  expiresAt    DateTime        @map("expires_at")
+  passwordSalt String?         @map("password_salt")
+  passwordHash String?         @map("password_hash")
+  senderName   String?         @map("sender_name")
+  senderEmail  String?         @map("sender_email")
+  message      String?
+  createdAt    DateTime        @default(now()) @map("created_at")
+  files        TransferFile[]
+
+  @@index([token, expiresAt])
+  @@index([expiresAt])
+}
+
+model TransferFile {
+  id                String          @id @default(cuid())
+  transferPackageId  String          @map("transfer_package_id")
+  name               String
+  storageKey         String          @map("storage_key")
+  deletionToken      String?         @map("deletion_token")
+  downloadLink       String?         @map("download_link")
+  size               Int
+  mimeType           String?         @map("mime_type")
+  encryptionKey      String          @map("encryption_key")
+  iv                 String
+  createdAt          DateTime        @default(now()) @map("created_at")
+  transferPackage    TransferPackage @relation(fields: [transferPackageId], references: [id], onDelete: Cascade)
+
+  @@index([transferPackageId, createdAt])
+}
+
 enum PermissionRole {
   VIEWER
   EDITOR

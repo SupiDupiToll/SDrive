@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { EncryptedDownloadButton } from "@/components/encrypted-download-button";
+import { ShareActionsMenu } from "@/components/share-actions-menu";
 import { SharePreview } from "@/components/share-preview";
 import { resolveShareLink } from "@/lib/drive";
 import { env } from "@/lib/env";
@@ -71,64 +71,56 @@ export default async function SharePage({
     `/d/${share.token}?disposition=inline`,
     env.APP_URL,
   ).toString();
+  const shareUrl = new URL(`/share/${share.token}`, env.APP_URL).toString();
 
   return (
-    <main id="main-content" className="landing-shell auth-shell">
-      <section className="auth-grid">
-        <div className="auth-copy">
+    <main id="main-content" className="landing-shell share-shell">
+      <section className="share-hero">
+        <div className="share-hero-copy">
           <p className="eyebrow">Geteilt</p>
           <h1>{share.file.name}</h1>
           <p className="hero-copy">
             {share.createdBy.displayName} hat diese Datei mit dir geteilt.
           </p>
 
-          <div className="auth-badges">
+          <div className="share-meta-row">
             <span className="status-pill status-pill-accent">
               {share.role === "EDITOR" ? "Bearbeiten erlaubt" : "Nur ansehen"}
             </span>
+            <span className="status-pill">{getShareTypeLabel(share.file.mimeType, share.file.name)}</span>
             <span className="status-pill">Download verfügbar</span>
-          </div>
-
-          <div className="actions-row">
-            <EncryptedDownloadButton
-              fileId={share.file.id}
-              label="Direktdownload"
-              filename={share.file.name}
-              token={token}
-            />
-          </div>
-
-          <div className="auth-steps">
-            <article>
-              <strong>Teilen-Seite</strong>
-              <span>Hier siehst du Vorschau, Details und den regulären Download.</span>
-            </article>
-            <article>
-              <strong>Freigabe</strong>
-              <span>Office-Dateien lassen sich direkt im Microsoft Office Online Viewer oeffnen.</span>
-            </article>
           </div>
         </div>
 
-        <aside className="preview-panel share-preview-panel">
-          <div className="preview-panel-head">
-            <div>
-              <p className="eyebrow">Vorschau</p>
-              <strong>{getShareTypeLabel(share.file.mimeType, share.file.name)}</strong>
-            </div>
-            <span className="status-pill status-pill-accent">Live</span>
-          </div>
-
-          <SharePreview
-            file={{
-              id: share.file.id,
-              mimeType: share.file.mimeType,
-              name: share.file.name,
-            }}
+        <div className="share-hero-actions">
+          <ShareActionsMenu
+            fileId={share.file.id}
+            filename={share.file.name}
             publicUrl={publicUrl}
+            shareUrl={shareUrl}
             token={token}
           />
-        </aside>
+        </div>
+      </section>
+
+      <section className="preview-panel share-preview-panel">
+        <div className="preview-panel-head">
+          <div>
+            <p className="eyebrow">Vorschau</p>
+            <strong>{getShareTypeLabel(share.file.mimeType, share.file.name)}</strong>
+          </div>
+          <span className="status-pill status-pill-accent">Live</span>
+        </div>
+
+        <SharePreview
+          file={{
+            id: share.file.id,
+            mimeType: share.file.mimeType,
+            name: share.file.name,
+          }}
+          publicUrl={publicUrl}
+          token={token}
+        />
       </section>
     </main>
   );

@@ -11,54 +11,67 @@ export default async function HomePage() {
   if (!user) {
     return (
       <main id="main-content" className="landing-shell auth-shell">
-        <section className="auth-grid">
-          <div className="auth-copy">
-            <p className="eyebrow">SDrive</p>
-            <h1>Private Ablage im SDrive-Stil.</h1>
-            <p className="hero-copy">Ordner, Dateien und Freigaben in einer klaren Oberfläche.</p>
-            <div className="actions-row">
-              <Link className="primary-button" href="/handler/sign-in">
-                Einloggen
-              </Link>
-              <Link className="secondary-button" href="/handler/sign-up">
-                Konto erstellen
-              </Link>
+        <section className="auth-grid service-grid">
+          <article className="service-card service-card-transfer">
+            <div className="service-card-visual">
+              <div className="service-card-orb service-card-orb-primary" aria-hidden="true" />
+              <div className="service-card-orb service-card-orb-secondary" aria-hidden="true" />
+              <div className="service-card-badge">Send</div>
             </div>
-          </div>
-
-          <aside className="preview-panel">
-            <div className="preview-panel-head">
-              <div>
-                <p className="eyebrow">Ablage</p>
-                <strong>Ordner · Dateien · Links</strong>
+            <div className="service-card-copy">
+              <p className="eyebrow">Public Transfer</p>
+              <h1>Dateien senden.</h1>
+              <p className="hero-copy">
+                Kurz teilen, optional schützen, ohne Konto und mit maximal 7 Tagen Laufzeit.
+              </p>
+              <div className="share-meta-row">
+                <span className="status-pill status-pill-accent">Turnstile zuerst</span>
+                <span className="status-pill">Passwort optional</span>
+                <span className="status-pill">Max. 7 Tage</span>
               </div>
-              <span className="status-pill status-pill-accent">Live</span>
+              <div className="service-card-actions">
+                <Link className="primary-button" href="/transfer">
+                  Dateien senden
+                </Link>
+                <Link className="secondary-button" href="/handler/sign-in">
+                  Einloggen
+                </Link>
+              </div>
             </div>
+          </article>
 
-            <div className="preview-list">
-              <article className="preview-row">
+          <article className="service-card service-card-drive">
+            <div className="service-card-visual">
+              <div className="service-card-frame">
                 <div className="drive-icon drive-icon-blue">S</div>
-                <div>
-                  <strong>Projektbrief.pdf</strong>
-                  <span>Heute geändert</span>
+                <div className="service-card-mini-stack">
+                  <div>
+                    <strong>Projektbrief.pdf</strong>
+                    <span>Ordner · Dateien · Links</span>
+                  </div>
+                  <div className="service-card-mini-row">
+                    <span className="status-pill">Ablage</span>
+                    <span className="status-pill status-pill-accent">Live</span>
+                  </div>
                 </div>
-              </article>
-              <article className="preview-row">
-                <div className="drive-icon drive-icon-green">D</div>
-                <div>
-                  <strong>Budget 2026.xlsx</strong>
-                  <span>3 Personen</span>
-                </div>
-              </article>
-              <article className="preview-row">
-                <div className="drive-icon drive-icon-yellow">F</div>
-                <div>
-                  <strong>Meeting-Notizen</strong>
-                  <span>Im Browser</span>
-                </div>
-              </article>
+              </div>
             </div>
-          </aside>
+            <div className="service-card-copy">
+              <p className="eyebrow">SDrive</p>
+              <h1>Normale Ablage.</h1>
+              <p className="hero-copy">
+                Ordner, Dateien und Freigaben in einer klaren Oberfläche für den täglichen Speicher.
+              </p>
+              <div className="service-card-actions">
+                <Link className="primary-button" href="/handler/sign-in">
+                  Zur Ablage
+                </Link>
+                <Link className="secondary-button" href="/handler/sign-up">
+                  Konto erstellen
+                </Link>
+              </div>
+            </div>
+          </article>
         </section>
       </main>
     );

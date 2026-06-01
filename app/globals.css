@@ -698,6 +698,192 @@ body.drive-dark::before {
   align-items: stretch;
 }
 
+.service-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.service-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 20px;
+  padding: 28px;
+  border-radius: calc(var(--radius) + 8px);
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(20px);
+}
+
+.service-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(120deg, rgba(255, 255, 255, 0.16), transparent 34%),
+    radial-gradient(circle at top right, rgba(26, 115, 232, 0.1), transparent 25%);
+}
+
+.service-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.service-card-transfer {
+  background:
+    radial-gradient(circle at top left, rgba(26, 115, 232, 0.16), transparent 24%),
+    radial-gradient(circle at bottom right, rgba(52, 168, 83, 0.1), transparent 26%),
+    var(--surface);
+}
+
+.service-card-drive {
+  background:
+    radial-gradient(circle at top right, rgba(52, 168, 83, 0.12), transparent 24%),
+    radial-gradient(circle at bottom left, rgba(251, 188, 4, 0.08), transparent 26%),
+    var(--surface);
+}
+
+.service-card-visual {
+  position: relative;
+  min-height: 230px;
+  display: grid;
+  place-items: center;
+  border-radius: 28px;
+  border: 1px solid rgba(27, 46, 84, 0.08);
+  background:
+    radial-gradient(circle at 20% 20%, rgba(26, 115, 232, 0.14), transparent 28%),
+    radial-gradient(circle at 75% 80%, rgba(52, 168, 83, 0.12), transparent 28%),
+    rgba(255, 255, 255, 0.74);
+  overflow: hidden;
+}
+
+.service-card-badge {
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  border-radius: 34px;
+  background: linear-gradient(135deg, rgba(26, 115, 232, 0.96), rgba(52, 168, 83, 0.94));
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  box-shadow: 0 22px 42px rgba(21, 38, 68, 0.2);
+}
+
+.service-card-orb {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px solid rgba(26, 115, 232, 0.14);
+  background: rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(10px);
+}
+
+.service-card-orb-primary {
+  width: 164px;
+  height: 164px;
+}
+
+.service-card-orb-secondary {
+  width: 232px;
+  height: 232px;
+  opacity: 0.55;
+}
+
+.service-card-frame {
+  width: min(100%, 340px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(27, 46, 84, 0.08);
+  box-shadow: 0 14px 30px rgba(21, 38, 68, 0.08);
+}
+
+.service-card-mini-stack {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.service-card-mini-stack strong {
+  display: block;
+  color: var(--text-strong);
+  font-size: 1rem;
+}
+
+.service-card-mini-stack span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.service-card-mini-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.service-card-copy {
+  display: grid;
+  gap: 16px;
+}
+
+.service-card-copy h1 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: clamp(2.4rem, 4vw, 4.4rem);
+  line-height: 0.96;
+  letter-spacing: -0.08em;
+}
+
+.service-card-copy .hero-copy {
+  margin: 0;
+  max-width: 50ch;
+}
+
+.service-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.drive-dark .service-card {
+  background: rgba(14, 22, 38, 0.92);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.drive-dark .service-card::before {
+  background:
+    linear-gradient(120deg, rgba(255, 255, 255, 0.06), transparent 34%),
+    radial-gradient(circle at top right, rgba(76, 143, 255, 0.08), transparent 25%);
+}
+
+.drive-dark .service-card-visual,
+.drive-dark .service-card-frame {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.drive-dark .service-card-mini-stack strong,
+.drive-dark .service-card-copy h1 {
+  color: var(--text-strong);
+}
+
+.drive-dark .service-card-mini-stack span {
+  color: var(--muted);
+}
+
+.drive-dark .service-card-orb {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+
 .login-shell {
   min-height: 100dvh;
   display: grid;
@@ -1000,6 +1186,406 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   font-size: 0.92rem;
 }
 
+.transfer-shell,
+.transfer-view-shell {
+  min-height: 100dvh;
+  align-items: start;
+  padding: 28px 0 40px;
+}
+
+.transfer-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(360px, 0.82fr);
+  gap: 20px;
+  align-items: start;
+  width: 100%;
+}
+
+.transfer-send-panel {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(20px);
+}
+
+.transfer-send-head {
+  display: grid;
+  gap: 14px;
+}
+
+.transfer-send-head h1 {
+  margin: 0;
+  max-width: 9ch;
+  font-size: clamp(3rem, 6vw, 6.2rem);
+  line-height: 0.96;
+  letter-spacing: -0.09em;
+  color: var(--text-strong);
+}
+
+.transfer-send-head .share-meta-row {
+  margin-top: 2px;
+}
+
+.transfer-card,
+.transfer-view-card,
+.transfer-unlock-card {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--surface-border);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(20px);
+}
+
+.transfer-card-head,
+.transfer-view-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.transfer-card-head strong,
+.transfer-view-head h1,
+.transfer-unlock-card strong {
+  color: var(--text-strong);
+}
+
+.transfer-dropzone {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  border-radius: 24px;
+  border: 1px dashed rgba(26, 115, 232, 0.24);
+  background:
+    radial-gradient(circle at top right, rgba(26, 115, 232, 0.14), transparent 28%),
+    radial-gradient(circle at bottom left, rgba(52, 168, 83, 0.1), transparent 26%),
+    rgba(26, 115, 232, 0.05);
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.transfer-dropzone input {
+  display: none;
+}
+
+.transfer-dropzone:hover {
+  transform: translateY(-1px);
+  border-color: rgba(26, 115, 232, 0.34);
+  box-shadow: 0 16px 30px rgba(21, 38, 68, 0.08);
+}
+
+.transfer-dropzone.is-dragging {
+  border-color: rgba(26, 115, 232, 0.56);
+  box-shadow: 0 22px 46px rgba(21, 38, 68, 0.14);
+  background:
+    radial-gradient(circle at top right, rgba(26, 115, 232, 0.2), transparent 28%),
+    radial-gradient(circle at bottom left, rgba(52, 168, 83, 0.16), transparent 26%),
+    rgba(26, 115, 232, 0.1);
+}
+
+.transfer-dropzone-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 128px;
+}
+
+.transfer-dropzone-orbit {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px solid rgba(26, 115, 232, 0.14);
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+}
+
+.transfer-dropzone-orbit-one {
+  width: 148px;
+  height: 148px;
+}
+
+.transfer-dropzone-orbit-two {
+  width: 196px;
+  height: 196px;
+  opacity: 0.55;
+}
+
+.transfer-dropzone-icon {
+  position: relative;
+  z-index: 1;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(26, 115, 232, 0.98), rgba(52, 168, 83, 0.9));
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 700;
+  box-shadow: 0 18px 30px rgba(21, 38, 68, 0.18);
+}
+
+.transfer-dropzone-copy {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+
+.transfer-dropzone strong {
+  color: var(--text-strong);
+  font-size: 1.05rem;
+}
+
+.transfer-dropzone span,
+.transfer-file-list small,
+.transfer-note span,
+.transfer-note p,
+.transfer-view-head p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.transfer-dropzone-hints {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.transfer-dropzone-hints span {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(27, 46, 84, 0.08);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.transfer-file-list {
+  display: grid;
+  gap: 8px;
+}
+
+.transfer-file-list article,
+.transfer-file-card,
+.transfer-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(245, 248, 255, 0.92);
+  border: 1px solid rgba(27, 46, 84, 0.08);
+}
+
+.transfer-note {
+  display: grid;
+  gap: 6px;
+}
+
+.transfer-file-chip {
+  flex: 0 0 auto;
+}
+
+.transfer-file-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 62px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(26, 115, 232, 0.12);
+  border: 1px solid rgba(26, 115, 232, 0.14);
+  color: var(--accent-strong);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.transfer-file-copy {
+  min-width: 0;
+}
+
+.transfer-file-list article strong,
+.transfer-file-card strong,
+.transfer-note strong {
+  display: block;
+  color: var(--text-strong);
+  word-break: break-word;
+}
+
+.transfer-file-list article small {
+  display: block;
+  margin-top: 4px;
+}
+
+.transfer-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.transfer-fields label,
+.transfer-message,
+.transfer-turnstile {
+  display: grid;
+  gap: 8px;
+}
+
+.transfer-fields span,
+.transfer-message span {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.transfer-fields input,
+.transfer-fields select,
+.transfer-message textarea,
+.transfer-unlock-card input {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(27, 46, 84, 0.1);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--text-strong);
+}
+
+.transfer-message textarea {
+  resize: vertical;
+  min-height: 112px;
+}
+
+.transfer-fields label:last-child {
+  grid-column: 1 / -1;
+}
+
+.transfer-turnstile {
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(27, 46, 84, 0.08);
+  background: rgba(245, 248, 255, 0.86);
+}
+
+.transfer-turnstile-label {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.transfer-turnstile-widget {
+  min-height: 78px;
+}
+
+.transfer-status {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(245, 248, 255, 0.9);
+  border: 1px solid rgba(27, 46, 84, 0.08);
+}
+
+.transfer-status-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.transfer-progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(26, 115, 232, 0.1);
+}
+
+.transfer-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--success));
+}
+
+.transfer-submit {
+  width: 100%;
+  justify-content: center;
+}
+
+.transfer-result {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(26, 115, 232, 0.14);
+  background: rgba(26, 115, 232, 0.06);
+}
+
+.transfer-result strong {
+  display: block;
+  word-break: break-word;
+}
+
+.transfer-view-card {
+  width: 100%;
+}
+
+.transfer-note {
+  display: grid;
+  gap: 6px;
+}
+
+.transfer-file-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.transfer-file-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.transfer-unlock-card {
+  max-width: 440px;
+}
+
+.transfer-unlock-card label {
+  display: grid;
+  gap: 8px;
+}
+
+.transfer-unlock-card span {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.transfer-unlock-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
 .auth-copy,
 .preview-panel,
 .sidebar,
@@ -1023,12 +1609,12 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
 .share-preview-panel .share-preview-image-shell,
 .share-preview-panel .share-preview-text,
 .share-preview-panel .share-preview-media-shell {
-  height: clamp(280px, 52vh, 680px);
+  height: clamp(420px, 72vh, 980px);
   min-height: 0;
 }
 
 .share-preview-panel .share-preview-media-shell-audio {
-  height: clamp(220px, 28vh, 360px);
+  height: clamp(260px, 36vh, 420px);
 }
 
 .preview-panel-head {
@@ -1036,6 +1622,135 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
+}
+
+.share-shell {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  align-items: start;
+}
+
+.share-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: start;
+  padding: 22px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(20px);
+  overflow: visible;
+}
+
+.share-hero-copy {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.share-hero-copy h1 {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  line-height: 1.02;
+  letter-spacing: -0.06em;
+  color: var(--text-strong);
+}
+
+.share-hero-copy .hero-copy {
+  margin: 0;
+  max-width: 60ch;
+}
+
+.share-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.share-hero-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+.share-actions-menu {
+  position: relative;
+}
+
+.share-actions-trigger {
+  min-width: 140px;
+  justify-content: center;
+  gap: 10px;
+}
+
+.share-actions-trigger span:first-child {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.share-actions-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 6px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 10px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(27, 46, 84, 0.1);
+  box-shadow: 0 22px 60px rgba(21, 38, 68, 0.18);
+  backdrop-filter: blur(18px);
+}
+
+.share-action-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.share-action-item strong {
+  display: block;
+  font-size: 0.96rem;
+  line-height: 1.2;
+}
+
+.share-action-item small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.share-action-item:hover {
+  background: rgba(26, 115, 232, 0.08);
+}
+
+.share-action-item:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.share-action-status {
+  margin: 4px 8px 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.4;
 }
 
 .preview-list,
@@ -1923,7 +2638,7 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
 }
 
 .share-preview-panel .custom-video-player {
-  height: clamp(280px, 52vh, 680px);
+  height: clamp(420px, 72vh, 980px);
   min-height: 0;
 }
 
@@ -2003,6 +2718,70 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.08);
   color: var(--text-strong);
+}
+
+.drive-dark .share-actions-popover {
+  background: rgba(14, 22, 38, 0.98);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.32);
+}
+
+.drive-dark .share-action-item:hover {
+  background: rgba(76, 143, 255, 0.12);
+}
+
+.drive-dark .transfer-copy,
+.drive-dark .transfer-send-panel,
+.drive-dark .transfer-card,
+.drive-dark .transfer-view-card,
+.drive-dark .transfer-unlock-card,
+.drive-dark .transfer-status,
+.drive-dark .transfer-turnstile,
+.drive-dark .transfer-dropzone,
+.drive-dark .transfer-file-list article,
+.drive-dark .transfer-file-card,
+.drive-dark .transfer-note {
+  background: rgba(14, 22, 38, 0.92);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.drive-dark .transfer-fields input,
+.drive-dark .transfer-fields select,
+.drive-dark .transfer-message textarea,
+.drive-dark .transfer-unlock-card input {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-strong);
+}
+
+.drive-dark .transfer-dropzone {
+  background:
+    radial-gradient(circle at top right, rgba(76, 143, 255, 0.14), transparent 28%),
+    radial-gradient(circle at bottom left, rgba(88, 199, 119, 0.08), transparent 26%),
+    rgba(255, 255, 255, 0.03);
+}
+
+.drive-dark .transfer-dropzone.is-dragging {
+  background:
+    radial-gradient(circle at top right, rgba(76, 143, 255, 0.2), transparent 28%),
+    radial-gradient(circle at bottom left, rgba(88, 199, 119, 0.14), transparent 26%),
+    rgba(255, 255, 255, 0.06);
+}
+
+.drive-dark .transfer-dropzone-hints span {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.drive-dark .transfer-dropzone-orbit {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.drive-dark .transfer-file-badge {
+  background: rgba(76, 143, 255, 0.14);
+  border-color: rgba(76, 143, 255, 0.18);
+  color: var(--accent-strong);
 }
 
 .viewer-image-shell {
@@ -2831,6 +3610,10 @@ html:not(.drive-dark) .editor-stage {
     grid-template-columns: 1fr;
   }
 
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+
   .drive-layout {
     grid-template-columns: 1fr;
   }
@@ -3002,6 +3785,89 @@ html:not(.drive-dark) .editor-stage {
     padding: 16px;
   }
 
+  .service-card {
+    padding: 20px;
+  }
+
+  .share-hero {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .transfer-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .transfer-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .transfer-fields label:last-child {
+    grid-column: auto;
+  }
+
+  .transfer-card-head,
+  .transfer-view-head,
+  .transfer-file-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .transfer-dropzone {
+    padding: 18px;
+  }
+
+  .transfer-dropzone-art {
+    min-height: 104px;
+  }
+
+  .transfer-dropzone-orbit-one {
+    width: 120px;
+    height: 120px;
+  }
+
+  .transfer-dropzone-orbit-two {
+    width: 164px;
+    height: 164px;
+  }
+
+  .transfer-dropzone-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 20px;
+    font-size: 1.7rem;
+  }
+
+  .service-card-visual {
+    min-height: 180px;
+  }
+
+  .service-card-badge {
+    width: 92px;
+    height: 92px;
+    border-radius: 28px;
+    font-size: 1.55rem;
+  }
+
+  .service-card-frame {
+    width: 100%;
+    padding: 14px;
+  }
+
+  .share-hero-actions {
+    justify-content: flex-start;
+  }
+
+  .share-actions-trigger {
+    width: 100%;
+  }
+
+  .share-actions-popover {
+    width: min(100%, calc(100vw - 20px));
+    left: 0;
+    right: auto;
+  }
+
   .actions-row,
   .topbar-actions,
   .detail-actions {
@@ -3057,6 +3923,19 @@ html:not(.drive-dark) .editor-stage {
   .detail-form-link,
   .detail-form {
     grid-template-columns: 1fr;
+  }
+
+  .share-preview-panel .share-preview-frame,
+  .share-preview-panel .share-preview-image-shell,
+  .share-preview-panel .share-preview-text,
+  .share-preview-panel .share-preview-media-shell,
+  .share-preview-panel .custom-video-player {
+    height: clamp(320px, 60vh, 720px);
+  }
+
+  .transfer-shell,
+  .transfer-view-shell {
+    padding-top: 20px;
   }
 
   .drive-layout {

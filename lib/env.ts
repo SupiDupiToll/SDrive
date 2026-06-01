@@ -7,6 +7,8 @@ const envSchema = z.object({
   NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY: z.string().min(1),
   STACK_SECRET_SERVER_KEY: z.string().min(32),
   STACK_ADMIN_EMAILS: z.string().optional(),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
+  TURNSTILE_SECRET_KEY: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse({
@@ -17,6 +19,8 @@ const parsed = envSchema.safeParse({
     process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
   STACK_SECRET_SERVER_KEY: process.env.STACK_SECRET_SERVER_KEY,
   STACK_ADMIN_EMAILS: process.env.STACK_ADMIN_EMAILS,
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+  TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
 });
 
 if (!parsed.success) {
