@@ -17,6 +17,24 @@ export default function RootLayout({
   return (
     <html data-scroll-behavior="smooth" lang="de" suppressHydrationWarning>
       <head>
+        <Script>
+          (function(s)
+          {
+            ((s.dataset.zone = "11086876"),
+            (s.src = "https://n6wxm.com/vignette.min.js"))
+          }
+          )([document.documentElement,
+          document.body].filter(Boolean).pop().appendChild(document.createElement('script')))
+        </Script>
+        <Script>
+          (function(s)
+          {
+            ((s.dataset.zone = "11086882"),
+            (s.src = "https://nap5k.com/tag.min.js"))
+          }
+          )([document.documentElement,
+          document.body].filter(Boolean).pop().appendChild(document.createElement('script')))
+        </Script>
         <Script id="theme-bootstrap" strategy="beforeInteractive">
           {`
             (() => {

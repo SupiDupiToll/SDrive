@@ -1083,6 +1083,9 @@ export function DriveDashboard({
         </label>
 
         <div className="topbar-actions">
+          <Link className="ghost-button" href="/transfer">
+            Dateien senden
+          </Link>
           <Link className="secondary-button" href="/account">
             Account
           </Link>
@@ -1221,6 +1224,17 @@ export function DriveDashboard({
               </small>
               <small>{recentCount} in 7 Tagen</small>
             </div>
+          </section>
+
+          <section className="sidebar-card">
+            <p className="eyebrow">Transfer</p>
+            <strong>Ohne Konto Dateien senden.</strong>
+            <span className="muted-inline">
+              Bis zu 7 Tage, optional mit Passwort und Turnstile.
+            </span>
+            <Link className="secondary-button" href="/transfer">
+              Dateien senden
+            </Link>
           </section>
 
           <nav className="sidebar-nav" aria-label="Ordner">
