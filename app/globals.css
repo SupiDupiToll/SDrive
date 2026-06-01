@@ -1530,6 +1530,42 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   justify-content: center;
 }
 
+.transfer-download-control {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  min-width: 210px;
+}
+
+.transfer-download-control .primary-button,
+.transfer-download-control .secondary-button {
+  width: 100%;
+}
+
+.transfer-download-challenge {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.transfer-download-challenge-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.transfer-download-turnstile {
+  display: grid;
+  justify-items: start;
+}
+
 .transfer-result {
   display: grid;
   gap: 14px;
@@ -2844,6 +2880,7 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
 .drive-dark .transfer-view-card,
 .drive-dark .transfer-unlock-card,
 .drive-dark .transfer-status,
+.drive-dark .transfer-download-challenge,
 .drive-dark .transfer-turnstile,
 .drive-dark .transfer-dropzone,
 .drive-dark .transfer-file-list article,

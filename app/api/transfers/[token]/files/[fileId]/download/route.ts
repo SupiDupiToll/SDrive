@@ -1,11 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createDecryptedFileResponse } from "@/lib/file-response";
+import { env } from "@/lib/env";
+import { rejectCrossOrigin } from "@/lib/request-security";
 import {
   TRANSFER_ACCESS_COOKIE,
   isTransferPasswordEnabled,
   resolveTransferPackage,
   verifyTransferAccessCookieValue,
 } from "@/lib/transfer";
+import { verifyTurnstileToken } from "@/lib/turnstile";
+
+function getRequestIp(request: NextRequest) {
+  const cfConnectingIp = request.headers.get("cf-connecting-ip");
+  if (cfConnectingIp) {
+    return cfConnectingIp;
+  }
+
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  if (forwardedFor) {
+    return forwardedFor.split(",")[0]?.trim() || null;
+  }
+
+  return null;
+}
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +32,11 @@ export async function GET(
   context: { params: Promise<{ token: string; fileId: string }> },
 ) {
   try {
+    const crossOrigin = rejectCrossOrigin(request);
+    if (crossOrigin) {
+      return crossOrigin;
+    }
+
     const { token, fileId } = await context.params;
     const transfer = await resolveTransferPackage(token);
 
@@ -33,6 +55,13 @@ export async function GET(
 
     if (!unlocked) {
       return NextResponse.json({ error: "Passwort erforderlich." }, { status: 403 });
+    }
+
+    const turnstileToken = new URL(request.url).searchParams.get("turnstileToken");
+    if (turnstileToken) {
+      await verifyTurnstileToken(turnstileToken, getRequestIp(request));
+    } else if (env.TURNSTILE_SECRET_KEY) {
+      return NextResponse.json({ error: "Turnstile erforderlich." }, { status: 403 });
     }
 
     return createDecryptedFileResponse(

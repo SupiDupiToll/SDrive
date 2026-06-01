@@ -1,7 +1,9 @@
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { TransferDownloadButton } from "@/components/transfer-download-button";
 import { TransferUnlockForm } from "@/components/transfer-unlock-form";
 import { SmartAdLink } from "@/components/smart-ad-link";
+import { publicEnv } from "@/lib/public-env";
 import {
   TRANSFER_ACCESS_COOKIE,
   isTransferPasswordEnabled,
@@ -97,12 +99,10 @@ export default async function TransferPage({
                       {formatBytes(file.size)} · {file.mimeType || "unbekannter Typ"}
                     </small>
                   </div>
-                  <a
-                    className="primary-button"
+                  <TransferDownloadButton
                     href={`/api/transfers/${token}/files/${file.id}/download`}
-                  >
-                    Download
-                  </a>
+                    siteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
+                  />
                 </article>
               ))}
             </div>

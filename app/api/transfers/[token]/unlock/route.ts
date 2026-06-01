@@ -57,7 +57,7 @@ export async function POST(
       httpOnly: true,
       sameSite: "lax",
       secure: request.nextUrl.protocol === "https:",
-      path: `/transfer/${token}`,
+      path: "/",
       expires: transfer.expiresAt,
     });
     return response;
