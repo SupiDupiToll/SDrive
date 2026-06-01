@@ -27,6 +27,10 @@ export default async function HomePage() {
                 <SmartAdLink href="https://omg10.com/4/11086988">schützen</SmartAdLink>, ohne
                 Konto und mit maximal 7 Tagen Laufzeit.
               </p>
+              <p className="section-copy">
+                Der Transfer ist für schnellen Versand gedacht, nicht für die dauerhafte{" "}
+                <SmartAdLink href="https://omg10.com/4/11086988">Ablage</SmartAdLink>.
+              </p>
               <div className="share-meta-row">
                 <span className="status-pill status-pill-accent">Turnstile zuerst</span>
                 <span className="status-pill">Passwort optional</span>
@@ -66,6 +70,10 @@ export default async function HomePage() {
                 Ordner, Dateien und{" "}
                 <SmartAdLink href="https://omg10.com/4/11086988">Freigaben</SmartAdLink> in einer
                 klaren Oberfläche für den täglichen Speicher.
+              </p>
+              <p className="section-copy">
+                Für Kurzlinks und geteilte Dateien gibt es den{" "}
+                <SmartAdLink href="https://omg10.com/4/11086988">Transfer</SmartAdLink>.
               </p>
               <div className="service-card-actions">
                 <Link className="primary-button" href="/handler/sign-in">

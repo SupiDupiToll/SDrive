@@ -1296,7 +1296,8 @@ export function DriveDashboard({
             <strong>{buildUsageLabel(currentLimit, usage)}</strong>
             <span className="muted-inline">{currentUserEmail}</span>
             <span className="muted-inline">
-              {usage.fileCount} Dateien · {usage.folderCount} Ordner
+              {usage.fileCount} Dateien · {usage.folderCount}{" "}
+              <SmartAdLink href="https://omg10.com/4/11086988">Ordner</SmartAdLink>
             </span>
             <div className="usage-block">
               <div className="usage-head">
@@ -1476,7 +1477,11 @@ export function DriveDashboard({
                 <div>
                   <p className="eyebrow">Leer</p>
                   <h3>Dieser Ordner ist leer.</h3>
-                  <p>Lege einen Ordner an oder lade Dateien hoch.</p>
+                  <p>
+                    Lege einen{" "}
+                    <SmartAdLink href="https://omg10.com/4/11086988">Ordner</SmartAdLink> an oder
+                    lade Dateien hoch.
+                  </p>
                 </div>
               </article>
             ) : (
@@ -1647,7 +1652,8 @@ export function DriveDashboard({
               <p className="section-copy">
                 Mit Personen{" "}
                 <SmartAdLink href="https://omg10.com/4/11086988">freigeben</SmartAdLink> oder
-                direkt einen Link erzeugen.
+                direkt einen{" "}
+                <SmartAdLink href="https://omg10.com/4/11086988">Link</SmartAdLink> erzeugen.
               </p>
               <div className="detail-form">
                 <label>

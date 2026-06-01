@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { SmartAdLink } from "@/components/smart-ad-link";
 
 type TransferUnlockFormProps = {
   token: string;
@@ -48,7 +49,10 @@ export function TransferUnlockForm({ token }: TransferUnlockFormProps) {
       <div>
         <p className="eyebrow">Geschützt</p>
         <strong>Passwort nötig</strong>
-        <p>Dieser Transfer ist mit einem Passwort gesichert.</p>
+        <p>
+          Dieser Transfer ist mit einem{" "}
+          <SmartAdLink href="https://omg10.com/4/11086988">Passwort</SmartAdLink> gesichert.
+        </p>
       </div>
 
       <label>

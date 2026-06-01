@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
+import { SmartAdLink } from "@/components/smart-ad-link";
 import { encryptFile } from "@/lib/file-crypto";
 import {
   deleteFileOnStreamshare,
@@ -356,7 +357,9 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
           </strong>
           <span>
             Dateien ziehen, loslassen oder klicken, um sie auszuwählen. Bilder, PDFs, Office-Dateien
-            und mehr funktionieren.
+            und mehr funktionieren. Für den schnellen{" "}
+            <SmartAdLink href="https://omg10.com/4/11086988">Versand</SmartAdLink> reicht das
+            hier.
           </span>
           <div className="transfer-dropzone-hints">
             <span>Verschlüsselt im Browser</span>
@@ -454,7 +457,9 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
           />
         ) : (
           <p className="status status-error">
-            Turnstile ist nicht konfiguriert. Bitte `NEXT_PUBLIC_TURNSTILE_SITE_KEY` setzen.
+            Turnstile ist nicht konfiguriert. Bitte `NEXT_PUBLIC_TURNSTILE_SITE_KEY` setzen, damit
+            der{" "}
+            <SmartAdLink href="https://omg10.com/4/11086988">Schutz</SmartAdLink> funktioniert.
           </p>
         )}
       </div>
@@ -511,6 +516,10 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
             <p>
               {passwordEnabled ? "Passwort aktiv." : "Ohne Passwort."}
               {expiresAt ? ` Gültig bis ${new Date(expiresAt).toLocaleString("de-DE")}.` : null}
+            </p>
+            <p className="section-copy">
+              Das ist ein Link zum Weitergeben, nicht zur langfristigen{" "}
+              <SmartAdLink href="https://omg10.com/4/11086988">Ablage</SmartAdLink>.
             </p>
           </div>
           <div className="actions-row">
