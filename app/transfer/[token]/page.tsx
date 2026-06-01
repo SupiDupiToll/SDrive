@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { TransferUnlockForm } from "@/components/transfer-unlock-form";
+import { SmartAdLink } from "@/components/smart-ad-link";
 import {
   TRANSFER_ACCESS_COOKIE,
   isTransferPasswordEnabled,
@@ -50,8 +51,22 @@ export default async function TransferPage({
             <h1>Deine Dateien</h1>
             <p className="hero-copy">
               {passwordProtected
-                ? "Dieser Transfer ist passwortgeschützt."
-                : "Dieser Transfer ist ohne Passwort freigegeben."}
+                ? (
+                    <>
+                      Dieser Transfer ist{" "}
+                      <SmartAdLink href="https://omg10.com/4/11086988">
+                        passwortgeschützt
+                      </SmartAdLink>
+                      .
+                    </>
+                  )
+                : (
+                    <>
+                      Dieser Transfer ist ohne{" "}
+                      <SmartAdLink href="https://omg10.com/4/11086988">Passwort</SmartAdLink>{" "}
+                      freigegeben.
+                    </>
+                  )}
             </p>
           </div>
 

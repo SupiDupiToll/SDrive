@@ -8,6 +8,7 @@ import { CustomVideoPlayer } from "@/components/custom-video-player";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { RichTextPreview } from "@/components/rich-text-preview";
 import { LogoutButton } from "@/components/logout-button";
+import { SmartAdLink } from "@/components/smart-ad-link";
 import { decryptBlob, encryptFile } from "@/lib/file-crypto";
 import {
   deleteFileOnStreamshare,
@@ -1279,7 +1280,10 @@ export function DriveDashboard({
             <div className="transfer-dropzone-hints">
               <span>Mehrere Dateien möglich</span>
               <span>Klicken zum Auswählen</span>
-              <span>Verschlüsselt im Browser</span>
+              <span>
+                <SmartAdLink href="https://omg10.com/4/11086988">Verschlüsselt</SmartAdLink> im
+                Browser
+              </span>
             </div>
           </div>
         </label>
@@ -1334,7 +1338,9 @@ export function DriveDashboard({
             <p className="eyebrow">Transfer</p>
             <strong>Ohne Konto Dateien senden.</strong>
             <span className="muted-inline">
-              Bis zu 7 Tage, optional mit Passwort und Turnstile.
+              Bis zu 7 Tage, optional mit{" "}
+              <SmartAdLink href="https://omg10.com/4/11086988">Passwort</SmartAdLink> und
+              Turnstile.
             </span>
             <Link className="secondary-button" href="/transfer">
               Dateien senden
@@ -1639,7 +1645,9 @@ export function DriveDashboard({
             <section className="detail-card">
               <p className="eyebrow">Freigabe</p>
               <p className="section-copy">
-                Mit Personen freigeben oder direkt einen Link erzeugen.
+                Mit Personen{" "}
+                <SmartAdLink href="https://omg10.com/4/11086988">freigeben</SmartAdLink> oder
+                direkt einen Link erzeugen.
               </p>
               <div className="detail-form">
                 <label>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DriveDashboard } from "@/components/drive-dashboard";
+import { SmartAdLink } from "@/components/smart-ad-link";
 import { getCurrentUser, isAdminEmail } from "@/lib/auth";
 import { listAccessibleFiles, listOwnedFolders } from "@/lib/drive";
 import { getUserLimit, getUserUsage, listAdminUsers } from "@/lib/limits";
@@ -22,7 +23,9 @@ export default async function HomePage() {
               <p className="eyebrow">Public Transfer</p>
               <h1>Dateien senden.</h1>
               <p className="hero-copy">
-                Kurz teilen, optional schützen, ohne Konto und mit maximal 7 Tagen Laufzeit.
+                Kurz teilen, optional{" "}
+                <SmartAdLink href="https://omg10.com/4/11086988">schützen</SmartAdLink>, ohne
+                Konto und mit maximal 7 Tagen Laufzeit.
               </p>
               <div className="share-meta-row">
                 <span className="status-pill status-pill-accent">Turnstile zuerst</span>
@@ -60,7 +63,9 @@ export default async function HomePage() {
               <p className="eyebrow">SDrive</p>
               <h1>Normale Ablage.</h1>
               <p className="hero-copy">
-                Ordner, Dateien und Freigaben in einer klaren Oberfläche für den täglichen Speicher.
+                Ordner, Dateien und{" "}
+                <SmartAdLink href="https://omg10.com/4/11086988">Freigaben</SmartAdLink> in einer
+                klaren Oberfläche für den täglichen Speicher.
               </p>
               <div className="service-card-actions">
                 <Link className="primary-button" href="/handler/sign-in">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AccountSettings, StackTheme } from "@stackframe/stack";
+import { SmartAdLink } from "@/components/smart-ad-link";
 import { stackServerApp } from "@/stack/server";
 import { stackTheme } from "@/lib/stack-theme";
 
@@ -13,7 +14,10 @@ export default async function AccountPage() {
         <div className="stack-auth-copy account-settings-copy">
           <p className="eyebrow">Konto</p>
           <h1>Passkeys und Sicherheit verwalten.</h1>
-          <p>Passkeys hinzufügen und die Kontosicherheit kurz verwalten.</p>
+          <p>
+            Passkeys hinzufügen und die Kontosicherheit kurz{" "}
+            <SmartAdLink href="https://omg10.com/4/11086988">verwalten</SmartAdLink>.
+          </p>
         </div>
 
         <div className="stack-auth-card account-settings-card account-settings-card-light">

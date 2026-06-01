@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ShareActionsMenu } from "@/components/share-actions-menu";
 import { SharePreview } from "@/components/share-preview";
+import { SmartAdLink } from "@/components/smart-ad-link";
 import { resolveShareLink } from "@/lib/drive";
 import { env } from "@/lib/env";
 
@@ -80,7 +81,8 @@ export default async function SharePage({
           <p className="eyebrow">Geteilt</p>
           <h1>{share.file.name}</h1>
           <p className="hero-copy">
-            {share.createdBy.displayName} hat diese Datei mit dir geteilt.
+            {share.createdBy.displayName} hat diese Datei mit dir{" "}
+            <SmartAdLink href="https://omg10.com/4/11086988">geteilt</SmartAdLink>.
           </p>
 
           <div className="share-meta-row">

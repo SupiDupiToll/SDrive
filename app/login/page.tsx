@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SmartAdLink } from "@/components/smart-ad-link";
 
 export default function LoginPage() {
   return (
@@ -8,7 +9,9 @@ export default function LoginPage() {
           <p className="eyebrow">SDrive Access</p>
           <h1>Anmelden und direkt in die Ablage.</h1>
           <p className="hero-copy">
-            Ein klarer Login-Einstieg mit Fokus auf Dateien, Freigaben und Bearbeitung.
+            Ein klarer Login-Einstieg mit Fokus auf Dateien,{" "}
+            <SmartAdLink href="https://omg10.com/4/11086988">Freigaben</SmartAdLink> und
+            Bearbeitung.
           </p>
 
           <div className="auth-badges">
