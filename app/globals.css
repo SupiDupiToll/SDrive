@@ -1930,6 +1930,41 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   justify-content: flex-end;
 }
 
+.drive-upload-panel {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 4px;
+}
+
+.drive-upload-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.drive-upload-panel-head strong {
+  color: var(--text-strong);
+  font-size: 1.05rem;
+}
+
+.drive-dropzone {
+  align-content: start;
+}
+
+.drive-dropzone .transfer-dropzone-copy {
+  text-align: left;
+}
+
+.drive-dropzone .transfer-dropzone-hints {
+  justify-content: flex-start;
+}
+
+.drive-dropzone .transfer-dropzone-art {
+  min-height: 116px;
+}
+
 .upload-button-inline {
   white-space: nowrap;
 }
@@ -3905,6 +3940,15 @@ html:not(.drive-dark) .editor-stage {
   .upload-status {
     min-width: 0;
     width: 100%;
+  }
+
+  .drive-upload-panel-head {
+    align-items: stretch;
+  }
+
+  .drive-upload-panel .share-meta-row {
+    width: 100%;
+    justify-content: flex-start;
   }
 
   .primary-button,
