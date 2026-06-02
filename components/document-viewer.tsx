@@ -101,6 +101,10 @@ export default function DocumentViewer({
     ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(publicUrl)}`
     : null;
 
+  function openDownloadSuccessTab() {
+    window.open("/transfer/success?kind=download", "_blank");
+  }
+
   return (
     <main id="main-content" className="app-shell editor-shell">
       <header className="topbar editor-topbar">
@@ -118,7 +122,10 @@ export default function DocumentViewer({
           </Link>
           <button
             className="primary-button"
-            onClick={() => openDirectFile(downloadUrl)}
+            onClick={() => {
+              openDownloadSuccessTab();
+              openDirectFile(downloadUrl);
+            }}
             type="button"
           >
             Download
@@ -146,7 +153,14 @@ export default function DocumentViewer({
                 <p>Dieses Format wird im Microsoft Office Online Viewer nicht unterstützt.</p>
                 <p>Nutze den Download, um die Datei lokal zu öffnen.</p>
               </div>
-              <button className="primary-button" onClick={() => openDirectFile(downloadUrl)} type="button">
+              <button
+                className="primary-button"
+                onClick={() => {
+                  openDownloadSuccessTab();
+                  openDirectFile(downloadUrl);
+                }}
+                type="button"
+              >
                 Download
               </button>
             </div>
@@ -158,7 +172,14 @@ export default function DocumentViewer({
                     <p>{error}</p>
                     <p>Du kannst die Datei stattdessen herunterladen.</p>
                   </div>
-                  <button className="primary-button" onClick={() => openDirectFile(downloadUrl)} type="button">
+                  <button
+                    className="primary-button"
+                    onClick={() => {
+                      openDownloadSuccessTab();
+                      openDirectFile(downloadUrl);
+                    }}
+                    type="button"
+                  >
                     Download
                   </button>
                 </div>
@@ -172,7 +193,14 @@ export default function DocumentViewer({
                 <p>{error}</p>
                 <p>Du kannst die Datei stattdessen herunterladen.</p>
               </div>
-              <button className="primary-button" onClick={() => openDirectFile(downloadUrl)} type="button">
+              <button
+                className="primary-button"
+                onClick={() => {
+                  openDownloadSuccessTab();
+                  openDirectFile(downloadUrl);
+                }}
+                type="button"
+              >
                 Download
               </button>
             </div>

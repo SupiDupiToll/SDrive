@@ -87,6 +87,10 @@ export function ShareActionsMenu({
   const [status, setStatus] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
+  function openDownloadSuccessTab() {
+    window.open("/transfer/success?kind=download", "_blank");
+  }
+
   useEffect(() => {
     function handlePointerDown(event: MouseEvent) {
       if (!menuRef.current?.contains(event.target as Node)) {
@@ -114,6 +118,7 @@ export function ShareActionsMenu({
     setStatus(null);
 
     try {
+      openDownloadSuccessTab();
       const response = await fetch(
         `/api/files/${fileId}/download?token=${encodeURIComponent(token)}&client=1`,
         { cache: "no-store" },

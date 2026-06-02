@@ -59,7 +59,7 @@ export function CloudflareTurnstile({
 
     widgetIdRef.current = window.turnstile.render(containerRef.current, {
       sitekey: siteKey,
-      theme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+      theme: "light",
       callback: (token: string) => {
         onTokenRef.current(token);
       },

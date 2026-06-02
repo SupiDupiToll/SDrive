@@ -26,9 +26,11 @@ export function TransferDownloadButton({
     return url.toString();
   }
 
-  function openSuccessTab(downloadUrl: string) {
+  function openSuccessTab(downloadUrl: string, token: string | null) {
     const successWindow = successWindowRef.current;
-    const successUrl = buildSuccessUrl(downloadUrl);
+    const successUrl = token
+      ? `${buildSuccessUrl(downloadUrl)}#turnstileToken=${encodeURIComponent(token)}`
+      : buildSuccessUrl(downloadUrl);
 
     if (successWindow && !successWindow.closed) {
       successWindow.location.href = successUrl;
@@ -39,9 +41,7 @@ export function TransferDownloadButton({
   }
 
   function triggerDownload(token: string) {
-    const url = new URL(href, window.location.origin);
-    url.searchParams.set("turnstileToken", token);
-    openSuccessTab(url.toString());
+    openSuccessTab(href, token);
     window.location.assign("https://omg10.com/4/11086887");
   }
 
@@ -62,7 +62,7 @@ export function TransferDownloadButton({
           }
 
           if (!siteKey) {
-            openSuccessTab(href);
+            openSuccessTab(href, null);
             window.location.assign("https://omg10.com/4/11086887");
             return;
           }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Providers } from "@/app/providers";
-import { ThemeToggle } from "@/components/theme-toggle";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -47,16 +46,8 @@ export default function RootLayout({
           {`
             (() => {
               try {
-                const key = "drive-theme";
-                const stored = localStorage.getItem(key);
-                const theme =
-                  stored === "light" || stored === "dark"
-                    ? stored
-                    : window.matchMedia("(prefers-color-scheme: dark)").matches
-                      ? "dark"
-                      : "light";
-                document.documentElement.classList.toggle("drive-dark", theme === "dark");
-                document.documentElement.style.colorScheme = theme;
+                document.documentElement.classList.remove("drive-dark");
+                document.documentElement.style.colorScheme = "light";
               } catch (error) {
                 // Ignore theme bootstrap failures.
               }
@@ -69,7 +60,6 @@ export default function RootLayout({
           Zum Inhalt springen
         </a>
         <Providers>{children}</Providers>
-        <ThemeToggle />
       </body>
     </html>
   );

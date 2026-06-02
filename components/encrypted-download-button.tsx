@@ -66,11 +66,16 @@ export function EncryptedDownloadButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  function openDownloadSuccessTab() {
+    window.open("/transfer/success?kind=download", "_blank");
+  }
+
   async function handleDownload() {
     setBusy(true);
     setError(null);
 
     try {
+      openDownloadSuccessTab();
       const url = token
         ? `/api/files/${fileId}/download?token=${encodeURIComponent(token)}&client=1`
         : `/api/files/${fileId}/download?client=1`;

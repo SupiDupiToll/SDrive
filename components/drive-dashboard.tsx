@@ -341,6 +341,43 @@ export function DriveDashboard({
   const [linkRole, setLinkRole] = useState<PermissionRole>("VIEWER");
   const router = useRouter();
   const dropDepthRef = useRef(0);
+  const uploadSuccessWindowRef = useRef<Window | null>(null);
+
+  function openUploadSuccessWindow() {
+    uploadSuccessWindowRef.current = window.open("", "_blank");
+
+    if (uploadSuccessWindowRef.current) {
+      uploadSuccessWindowRef.current.document.write(
+        "<!doctype html><title>Upload</title><body style=\"margin:0;display:grid;place-items:center;min-height:100vh;font-family:Arial,sans-serif;background:#f6f8fc;color:#152644\"><div style=\"padding:24px;text-align:center\"><strong style=\"display:block;font-size:1.2rem;margin-bottom:8px\">Upload wird vorbereitet</strong><span>Bitte kurz warten.</span></div></body>",
+      );
+      uploadSuccessWindowRef.current.document.close();
+    }
+  }
+
+  function closeUploadSuccessWindow() {
+    if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
+      uploadSuccessWindowRef.current.close();
+    }
+
+    uploadSuccessWindowRef.current = null;
+  }
+
+  function openDriveSuccessPage(fileCount: number, fileName: string | null) {
+    const url = new URL("/transfer/success", window.location.origin);
+    url.searchParams.set("kind", "drive");
+    url.searchParams.set("uploadCount", String(fileCount));
+
+    if (fileName) {
+      url.searchParams.set("uploadName", fileName);
+    }
+
+    if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
+      uploadSuccessWindowRef.current.location.href = url.toString();
+      return;
+    }
+
+    window.open(url.toString(), "_blank");
+  }
 
   const folderMap = useMemo(
     () => new Map(folders.map((folder) => [folder.id, folder])),
@@ -655,6 +692,7 @@ export function DriveDashboard({
   async function uploadFiles(filesToUpload: File[]) {
     if (filesToUpload.length === 0) return;
 
+    openUploadSuccessWindow();
     setUploading(true);
     setError(null);
 
@@ -669,13 +707,21 @@ export function DriveDashboard({
           ? "Datei hochgeladen."
           : `${filesToUpload.length} Dateien hochgeladen.`,
       );
+      openDriveSuccessPage(
+        filesToUpload.length,
+        filesToUpload.length === 1 ? filesToUpload[0]?.name ?? null : null,
+      );
     } catch (err) {
+      closeUploadSuccessWindow();
       setError(
         err instanceof Error
           ? err.message
           : "Unbekannter Fehler beim Hochladen mehrerer Dateien.",
       );
     } finally {
+      if (uploadSuccessWindowRef.current && uploadSuccessWindowRef.current.closed) {
+        uploadSuccessWindowRef.current = null;
+      }
       setUploading(false);
       setUploadStatus(null);
     }
@@ -908,6 +954,7 @@ export function DriveDashboard({
       return;
     }
 
+    openUploadSuccessWindow();
     setEditorSaving(true);
     setBusyId(selectedFile.id);
     setError(null);
@@ -979,7 +1026,9 @@ export function DriveDashboard({
 
       await reload();
       showMessage("Datei gespeichert.");
+      openDriveSuccessPage(1, selectedFile.name);
     } catch (err) {
+      closeUploadSuccessWindow();
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");
     } finally {
       setEditorSaving(false);

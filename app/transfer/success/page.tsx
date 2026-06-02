@@ -16,10 +16,17 @@ export default async function TransferSuccessPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const kind = firstValue(params.kind) === "download" ? "download" : "upload";
+  const kindValue = firstValue(params.kind);
+  const kind = kindValue === "download" ? "download" : kindValue === "drive" ? "drive" : "upload";
   const transferUrl = firstValue(params.transferUrl);
   const downloadUrl = firstValue(params.downloadUrl);
   const expiresAt = firstValue(params.expiresAt);
+  const uploadCountValue = firstValue(params.uploadCount);
+  const uploadCount =
+    uploadCountValue && Number.isFinite(Number(uploadCountValue))
+      ? Number(uploadCountValue)
+      : null;
+  const uploadName = firstValue(params.uploadName);
   const passwordEnabled = firstValue(params.passwordEnabled) === "1";
   const autoDownload = firstValue(params.auto) === "1";
 
@@ -29,6 +36,8 @@ export default async function TransferSuccessPage({
       downloadUrl={downloadUrl}
       expiresAt={expiresAt}
       kind={kind}
+      uploadCount={uploadCount}
+      uploadName={uploadName}
       passwordEnabled={passwordEnabled}
       transferUrl={transferUrl}
     />
