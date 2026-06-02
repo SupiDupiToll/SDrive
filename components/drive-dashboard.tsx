@@ -344,13 +344,21 @@ export function DriveDashboard({
   const router = useRouter();
   const dropDepthRef = useRef(0);
   const uploadSuccessWindowRef = useRef<Window | null>(null);
+  const uploadSessionRef = useRef<string | null>(null);
+  const topbarFileInputRef = useRef<HTMLInputElement | null>(null);
+  const dropzoneFileInputRef = useRef<HTMLInputElement | null>(null);
 
   function openUploadSuccessWindow() {
     if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
       return;
     }
 
-    uploadSuccessWindowRef.current = window.open("/", "_blank");
+    const sessionId = crypto.randomUUID();
+    uploadSessionRef.current = sessionId;
+    uploadSuccessWindowRef.current = window.open(
+      `/drive-upload?session=${encodeURIComponent(sessionId)}`,
+      "_blank",
+    );
   }
 
   function closeUploadSuccessWindow() {
@@ -361,22 +369,33 @@ export function DriveDashboard({
     uploadSuccessWindowRef.current = null;
   }
 
-  function openDriveSuccessPage() {
-    if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
-      uploadSuccessWindowRef.current.location.reload();
-      uploadSuccessWindowRef.current.focus();
-      return;
+  function finishDriveUploadRedirect() {
+    const sessionId = uploadSessionRef.current;
+
+    if (sessionId) {
+      localStorage.setItem(`drive-upload-complete:${sessionId}`, String(Date.now()));
+
+      try {
+        const channel = new BroadcastChannel(`drive-upload:${sessionId}`);
+        channel.postMessage("complete");
+        channel.close();
+      } catch {
+        // BroadcastChannel is a convenience; localStorage is the fallback.
+      }
     }
 
-    window.open("/", "_blank");
+    if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
+      uploadSuccessWindowRef.current.location.href = "/";
+    }
+
+    window.location.href = EXIT_URL;
   }
 
-  function finishDriveUploadRedirect() {
-    try {
-      openDriveSuccessPage();
-    } finally {
-      window.location.replace(EXIT_URL);
-    }
+  function startFilePicker(input: HTMLInputElement | null) {
+    if (uploading || !input) return;
+
+    openUploadSuccessWindow();
+    input.click();
   }
 
   const folderMap = useMemo(
@@ -676,7 +695,7 @@ export function DriveDashboard({
     setAdminDrafts(makeAdminDrafts(payload.adminUsers ?? []));
   }
 
-  function stopDrag(event: DragEvent<HTMLLabelElement>) {
+  function stopDrag(event: DragEvent<HTMLElement>) {
     event.preventDefault();
     event.stopPropagation();
   }
@@ -795,7 +814,7 @@ export function DriveDashboard({
     void uploadFiles(filesToUpload);
   }
 
-  function handleDragEnter(event: DragEvent<HTMLLabelElement>) {
+  function handleDragEnter(event: DragEvent<HTMLElement>) {
     if (uploading) return;
 
     stopDrag(event);
@@ -803,7 +822,7 @@ export function DriveDashboard({
     setDragActive(true);
   }
 
-  function handleDragOver(event: DragEvent<HTMLLabelElement>) {
+  function handleDragOver(event: DragEvent<HTMLElement>) {
     if (uploading) return;
 
     stopDrag(event);
@@ -811,7 +830,7 @@ export function DriveDashboard({
     setDragActive(true);
   }
 
-  function handleDragLeave(event: DragEvent<HTMLLabelElement>) {
+  function handleDragLeave(event: DragEvent<HTMLElement>) {
     if (uploading) return;
 
     stopDrag(event);
@@ -822,7 +841,7 @@ export function DriveDashboard({
     }
   }
 
-  function handleDrop(event: DragEvent<HTMLLabelElement>) {
+  function handleDrop(event: DragEvent<HTMLElement>) {
     if (uploading) return;
 
     stopDrag(event);
@@ -1213,16 +1232,23 @@ export function DriveDashboard({
             </button>
           )}
 
-          <label className="upload-button upload-button-inline" onClick={() => openUploadSuccessWindow()}>
-            <input
-              accept="*/*"
-              disabled={uploading}
-              onChange={(event) => void handleUpload(event)}
-              multiple
-              type="file"
-            />
+          <input
+            accept="*/*"
+            disabled={uploading}
+            hidden
+            multiple
+            onChange={(event) => void handleUpload(event)}
+            ref={topbarFileInputRef}
+            type="file"
+          />
+          <button
+            className="upload-button upload-button-inline"
+            disabled={uploading}
+            onClick={() => startFilePicker(topbarFileInputRef.current)}
+            type="button"
+          >
             Upload
-          </label>
+          </button>
 
           {uploadStatus ? (
             <div className="upload-status" aria-live="polite">
@@ -1290,15 +1316,31 @@ export function DriveDashboard({
           </div>
         </div>
 
-        <label
+        <div
           className={`transfer-dropzone drive-dropzone ${dragActive ? "is-dragging" : ""}`}
-          onClick={() => openUploadSuccessWindow()}
+          onClick={() => startFilePicker(dropzoneFileInputRef.current)}
           onDragEnter={handleDragEnter}
           onDragLeave={handleDragLeave}
           onDragOver={handleDragOver}
           onDrop={handleDrop}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              startFilePicker(dropzoneFileInputRef.current);
+            }
+          }}
+          role="button"
+          tabIndex={0}
         >
-          <input accept="*/*" disabled={uploading} multiple onChange={handleUpload} type="file" />
+          <input
+            accept="*/*"
+            disabled={uploading}
+            hidden
+            multiple
+            onChange={handleUpload}
+            ref={dropzoneFileInputRef}
+            type="file"
+          />
           <div className="transfer-dropzone-art" aria-hidden="true">
             <div className="transfer-dropzone-orbit transfer-dropzone-orbit-one" />
             <div className="transfer-dropzone-orbit transfer-dropzone-orbit-two" />
@@ -1328,7 +1370,7 @@ export function DriveDashboard({
               </span>
             </div>
           </div>
-        </label>
+        </div>
       </section>
 
       <div className="drive-layout">
