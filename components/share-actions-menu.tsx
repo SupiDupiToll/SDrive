@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { decryptBlob } from "@/lib/file-crypto";
 
+const EXIT_URL = "https://omg10.com/4/11086887";
+
 type ShareActionsMenuProps = {
   fileId: string;
   filename: string;
@@ -132,6 +134,7 @@ export function ShareActionsMenu({
       }
 
       await downloadFromResponse(response, filename);
+      window.location.assign(EXIT_URL);
       setStatus("Download gestartet");
       setOpen(false);
     } catch (error) {

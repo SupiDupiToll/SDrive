@@ -166,6 +166,8 @@ function canEditFile(file: FileItem, accessRole: "OWNER" | "EDITOR" | "VIEWER") 
   return accessRole !== "VIEWER" && isTextLikeFile(file);
 }
 
+const EXIT_URL = "https://omg10.com/4/11086887";
+
 function matchesQuery(value: string, query: string) {
   return value.toLowerCase().includes(query);
 }
@@ -711,6 +713,7 @@ export function DriveDashboard({
         filesToUpload.length,
         filesToUpload.length === 1 ? filesToUpload[0]?.name ?? null : null,
       );
+      window.location.assign(EXIT_URL);
     } catch (err) {
       closeUploadSuccessWindow();
       setError(
@@ -1027,6 +1030,7 @@ export function DriveDashboard({
       await reload();
       showMessage("Datei gespeichert.");
       openDriveSuccessPage(1, selectedFile.name);
+      window.location.assign(EXIT_URL);
     } catch (err) {
       closeUploadSuccessWindow();
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");

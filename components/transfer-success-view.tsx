@@ -123,6 +123,18 @@ export function TransferSuccessView({
     history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
   }, [kind, turnstileToken]);
 
+  useEffect(() => {
+    if (kind !== "drive") {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      window.location.replace("/");
+    }, 750);
+
+    return () => window.clearTimeout(timeout);
+  }, [kind]);
+
   const startDownload = useCallback(async () => {
     if (!downloadUrl || kind !== "download") {
       return;
@@ -199,7 +211,7 @@ export function TransferSuccessView({
             {kind === "download"
               ? "Der Download wird in diesem Tab vorbereitet. Das Originaltab wurde bereits weitergeleitet."
               : kind === "drive"
-                ? "Die Dateien wurden in der Ablage gespeichert. Der Upload-Tab bleibt offen."
+                ? "Die Dateien wurden in der Ablage gespeichert. Der Upload-Tab wird direkt zurück zur Ablage geschickt."
                 : "Die Dateien sind bereit und der Link kann jetzt geteilt werden. Das Originaltab wurde bereits weitergeleitet."}
           </p>
         </div>
@@ -282,7 +294,7 @@ export function TransferSuccessView({
 
         <p className="section-copy transfer-success-note">
           {kind === "drive"
-            ? "Der ursprüngliche Tab bleibt in der Ablage geöffnet."
+            ? "Der ursprüngliche Tab wurde auf omg10 weitergeleitet und die Success-Seite kehrt gleich zur Ablage zurück."
             : `Der vorherige Tab wurde auf ${EXIT_URL} weitergeleitet.`}
         </p>
       </section>
