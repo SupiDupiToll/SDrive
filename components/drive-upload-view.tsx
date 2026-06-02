@@ -51,7 +51,6 @@ export function DriveUploadView({
   const [uploadStatus, setUploadStatus] = useState<UploadStatus | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const dropDepthRef = useRef(0);
   const router = useRouter();
@@ -80,19 +79,13 @@ export function DriveUploadView({
 
     setUploading(true);
     setError(null);
-    setSuccess(null);
 
     try {
       for (const [index, file] of filesToUpload.entries()) {
         await uploadSingleFile(file, index + 1, filesToUpload.length);
       }
 
-      setSuccess(
-        filesToUpload.length === 1
-          ? `${filesToUpload[0]?.name ?? "Datei"} wurde hochgeladen.`
-          : `${filesToUpload.length} Dateien wurden hochgeladen.`,
-      );
-      router.refresh();
+      router.replace("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unbekannter Fehler beim Hochladen.");
     } finally {
@@ -359,7 +352,6 @@ export function DriveUploadView({
           </div>
         ) : null}
 
-        {success ? <p className="success-message">{success}</p> : null}
         {error ? <p className="error-message">{error}</p> : null}
       </section>
     </main>
