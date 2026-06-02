@@ -18,12 +18,16 @@ export function TransferFilePreview({ file }: { file: File }) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [textContent, setTextContent] = useState("");
   const [loading, setLoading] = useState(false);
-  const canPreview = canPreviewFile(file);
-  const textLike = isTextLikeFile(file);
-  const richTextLike = isRichTextLikeFile(file);
-  const imageLike = isImageLikeFile(file);
-  const videoLike = isVideoLikeFile(file);
-  const audioLike = isAudioLikeFile(file);
+  const fileLike = {
+    mimeType: file.type || null,
+    name: file.name,
+  };
+  const canPreview = canPreviewFile(fileLike);
+  const textLike = isTextLikeFile(fileLike);
+  const richTextLike = isRichTextLikeFile(fileLike);
+  const imageLike = isImageLikeFile(fileLike);
+  const videoLike = isVideoLikeFile(fileLike);
+  const audioLike = isAudioLikeFile(fileLike);
 
   useEffect(() => {
     let active = true;

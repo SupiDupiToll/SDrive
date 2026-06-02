@@ -80,12 +80,16 @@ export function CustomVideoPlayer({
   const [hasInteracted, setHasInteracted] = useState(false);
 
   useEffect(() => {
-    setReady(false);
-    setLoading(true);
-    setPlaying(false);
-    setCurrentTime(0);
-    setDuration(0);
-    setHasInteracted(false);
+    const frame = window.requestAnimationFrame(() => {
+      setReady(false);
+      setLoading(true);
+      setPlaying(false);
+      setCurrentTime(0);
+      setDuration(0);
+      setHasInteracted(false);
+    });
+
+    return () => window.cancelAnimationFrame(frame);
   }, [src]);
 
   useEffect(() => {

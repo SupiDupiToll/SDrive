@@ -34,6 +34,8 @@ type UploadedFileRecord = {
   iv: string;
 };
 
+const EXIT_URL = "https://omg10.com/4/11086887";
+
 function mergeFiles(existing: File[], incoming: File[]) {
   const seen = new Set(existing.map((file) => `${file.name}:${file.size}:${file.lastModified}`));
   const next = [...existing];
@@ -100,23 +102,6 @@ function formatBytes(bytes: number) {
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
 }
 
-async function copyText(text: string) {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "true");
-  textarea.style.position = "absolute";
-  textarea.style.left = "-9999px";
-  document.body.appendChild(textarea);
-  textarea.select();
-  document.execCommand("copy");
-  document.body.removeChild(textarea);
-}
-
 export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps) {
   const [files, setFiles] = useState<File[]>([]);
   const [senderName, setSenderName] = useState("");
@@ -126,7 +111,6 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
   const [expiresInDays, setExpiresInDays] = useState(7);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
   const [stage, setStage] = useState<UploadStage>("idle");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{
@@ -136,11 +120,9 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
     sentBytes: number;
     totalBytes: number;
   } | null>(null);
-  const [createdUrl, setCreatedUrl] = useState<string | null>(null);
-  const [expiresAt, setExpiresAt] = useState<string | null>(null);
-  const [passwordEnabled, setPasswordEnabled] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const dropDepthRef = useRef(0);
+  const successWindowRef = useRef<Window | null>(null);
 
   const totalBytes = useMemo(
     () => files.reduce((sum, file) => sum + file.size, 0),
@@ -150,9 +132,6 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    setStatus(null);
-    setCreatedUrl(null);
-    setExpiresAt(null);
 
     if (files.length === 0) {
       setError("Bitte mindestens eine Datei auswählen.");
@@ -167,6 +146,14 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
     if (password && password.length < 8) {
       setError("Passwort muss mindestens 8 Zeichen lang sein.");
       return;
+    }
+
+    successWindowRef.current = window.open("", "_blank");
+    if (successWindowRef.current) {
+      successWindowRef.current.document.write(
+        "<!doctype html><title>Transfer</title><body style=\"margin:0;display:grid;place-items:center;min-height:100vh;font-family:Arial,sans-serif;background:#f6f8fc;color:#152644\"><div style=\"padding:24px;text-align:center\"><strong style=\"display:block;font-size:1.2rem;margin-bottom:8px\">Transfer wird vorbereitet</strong><span>Bitte kurz warten.</span></div></body>",
+      );
+      successWindowRef.current.document.close();
     }
 
     setBusy(true);
@@ -241,23 +228,30 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
         passwordEnabled: boolean;
       };
 
-      setCreatedUrl(payload.transferUrl);
-      setExpiresAt(payload.expiresAt);
-      setPasswordEnabled(payload.passwordEnabled);
-      setStage("done");
-      setStatus("Transfer erstellt.");
-      setFiles([]);
-      setMessage("");
-      setPassword("");
-      setTurnstileToken(null);
-      setSenderEmail("");
-      setSenderName("");
+      const successUrl = new URL("/transfer/success", window.location.origin);
+      successUrl.searchParams.set("kind", "upload");
+      successUrl.searchParams.set("transferUrl", payload.transferUrl);
+      successUrl.searchParams.set("expiresAt", payload.expiresAt);
+      successUrl.searchParams.set("passwordEnabled", payload.passwordEnabled ? "1" : "0");
+
+      if (successWindowRef.current && !successWindowRef.current.closed) {
+        successWindowRef.current.location.href = successUrl.toString();
+      } else {
+        window.open(successUrl.toString(), "_blank");
+      }
+
+      window.location.assign(EXIT_URL);
+      return;
     } catch (submitError) {
       for (const file of uploadedFiles) {
         await deleteFileOnStreamshare({
           fileIdentifier: file.storageKey,
           deletionToken: file.deletionToken,
         }).catch(() => undefined);
+      }
+
+      if (successWindowRef.current && !successWindowRef.current.closed) {
+        successWindowRef.current.close();
       }
 
       setError(
@@ -270,12 +264,6 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
       setStage("idle");
       setProgress(null);
     }
-  }
-
-  async function handleCopyUrl() {
-    if (!createdUrl) return;
-    await copyText(createdUrl);
-    setStatus("Link kopiert.");
   }
 
   function addFiles(nextFiles: File[]) {
@@ -502,7 +490,6 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
       </div>
 
       {error ? <p className="status status-error">{error}</p> : null}
-      {status ? <p className="status status-success">{status}</p> : null}
 
       <button
         className="primary-button transfer-submit"
@@ -512,30 +499,6 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
         {busy ? "Arbeitet..." : "Transfer erstellen"}
       </button>
 
-      {createdUrl ? (
-        <div className="transfer-result">
-          <div>
-            <p className="eyebrow">Dein Link</p>
-            <strong>{createdUrl}</strong>
-            <p>
-              {passwordEnabled ? "Passwort aktiv." : "Ohne Passwort."}
-              {expiresAt ? ` Gültig bis ${new Date(expiresAt).toLocaleString("de-DE")}.` : null}
-            </p>
-            <p className="section-copy">
-              Das ist ein Link zum Weitergeben, nicht zur langfristigen{" "}
-              <SmartAdLink href="https://omg10.com/4/11086988">Ablage</SmartAdLink>.
-            </p>
-          </div>
-          <div className="actions-row">
-            <button className="secondary-button" onClick={() => void handleCopyUrl()} type="button">
-              Link kopieren
-            </button>
-            <a className="ghost-button" href={createdUrl}>
-              Öffnen
-            </a>
-          </div>
-        </div>
-      ) : null}
     </form>
   );
 }

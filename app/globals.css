@@ -1678,6 +1678,96 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   word-break: break-word;
 }
 
+.transfer-success-shell {
+  min-height: 100dvh;
+  align-items: center;
+  padding: 40px 0;
+}
+
+.transfer-success-card {
+  width: 100%;
+  max-width: 840px;
+  display: grid;
+  gap: 18px;
+  padding: 28px;
+  border-radius: var(--radius);
+  border: 1px solid var(--surface-border);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(20px);
+}
+
+.transfer-success-badge {
+  display: inline-flex;
+  width: fit-content;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.transfer-success-copy {
+  display: grid;
+  gap: 10px;
+}
+
+.transfer-success-copy h1 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  line-height: 0.96;
+  letter-spacing: -0.08em;
+  max-width: 10ch;
+}
+
+.transfer-success-linkbox {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(27, 46, 84, 0.08);
+  background: rgba(245, 248, 255, 0.92);
+}
+
+.transfer-success-label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.transfer-success-link {
+  overflow-wrap: anywhere;
+  color: var(--accent-strong);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.transfer-success-placeholder {
+  margin: 0;
+  color: var(--muted);
+}
+
+.transfer-success-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.transfer-success-actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.transfer-success-note {
+  margin: 0;
+}
+
 .transfer-view-card {
   width: 100%;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 
 type TransferDownloadButtonProps = {
@@ -16,11 +16,33 @@ export function TransferDownloadButton({
 }: TransferDownloadButtonProps) {
   const [challengeOpen, setChallengeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const successWindowRef = useRef<Window | null>(null);
+
+  function buildSuccessUrl(downloadUrl: string) {
+    const url = new URL("/transfer/success", window.location.origin);
+    url.searchParams.set("kind", "download");
+    url.searchParams.set("downloadUrl", downloadUrl);
+    url.searchParams.set("auto", "1");
+    return url.toString();
+  }
+
+  function openSuccessTab(downloadUrl: string) {
+    const successWindow = successWindowRef.current;
+    const successUrl = buildSuccessUrl(downloadUrl);
+
+    if (successWindow && !successWindow.closed) {
+      successWindow.location.href = successUrl;
+      return;
+    }
+
+    window.open(successUrl, "_blank");
+  }
 
   function triggerDownload(token: string) {
     const url = new URL(href, window.location.origin);
     url.searchParams.set("turnstileToken", token);
-    window.location.assign(url.toString());
+    openSuccessTab(url.toString());
+    window.location.assign("https://omg10.com/4/11086887");
   }
 
   return (
@@ -30,8 +52,18 @@ export function TransferDownloadButton({
         disabled={busy}
         type="button"
         onClick={() => {
+          setBusy(true);
+          successWindowRef.current = window.open("", "_blank");
+          if (successWindowRef.current) {
+            successWindowRef.current.document.write(
+              "<!doctype html><title>Download</title><body style=\"margin:0;display:grid;place-items:center;min-height:100vh;font-family:Arial,sans-serif;background:#f6f8fc;color:#152644\"><div style=\"padding:24px;text-align:center\"><strong style=\"display:block;font-size:1.2rem;margin-bottom:8px\">Download wird vorbereitet</strong><span>Bitte kurz warten.</span></div></body>",
+            );
+            successWindowRef.current.document.close();
+          }
+
           if (!siteKey) {
-            window.location.assign(href);
+            openSuccessTab(href);
+            window.location.assign("https://omg10.com/4/11086887");
             return;
           }
 
@@ -49,6 +81,9 @@ export function TransferDownloadButton({
             onError={() => {
               setBusy(false);
               setChallengeOpen(false);
+              if (successWindowRef.current && !successWindowRef.current.closed) {
+                successWindowRef.current.close();
+              }
             }}
             onToken={(token) => {
               if (!token) return;
@@ -63,6 +98,9 @@ export function TransferDownloadButton({
             onClick={() => {
               setChallengeOpen(false);
               setBusy(false);
+              if (successWindowRef.current && !successWindowRef.current.closed) {
+                successWindowRef.current.close();
+              }
             }}
           >
             Abbrechen
