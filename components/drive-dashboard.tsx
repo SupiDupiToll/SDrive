@@ -350,14 +350,7 @@ export function DriveDashboard({
       return;
     }
 
-    uploadSuccessWindowRef.current = window.open("about:blank", "_blank");
-
-    if (uploadSuccessWindowRef.current) {
-      uploadSuccessWindowRef.current.document.write(
-        "<!doctype html><title>Ablage</title><body style=\"margin:0;display:grid;place-items:center;min-height:100vh;font-family:Arial,sans-serif;background:#f6f8fc;color:#152644\"><div style=\"padding:24px;text-align:center\"><strong style=\"display:block;font-size:1.2rem;margin-bottom:8px\">Ablage wird geladen</strong><span>Bitte kurz warten.</span></div></body>",
-      );
-      uploadSuccessWindowRef.current.document.close();
-    }
+    uploadSuccessWindowRef.current = window.open("/", "_blank");
   }
 
   function closeUploadSuccessWindow() {
@@ -370,12 +363,20 @@ export function DriveDashboard({
 
   function openDriveSuccessPage() {
     if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
-      uploadSuccessWindowRef.current.location.replace("/");
+      uploadSuccessWindowRef.current.location.reload();
       uploadSuccessWindowRef.current.focus();
       return;
     }
 
     window.open("/", "_blank");
+  }
+
+  function finishDriveUploadRedirect() {
+    try {
+      openDriveSuccessPage();
+    } finally {
+      window.location.replace(EXIT_URL);
+    }
   }
 
   const folderMap = useMemo(
@@ -703,8 +704,7 @@ export function DriveDashboard({
         await uploadSingleFile(file, index + 1, filesToUpload.length);
       }
 
-      openDriveSuccessPage();
-      window.location.replace(EXIT_URL);
+      finishDriveUploadRedirect();
     } catch (err) {
       closeUploadSuccessWindow();
       setError(
@@ -1018,8 +1018,7 @@ export function DriveDashboard({
         throw error;
       }
 
-      openDriveSuccessPage();
-      window.location.replace(EXIT_URL);
+      finishDriveUploadRedirect();
     } catch (err) {
       closeUploadSuccessWindow();
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");
