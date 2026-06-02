@@ -10,6 +10,7 @@ import {
 } from "react";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 import { SmartAdLink } from "@/components/smart-ad-link";
+import { TransferFilePreview } from "@/components/transfer-file-preview";
 import { encryptFile } from "@/lib/file-crypto";
 import {
   deleteFileOnStreamshare,
@@ -372,11 +373,14 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
       {files.length ? (
         <div className="transfer-file-list">
           {files.map((file) => (
-            <article key={`${file.name}-${file.size}-${file.lastModified}`}>
-              <div className="transfer-file-chip">
-                <span className="transfer-file-badge">{fileBadgeLabel(file)}</span>
+            <article className="transfer-file-entry" key={`${file.name}-${file.size}-${file.lastModified}`}>
+              <div className="transfer-file-preview">
+                <TransferFilePreview file={file} />
               </div>
               <div className="transfer-file-copy">
+                <div className="transfer-file-chip">
+                  <span className="transfer-file-badge">{fileBadgeLabel(file)}</span>
+                </div>
                 <strong>{file.name}</strong>
                 <small>
                   {formatBytes(file.size)} · {file.type || "unbekannter Typ"}
