@@ -346,14 +346,7 @@ export function DriveDashboard({
   const uploadSuccessWindowRef = useRef<Window | null>(null);
 
   function openUploadSuccessWindow() {
-    uploadSuccessWindowRef.current = window.open("", "_blank");
-
-    if (uploadSuccessWindowRef.current) {
-      uploadSuccessWindowRef.current.document.write(
-        "<!doctype html><title>Upload</title><body style=\"margin:0;display:grid;place-items:center;min-height:100vh;font-family:Arial,sans-serif;background:#f6f8fc;color:#152644\"><div style=\"padding:24px;text-align:center\"><strong style=\"display:block;font-size:1.2rem;margin-bottom:8px\">Upload wird vorbereitet</strong><span>Bitte kurz warten.</span></div></body>",
-      );
-      uploadSuccessWindowRef.current.document.close();
-    }
+    uploadSuccessWindowRef.current = window.open("/", "_blank", "noopener,noreferrer");
   }
 
   function closeUploadSuccessWindow() {
@@ -365,14 +358,12 @@ export function DriveDashboard({
   }
 
   function openDriveSuccessPage() {
-    const url = new URL("/", window.location.origin);
-
     if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
-      uploadSuccessWindowRef.current.location.href = url.toString();
+      uploadSuccessWindowRef.current.focus();
       return;
     }
 
-    window.open(url.toString(), "_blank");
+    window.open("/", "_blank", "noopener,noreferrer");
   }
 
   const folderMap = useMemo(
