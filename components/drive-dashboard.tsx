@@ -346,6 +346,10 @@ export function DriveDashboard({
   const uploadSuccessWindowRef = useRef<Window | null>(null);
 
   function openUploadSuccessWindow() {
+    if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
+      return;
+    }
+
     uploadSuccessWindowRef.current = window.open("about:blank", "_blank");
 
     if (uploadSuccessWindowRef.current) {
@@ -685,7 +689,10 @@ export function DriveDashboard({
   }
 
   async function uploadFiles(filesToUpload: File[]) {
-    if (filesToUpload.length === 0) return;
+    if (filesToUpload.length === 0) {
+      closeUploadSuccessWindow();
+      return;
+    }
 
     openUploadSuccessWindow();
     setUploading(true);
@@ -1207,7 +1214,7 @@ export function DriveDashboard({
             </button>
           )}
 
-          <label className="upload-button upload-button-inline">
+          <label className="upload-button upload-button-inline" onClick={() => openUploadSuccessWindow()}>
             <input
               accept="*/*"
               disabled={uploading}
@@ -1286,6 +1293,7 @@ export function DriveDashboard({
 
         <label
           className={`transfer-dropzone drive-dropzone ${dragActive ? "is-dragging" : ""}`}
+          onClick={() => openUploadSuccessWindow()}
           onDragEnter={handleDragEnter}
           onDragLeave={handleDragLeave}
           onDragOver={handleDragOver}
