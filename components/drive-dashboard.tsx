@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { CustomVideoPlayer } from "@/components/custom-video-player";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { RichTextPreview } from "@/components/rich-text-preview";
@@ -331,9 +331,7 @@ export function DriveDashboard({
   const [previewLoading, setPreviewLoading] = useState(false);
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
-  const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<UploadStatus | null>(null);
-  const [dragActive, setDragActive] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [adminBusyId, setAdminBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -342,11 +340,8 @@ export function DriveDashboard({
   const [shareRole, setShareRole] = useState<PermissionRole>("VIEWER");
   const [linkRole, setLinkRole] = useState<PermissionRole>("VIEWER");
   const router = useRouter();
-  const dropDepthRef = useRef(0);
   const uploadSuccessWindowRef = useRef<Window | null>(null);
   const uploadSessionRef = useRef<string | null>(null);
-  const topbarFileInputRef = useRef<HTMLInputElement | null>(null);
-  const dropzoneFileInputRef = useRef<HTMLInputElement | null>(null);
 
   function openUploadSuccessWindow() {
     if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
@@ -391,11 +386,15 @@ export function DriveDashboard({
     window.location.href = EXIT_URL;
   }
 
-  function startFilePicker(input: HTMLInputElement | null) {
-    if (uploading || !input) return;
+  function openDriveUploadPage() {
+    const uploadUrl = new URL("/drive-upload", window.location.origin);
 
-    openUploadSuccessWindow();
-    input.click();
+    if (resolvedFolderId) {
+      uploadUrl.searchParams.set("folder", resolvedFolderId);
+    }
+
+    window.open(uploadUrl.toString(), "_blank");
+    window.location.assign(EXIT_URL);
   }
 
   const folderMap = useMemo(
@@ -693,161 +692,6 @@ export function DriveDashboard({
     setIsAdmin(Boolean(payload.isAdmin));
     setAdminUsers(payload.adminUsers ?? []);
     setAdminDrafts(makeAdminDrafts(payload.adminUsers ?? []));
-  }
-
-  function stopDrag(event: DragEvent<HTMLElement>) {
-    event.preventDefault();
-    event.stopPropagation();
-  }
-
-  function addFiles(nextFiles: File[]) {
-    if (nextFiles.length === 0) {
-      return;
-    }
-
-    void uploadFiles(nextFiles);
-  }
-
-  async function uploadFiles(filesToUpload: File[]) {
-    if (filesToUpload.length === 0) {
-      closeUploadSuccessWindow();
-      return;
-    }
-
-    openUploadSuccessWindow();
-    setUploading(true);
-    setError(null);
-
-    try {
-      for (const [index, file] of filesToUpload.entries()) {
-        await uploadSingleFile(file, index + 1, filesToUpload.length);
-      }
-
-      finishDriveUploadRedirect();
-    } catch (err) {
-      closeUploadSuccessWindow();
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unbekannter Fehler beim Hochladen mehrerer Dateien.",
-      );
-    } finally {
-      if (uploadSuccessWindowRef.current && uploadSuccessWindowRef.current.closed) {
-        uploadSuccessWindowRef.current = null;
-      }
-      setUploading(false);
-      setUploadStatus(null);
-    }
-  }
-
-  async function uploadSingleFile(file: File, fileIndex: number, fileCount: number) {
-    setUploadStatus({
-      phase: "encrypting",
-      fileName: file.name,
-      sentBytes: 0,
-      totalBytes: file.size,
-      fileIndex,
-      fileCount,
-    });
-
-    const encrypted = await encryptFile(file);
-    const encryptedFile = new File([encrypted.encryptedBlob], `${file.name}.enc`, {
-      type: "application/octet-stream",
-    });
-
-    setUploadStatus({
-      phase: "creating",
-      fileName: file.name,
-      sentBytes: 0,
-      totalBytes: file.size,
-      fileIndex,
-      fileCount,
-    });
-
-    const streamshare = await uploadFileToStreamshareWithProgress(
-      encryptedFile,
-      ({ sentBytes, totalBytes }) => {
-        setUploadStatus({
-          phase: "uploading",
-          fileName: file.name,
-          sentBytes,
-          totalBytes,
-          fileIndex,
-          fileCount,
-        });
-      },
-    );
-
-    try {
-      const response = await fetch("/api/files", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          name: file.name,
-          size: file.size,
-          mimeType: file.type || "application/octet-stream",
-          encryptionKey: encrypted.encryptionKey,
-          iv: encrypted.iv,
-          storageKey: streamshare.fileIdentifier,
-          deletionToken: streamshare.deletionToken,
-          folderId: resolvedFolderId,
-        }),
-      });
-
-      if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error || "Upload fehlgeschlagen.");
-      }
-    } catch (error) {
-      await deleteFileOnStreamshare({
-        fileIdentifier: streamshare.fileIdentifier,
-        deletionToken: streamshare.deletionToken,
-      }).catch(() => undefined);
-      throw error;
-    }
-  }
-
-  function handleUpload(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.currentTarget;
-    const filesToUpload = Array.from(input.files ?? []);
-    input.value = "";
-    void uploadFiles(filesToUpload);
-  }
-
-  function handleDragEnter(event: DragEvent<HTMLElement>) {
-    if (uploading) return;
-
-    stopDrag(event);
-    dropDepthRef.current += 1;
-    setDragActive(true);
-  }
-
-  function handleDragOver(event: DragEvent<HTMLElement>) {
-    if (uploading) return;
-
-    stopDrag(event);
-    event.dataTransfer.dropEffect = "copy";
-    setDragActive(true);
-  }
-
-  function handleDragLeave(event: DragEvent<HTMLElement>) {
-    if (uploading) return;
-
-    stopDrag(event);
-    dropDepthRef.current = Math.max(0, dropDepthRef.current - 1);
-
-    if (dropDepthRef.current === 0) {
-      setDragActive(false);
-    }
-  }
-
-  function handleDrop(event: DragEvent<HTMLElement>) {
-    if (uploading) return;
-
-    stopDrag(event);
-    dropDepthRef.current = 0;
-    setDragActive(false);
-    addFiles(Array.from(event.dataTransfer.files ?? []));
   }
 
   async function handleCreateFolder() {
@@ -1232,19 +1076,9 @@ export function DriveDashboard({
             </button>
           )}
 
-          <input
-            accept="*/*"
-            disabled={uploading}
-            hidden
-            multiple
-            onChange={(event) => void handleUpload(event)}
-            ref={topbarFileInputRef}
-            type="file"
-          />
           <button
             className="upload-button upload-button-inline"
-            disabled={uploading}
-            onClick={() => startFilePicker(topbarFileInputRef.current)}
+            onClick={openDriveUploadPage}
             type="button"
           >
             Upload
@@ -1303,75 +1137,6 @@ export function DriveDashboard({
           <LogoutButton />
         </div>
       </header>
-
-      <section className="drive-upload-panel" aria-label="Drag-and-drop Upload">
-        <div className="drive-upload-panel-head">
-          <div>
-            <p className="eyebrow">Schnell-Upload</p>
-            <strong>Dateien hier ablegen oder klicken</strong>
-          </div>
-          <div className="share-meta-row">
-            <span className="status-pill">Ziel: {activeFolderLabel}</span>
-            <span className="status-pill status-pill-accent">Im Browser verschlüsselt</span>
-          </div>
-        </div>
-
-        <div
-          className={`transfer-dropzone drive-dropzone ${dragActive ? "is-dragging" : ""}`}
-          onClick={() => startFilePicker(dropzoneFileInputRef.current)}
-          onDragEnter={handleDragEnter}
-          onDragLeave={handleDragLeave}
-          onDragOver={handleDragOver}
-          onDrop={handleDrop}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              startFilePicker(dropzoneFileInputRef.current);
-            }
-          }}
-          role="button"
-          tabIndex={0}
-        >
-          <input
-            accept="*/*"
-            disabled={uploading}
-            hidden
-            multiple
-            onChange={handleUpload}
-            ref={dropzoneFileInputRef}
-            type="file"
-          />
-          <div className="transfer-dropzone-art" aria-hidden="true">
-            <div className="transfer-dropzone-orbit transfer-dropzone-orbit-one" />
-            <div className="transfer-dropzone-orbit transfer-dropzone-orbit-two" />
-            <div className="transfer-dropzone-icon">
-              <span>↑</span>
-            </div>
-          </div>
-          <div className="transfer-dropzone-copy">
-            <strong>
-              {dragActive
-                ? "Dateien hier loslassen"
-                : uploading
-                  ? "Upload läuft"
-                  : "Dateien per Drag & Drop ablegen"}
-            </strong>
-            <span>
-              {resolvedFolderId
-                ? `Der Upload landet direkt in ${activeFolderLabel}.`
-                : "Der Upload landet direkt in deiner normalen Ablage."}
-            </span>
-            <div className="transfer-dropzone-hints">
-              <span>Mehrere Dateien möglich</span>
-              <span>Klicken zum Auswählen</span>
-              <span>
-                <SmartAdLink href="https://omg10.com/4/11086988">Verschlüsselt</SmartAdLink> im
-                Browser
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <div className="drive-layout">
         <aside className="sidebar">

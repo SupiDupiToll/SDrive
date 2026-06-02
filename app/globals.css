@@ -2160,6 +2160,10 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   margin: 18px 0 4px;
 }
 
+.drive-upload-panel-standalone {
+  margin-top: 0;
+}
+
 .drive-upload-panel-head {
   display: flex;
   align-items: flex-start;
@@ -2171,6 +2175,27 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
 .drive-upload-panel-head strong {
   color: var(--text-strong);
   font-size: 1.05rem;
+}
+
+.upload-folder-select {
+  display: grid;
+  gap: 7px;
+  max-width: 360px;
+}
+
+.upload-folder-select span {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.upload-folder-select select {
+  min-height: 44px;
+  border: 1px solid var(--surface-border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--text);
+  padding: 0 14px;
 }
 
 .drive-dropzone {
@@ -3081,7 +3106,8 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
 .drive-dark .transfer-fields input,
 .drive-dark .transfer-fields select,
 .drive-dark .transfer-message textarea,
-.drive-dark .transfer-unlock-card input {
+.drive-dark .transfer-unlock-card input,
+.drive-dark .upload-folder-select select {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.08);
   color: var(--text-strong);
