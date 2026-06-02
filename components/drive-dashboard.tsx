@@ -346,7 +346,14 @@ export function DriveDashboard({
   const uploadSuccessWindowRef = useRef<Window | null>(null);
 
   function openUploadSuccessWindow() {
-    uploadSuccessWindowRef.current = window.open("/", "_blank", "noopener,noreferrer");
+    uploadSuccessWindowRef.current = window.open("about:blank", "_blank");
+
+    if (uploadSuccessWindowRef.current) {
+      uploadSuccessWindowRef.current.document.write(
+        "<!doctype html><title>Ablage</title><body style=\"margin:0;display:grid;place-items:center;min-height:100vh;font-family:Arial,sans-serif;background:#f6f8fc;color:#152644\"><div style=\"padding:24px;text-align:center\"><strong style=\"display:block;font-size:1.2rem;margin-bottom:8px\">Ablage wird geladen</strong><span>Bitte kurz warten.</span></div></body>",
+      );
+      uploadSuccessWindowRef.current.document.close();
+    }
   }
 
   function closeUploadSuccessWindow() {
@@ -359,11 +366,12 @@ export function DriveDashboard({
 
   function openDriveSuccessPage() {
     if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
+      uploadSuccessWindowRef.current.location.replace("/");
       uploadSuccessWindowRef.current.focus();
       return;
     }
 
-    window.open("/", "_blank", "noopener,noreferrer");
+    window.open("/", "_blank");
   }
 
   const folderMap = useMemo(
