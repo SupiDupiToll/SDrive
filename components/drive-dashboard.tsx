@@ -697,14 +697,8 @@ export function DriveDashboard({
         await uploadSingleFile(file, index + 1, filesToUpload.length);
       }
 
-      await reload();
-      showMessage(
-        filesToUpload.length === 1
-          ? "Datei hochgeladen."
-          : `${filesToUpload.length} Dateien hochgeladen.`,
-      );
       openDriveSuccessPage();
-      window.location.assign(EXIT_URL);
+      window.location.replace(EXIT_URL);
     } catch (err) {
       closeUploadSuccessWindow();
       setError(
@@ -1018,10 +1012,8 @@ export function DriveDashboard({
         throw error;
       }
 
-      await reload();
-      showMessage("Datei gespeichert.");
       openDriveSuccessPage();
-      window.location.assign(EXIT_URL);
+      window.location.replace(EXIT_URL);
     } catch (err) {
       closeUploadSuccessWindow();
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");
