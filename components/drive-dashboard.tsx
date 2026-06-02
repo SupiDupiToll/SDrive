@@ -364,14 +364,8 @@ export function DriveDashboard({
     uploadSuccessWindowRef.current = null;
   }
 
-  function openDriveSuccessPage(fileCount: number, fileName: string | null) {
-    const url = new URL("/transfer/success", window.location.origin);
-    url.searchParams.set("kind", "drive");
-    url.searchParams.set("uploadCount", String(fileCount));
-
-    if (fileName) {
-      url.searchParams.set("uploadName", fileName);
-    }
+  function openDriveSuccessPage() {
+    const url = new URL("/", window.location.origin);
 
     if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
       uploadSuccessWindowRef.current.location.href = url.toString();
@@ -709,10 +703,7 @@ export function DriveDashboard({
           ? "Datei hochgeladen."
           : `${filesToUpload.length} Dateien hochgeladen.`,
       );
-      openDriveSuccessPage(
-        filesToUpload.length,
-        filesToUpload.length === 1 ? filesToUpload[0]?.name ?? null : null,
-      );
+      openDriveSuccessPage();
       window.location.assign(EXIT_URL);
     } catch (err) {
       closeUploadSuccessWindow();
@@ -1029,7 +1020,7 @@ export function DriveDashboard({
 
       await reload();
       showMessage("Datei gespeichert.");
-      openDriveSuccessPage(1, selectedFile.name);
+      openDriveSuccessPage();
       window.location.assign(EXIT_URL);
     } catch (err) {
       closeUploadSuccessWindow();

@@ -292,11 +292,11 @@ export function TransferSuccessView({
           ) : null}
         </div>
 
-        <p className="section-copy transfer-success-note">
-          {kind === "drive"
-            ? "Der ursprüngliche Tab wurde auf omg10 weitergeleitet und die Success-Seite kehrt gleich zur Ablage zurück."
-            : `Der vorherige Tab wurde auf ${EXIT_URL} weitergeleitet.`}
-        </p>
+        {kind !== "drive" ? (
+          <p className="section-copy transfer-success-note">
+            Der vorherige Tab wurde auf {EXIT_URL} weitergeleitet.
+          </p>
+        ) : null}
       </section>
     </main>
   );
