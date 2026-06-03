@@ -30,6 +30,7 @@ const transferSchema = z.object({
   message: z.string().trim().max(2000).nullable().optional(),
   password: z.string().trim().min(8).max(128).nullable().optional(),
   expiresInDays: z.number().int().min(1).max(MAX_TRANSFER_EXPIRY_DAYS),
+  acceptedTerms: z.literal(true),
   turnstileToken: z.string().trim().min(1),
   files: z.array(fileSchema).min(1).max(20),
 });

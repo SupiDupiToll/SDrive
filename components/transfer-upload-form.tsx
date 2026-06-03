@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import Link from "next/link";
 import { AdRedirectNotice } from "@/components/ad-redirect-notice";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 import { SmartAdLink } from "@/components/smart-ad-link";
@@ -136,6 +137,7 @@ export function TransferUploadForm({
   const [message, setMessage] = useState("");
   const [password, setPassword] = useState("");
   const [expiresInDays, setExpiresInDays] = useState(7);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [stage, setStage] = useState<UploadStage>("idle");
@@ -162,6 +164,11 @@ export function TransferUploadForm({
 
     if (files.length === 0) {
       setError("Bitte mindestens eine Datei auswählen.");
+      return;
+    }
+
+    if (!acceptedTerms) {
+      setError("Bitte Terms of Service und Datenschutzerklärung akzeptieren.");
       return;
     }
 
@@ -243,6 +250,7 @@ export function TransferUploadForm({
           message: message.trim() || null,
           password: password.trim() || null,
           expiresInDays,
+          acceptedTerms,
           turnstileToken,
           files: uploadedFiles,
         }),
@@ -515,6 +523,18 @@ export function TransferUploadForm({
         )}
       </div>
 
+      <label className="transfer-legal-consent">
+        <input
+          checked={acceptedTerms}
+          onChange={(event) => setAcceptedTerms(event.currentTarget.checked)}
+          type="checkbox"
+        />
+        <span>
+          Ich akzeptiere die <Link href="/tos">Terms of Service</Link> und die{" "}
+          <Link href="/datenschutz">Datenschutzerklärung</Link>.
+        </span>
+      </label>
+
       <div className="transfer-status">
         <div className="transfer-status-head">
           <strong>
@@ -554,7 +574,7 @@ export function TransferUploadForm({
 
       <button
         className="primary-button transfer-submit"
-        disabled={busy || !turnstileSiteKey}
+        disabled={busy || !turnstileSiteKey || !acceptedTerms}
         type="submit"
       >
         {busy ? "Arbeitet..." : "Transfer erstellen"}

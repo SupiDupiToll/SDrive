@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Script from "next/script";
 import { Providers } from "@/app/providers";
 import "./globals.css";
@@ -28,12 +29,24 @@ export default function RootLayout({
             })();
           `}
         </Script>
+        <Script
+          id="impressum-embed"
+          src="https://embed.impressum.mangoe.de/impressum-embed.js"
+          strategy="beforeInteractive"
+        />
       </head>
       <body>
         <a className="skip-link" href="#main-content">
           Zum Inhalt springen
         </a>
         <Providers>{children}</Providers>
+        <footer className="legal-footer" aria-label="Rechtliche Informationen">
+          <Link href="/tos">Terms</Link>
+          <Link href="/datenschutz">Datenschutz</Link>
+          <a data-impressum-popup="" role="button" tabIndex={0}>
+            Impressum
+          </a>
+        </footer>
       </body>
     </html>
   );

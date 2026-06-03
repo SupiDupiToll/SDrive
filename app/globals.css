@@ -131,6 +131,110 @@ a:focus-visible {
   transform: translateY(0);
 }
 
+.legal-footer {
+  width: min(var(--max-width), calc(100% - 32px));
+  margin: -28px auto 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 0.86rem;
+  position: relative;
+  z-index: 1;
+}
+
+.legal-footer a {
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 8px 12px;
+  transition:
+    color 160ms ease,
+    background 160ms ease;
+}
+
+.legal-footer a:hover {
+  color: var(--text-strong);
+  background: rgba(255, 255, 255, 0.56);
+}
+
+.legal-page-shell {
+  width: min(920px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 42px 0 64px;
+}
+
+.legal-page {
+  display: grid;
+  gap: 28px;
+}
+
+.legal-page-head {
+  display: grid;
+  gap: 12px;
+}
+
+.legal-page-head h1 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: clamp(2.2rem, 6vw, 4.4rem);
+  line-height: 0.94;
+  letter-spacing: 0;
+}
+
+.legal-page-head p,
+.legal-section p,
+.legal-section li {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.68;
+}
+
+.legal-section {
+  display: grid;
+  gap: 14px;
+  padding-top: 24px;
+  border-top: 1px solid var(--surface-border);
+}
+
+.legal-section h2,
+.legal-section h3 {
+  margin: 0;
+  color: var(--text-strong);
+  letter-spacing: 0;
+}
+
+.legal-section h2 {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+}
+
+.legal-section h3 {
+  padding-top: 8px;
+  font-size: 1.04rem;
+}
+
+.legal-section ul {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.legal-section li + li {
+  margin-top: 8px;
+}
+
+.legal-section a {
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.legal-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 6px;
+}
+
 .landing-shell,
 .app-shell {
   width: min(var(--max-width), calc(100% - 32px));
@@ -1619,6 +1723,32 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
 
 .transfer-turnstile-widget {
   min-height: 78px;
+}
+
+.transfer-legal-consent {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--surface-border);
+  border-radius: 18px;
+  background: rgba(26, 115, 232, 0.06);
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.transfer-legal-consent input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.transfer-legal-consent a {
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .transfer-status {
@@ -3115,6 +3245,14 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   background: rgba(76, 143, 255, 0.12);
 }
 
+.drive-dark .legal-footer a:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.drive-dark .legal-section {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
 .drive-dark .transfer-copy,
 .drive-dark .transfer-send-panel,
 .drive-dark .transfer-card,
@@ -3123,6 +3261,7 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
 .drive-dark .transfer-status,
 .drive-dark .transfer-download-challenge,
 .drive-dark .transfer-turnstile,
+.drive-dark .transfer-legal-consent,
 .drive-dark .transfer-dropzone,
 .drive-dark .transfer-file-list article,
 .drive-dark .transfer-file-card,
