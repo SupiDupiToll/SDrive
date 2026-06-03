@@ -15,8 +15,14 @@ export default async function HomePage() {
         <section className="auth-grid service-grid">
           <article className="service-card service-card-transfer">
             <div className="service-card-visual">
-              <div className="service-card-orb service-card-orb-primary" aria-hidden="true" />
-              <div className="service-card-orb service-card-orb-secondary" aria-hidden="true" />
+              <div
+                className="service-card-orb service-card-orb-primary"
+                aria-hidden="true"
+              />
+              <div
+                className="service-card-orb service-card-orb-secondary"
+                aria-hidden="true"
+              />
               <div className="service-card-badge">Send</div>
             </div>
             <div className="service-card-copy">
@@ -24,15 +30,23 @@ export default async function HomePage() {
               <h1>Dateien senden.</h1>
               <p className="hero-copy">
                 Kurz teilen, optional{" "}
-                <SmartAdLink href="https://omg10.com/4/11086988">schützen</SmartAdLink>, ohne
-                Konto und mit maximal 7 Tagen Laufzeit.
+                <SmartAdLink href="https://omg10.com/4/11095934">
+                  schützen
+                </SmartAdLink>
+                , ohne Konto und mit maximal 7 Tagen Laufzeit.
               </p>
               <p className="section-copy">
-                Der Transfer ist für schnellen Versand gedacht, nicht für die dauerhafte{" "}
-                <SmartAdLink href="https://omg10.com/4/11086988">Ablage</SmartAdLink>.
+                Der Transfer ist für schnellen Versand gedacht, nicht für die
+                dauerhafte{" "}
+                <SmartAdLink href="https://omg10.com/4/11095934">
+                  Ablage
+                </SmartAdLink>
+                .
               </p>
               <div className="share-meta-row">
-                <span className="status-pill status-pill-accent">Turnstile zuerst</span>
+                <span className="status-pill status-pill-accent">
+                  Turnstile zuerst
+                </span>
                 <span className="status-pill">Passwort optional</span>
                 <span className="status-pill">Max. 7 Tage</span>
               </div>
@@ -68,12 +82,17 @@ export default async function HomePage() {
               <h1>Normale Ablage.</h1>
               <p className="hero-copy">
                 Ordner, Dateien und{" "}
-                <SmartAdLink href="https://omg10.com/4/11086988">Freigaben</SmartAdLink> in einer
-                klaren Oberfläche für den täglichen Speicher.
+                <SmartAdLink href="https://omg10.com/4/11095934">
+                  Freigaben
+                </SmartAdLink>{" "}
+                in einer klaren Oberfläche für den täglichen Speicher.
               </p>
               <p className="section-copy">
                 Für Kurzlinks und geteilte Dateien gibt es den{" "}
-                <SmartAdLink href="https://omg10.com/4/11086988">Transfer</SmartAdLink>.
+                <SmartAdLink href="https://omg10.com/4/11095934">
+                  Transfer
+                </SmartAdLink>
+                .
               </p>
               <div className="service-card-actions">
                 <Link className="primary-button" href="/handler/sign-in">

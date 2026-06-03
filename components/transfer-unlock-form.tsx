@@ -27,8 +27,12 @@ export function TransferUnlockForm({ token }: TransferUnlockFormProps) {
       });
 
       if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error || "Passwort konnte nicht geprüft werden.");
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          payload?.error || "Passwort konnte nicht geprüft werden.",
+        );
       }
 
       setPassword("");
@@ -45,13 +49,19 @@ export function TransferUnlockForm({ token }: TransferUnlockFormProps) {
   }
 
   return (
-    <form className="transfer-unlock-card" onSubmit={(event) => void handleSubmit(event)}>
+    <form
+      className="transfer-unlock-card"
+      onSubmit={(event) => void handleSubmit(event)}
+    >
       <div>
         <p className="eyebrow">Geschützt</p>
         <strong>Passwort nötig</strong>
         <p>
           Dieser Transfer ist mit einem{" "}
-          <SmartAdLink href="https://omg10.com/4/11086988">Passwort</SmartAdLink> gesichert.
+          <SmartAdLink href="https://omg10.com/4/11095934">
+            Passwort
+          </SmartAdLink>{" "}
+          gesichert.
         </p>
       </div>
 

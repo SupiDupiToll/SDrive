@@ -15,15 +15,22 @@ export default function TransferLandingPage() {
             </div>
 
             <div className="share-meta-row">
-              <span className="status-pill status-pill-accent">Turnstile zuerst</span>
+              <span className="status-pill status-pill-accent">
+                Turnstile zuerst
+              </span>
               <span className="status-pill">
-                <SmartAdLink href="https://omg10.com/4/11086988">Passwort</SmartAdLink> optional
+                <SmartAdLink href="https://omg10.com/4/11095934">
+                  Passwort
+                </SmartAdLink>{" "}
+                optional
               </span>
               <span className="status-pill">Max. 7 Tage</span>
             </div>
           </div>
 
-          <TransferUploadForm turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null} />
+          <TransferUploadForm
+            turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
+          />
         </div>
 
         <aside className="preview-panel transfer-storage-panel">
@@ -36,8 +43,12 @@ export default function TransferLandingPage() {
           </div>
 
           <p className="section-copy">
-            Die Transfer-Dateien landen nicht in einem Sonderraum, sondern direkt in der normalen{" "}
-            <SmartAdLink href="https://omg10.com/4/11086988">Ablage</SmartAdLink>.
+            Die Transfer-Dateien landen nicht in einem Sonderraum, sondern
+            direkt in der normalen{" "}
+            <SmartAdLink href="https://omg10.com/4/11095934">
+              Ablage
+            </SmartAdLink>
+            .
           </p>
 
           <div className="preview-list">

@@ -42,7 +42,8 @@ export default async function TransferPage({
   const cookieStore = await cookies();
   const accessCookie = cookieStore.get(TRANSFER_ACCESS_COOKIE)?.value;
   const passwordProtected = isTransferPasswordEnabled(transfer);
-  const unlocked = !passwordProtected || verifyTransferAccessCookieValue(accessCookie, token);
+  const unlocked =
+    !passwordProtected || verifyTransferAccessCookieValue(accessCookie, token);
 
   return (
     <main id="main-content" className="landing-shell transfer-view-shell">
@@ -52,23 +53,23 @@ export default async function TransferPage({
             <p className="eyebrow">Transfer</p>
             <h1>Deine Dateien</h1>
             <p className="hero-copy">
-              {passwordProtected
-                ? (
-                    <>
-                      Dieser Transfer ist{" "}
-                      <SmartAdLink href="https://omg10.com/4/11086988">
-                        passwortgeschützt
-                      </SmartAdLink>
-                      .
-                    </>
-                  )
-                : (
-                    <>
-                      Dieser Transfer ist ohne{" "}
-                      <SmartAdLink href="https://omg10.com/4/11086988">Passwort</SmartAdLink>{" "}
-                      freigegeben.
-                    </>
-                  )}
+              {passwordProtected ? (
+                <>
+                  Dieser Transfer ist{" "}
+                  <SmartAdLink href="https://omg10.com/4/11095934">
+                    passwortgeschützt
+                  </SmartAdLink>
+                  .
+                </>
+              ) : (
+                <>
+                  Dieser Transfer ist ohne{" "}
+                  <SmartAdLink href="https://omg10.com/4/11095934">
+                    Passwort
+                  </SmartAdLink>{" "}
+                  freigegeben.
+                </>
+              )}
             </p>
           </div>
 
@@ -76,7 +77,9 @@ export default async function TransferPage({
             <span className="status-pill status-pill-accent">
               {new Date(transfer.expiresAt).toLocaleDateString("de-DE")}
             </span>
-            <span className="status-pill">{transfer.files.length} Datei(en)</span>
+            <span className="status-pill">
+              {transfer.files.length} Datei(en)
+            </span>
           </div>
         </div>
 
@@ -84,8 +87,12 @@ export default async function TransferPage({
           <>
             {transfer.message || transfer.senderName || transfer.senderEmail ? (
               <div className="transfer-note">
-                {transfer.senderName ? <strong>{transfer.senderName}</strong> : null}
-                {transfer.senderEmail ? <span>{transfer.senderEmail}</span> : null}
+                {transfer.senderName ? (
+                  <strong>{transfer.senderName}</strong>
+                ) : null}
+                {transfer.senderEmail ? (
+                  <span>{transfer.senderEmail}</span>
+                ) : null}
                 {transfer.message ? <p>{transfer.message}</p> : null}
               </div>
             ) : null}
@@ -96,7 +103,8 @@ export default async function TransferPage({
                   <div>
                     <strong>{file.name}</strong>
                     <small>
-                      {formatBytes(file.size)} · {file.mimeType || "unbekannter Typ"}
+                      {formatBytes(file.size)} ·{" "}
+                      {file.mimeType || "unbekannter Typ"}
                     </small>
                   </div>
                   <TransferDownloadButton

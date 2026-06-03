@@ -10,8 +10,10 @@ export default function LoginPage() {
           <h1>Anmelden und direkt in die Ablage.</h1>
           <p className="hero-copy">
             Ein klarer Login-Einstieg mit Fokus auf Dateien,{" "}
-            <SmartAdLink href="https://omg10.com/4/11086988">Freigaben</SmartAdLink> und
-            Bearbeitung.
+            <SmartAdLink href="https://omg10.com/4/11095934">
+              Freigaben
+            </SmartAdLink>{" "}
+            und Bearbeitung.
           </p>
 
           <div className="auth-badges">

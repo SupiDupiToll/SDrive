@@ -9,15 +9,24 @@ function getShareTypeLabel(mimeType: string | null, name: string) {
   const mime = mimeType?.toLowerCase() ?? "";
   const lowerName = name.toLowerCase();
 
-  if (mime.startsWith("image/") || /\.(png|jpg|jpeg|gif|webp|avif|svg)$/.test(lowerName)) {
+  if (
+    mime.startsWith("image/") ||
+    /\.(png|jpg|jpeg|gif|webp|avif|svg)$/.test(lowerName)
+  ) {
     return "Bild";
   }
 
-  if (mime.startsWith("video/") || /\.(mp4|webm|mov|m4v|mkv|avi|ogv|3gp)$/.test(lowerName)) {
+  if (
+    mime.startsWith("video/") ||
+    /\.(mp4|webm|mov|m4v|mkv|avi|ogv|3gp)$/.test(lowerName)
+  ) {
     return "Video";
   }
 
-  if (mime.startsWith("audio/") || /\.(mp3|wav|aac|m4a|flac|ogg|oga|opus|weba)$/.test(lowerName)) {
+  if (
+    mime.startsWith("audio/") ||
+    /\.(mp3|wav|aac|m4a|flac|ogg|oga|opus|weba)$/.test(lowerName)
+  ) {
     return "Audio";
   }
 
@@ -25,11 +34,21 @@ function getShareTypeLabel(mimeType: string | null, name: string) {
     return "PDF";
   }
 
-  if (mime.includes("spreadsheet") || lowerName.endsWith(".xlsx") || lowerName.endsWith(".ods") || lowerName.endsWith(".csv")) {
+  if (
+    mime.includes("spreadsheet") ||
+    lowerName.endsWith(".xlsx") ||
+    lowerName.endsWith(".ods") ||
+    lowerName.endsWith(".csv")
+  ) {
     return "Tabelle";
   }
 
-  if (mime.includes("presentation") || lowerName.endsWith(".ppt") || lowerName.endsWith(".pptx") || lowerName.endsWith(".odp")) {
+  if (
+    mime.includes("presentation") ||
+    lowerName.endsWith(".ppt") ||
+    lowerName.endsWith(".pptx") ||
+    lowerName.endsWith(".odp")
+  ) {
     return "Präsentation";
   }
 
@@ -49,7 +68,11 @@ function getShareTypeLabel(mimeType: string | null, name: string) {
     return "Dokument";
   }
 
-  if (mime.startsWith("text/") || lowerName.endsWith(".txt") || lowerName.endsWith(".md")) {
+  if (
+    mime.startsWith("text/") ||
+    lowerName.endsWith(".txt") ||
+    lowerName.endsWith(".md")
+  ) {
     return "Text";
   }
 
@@ -82,14 +105,19 @@ export default async function SharePage({
           <h1>{share.file.name}</h1>
           <p className="hero-copy">
             {share.createdBy.displayName} hat diese Datei mit dir{" "}
-            <SmartAdLink href="https://omg10.com/4/11086988">geteilt</SmartAdLink>.
+            <SmartAdLink href="https://omg10.com/4/11095934">
+              geteilt
+            </SmartAdLink>
+            .
           </p>
 
           <div className="share-meta-row">
             <span className="status-pill status-pill-accent">
               {share.role === "EDITOR" ? "Bearbeiten erlaubt" : "Nur ansehen"}
             </span>
-            <span className="status-pill">{getShareTypeLabel(share.file.mimeType, share.file.name)}</span>
+            <span className="status-pill">
+              {getShareTypeLabel(share.file.mimeType, share.file.name)}
+            </span>
             <span className="status-pill">Download verfügbar</span>
           </div>
         </div>
@@ -109,7 +137,9 @@ export default async function SharePage({
         <div className="preview-panel-head">
           <div>
             <p className="eyebrow">Vorschau</p>
-            <strong>{getShareTypeLabel(share.file.mimeType, share.file.name)}</strong>
+            <strong>
+              {getShareTypeLabel(share.file.mimeType, share.file.name)}
+            </strong>
           </div>
           <span className="status-pill status-pill-accent">Live</span>
         </div>

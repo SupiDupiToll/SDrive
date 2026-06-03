@@ -38,7 +38,9 @@ type UploadedFileRecord = {
 const EXIT_URL = "https://omg10.com/4/11086887";
 
 function mergeFiles(existing: File[], incoming: File[]) {
-  const seen = new Set(existing.map((file) => `${file.name}:${file.size}:${file.lastModified}`));
+  const seen = new Set(
+    existing.map((file) => `${file.name}:${file.size}:${file.lastModified}`),
+  );
   const next = [...existing];
 
   for (const file of incoming) {
@@ -56,15 +58,24 @@ function fileBadgeLabel(file: File) {
   const mime = file.type.toLowerCase();
   const lowerName = file.name.toLowerCase();
 
-  if (mime.startsWith("image/") || /\.(png|jpg|jpeg|gif|webp|avif|svg)$/.test(lowerName)) {
+  if (
+    mime.startsWith("image/") ||
+    /\.(png|jpg|jpeg|gif|webp|avif|svg)$/.test(lowerName)
+  ) {
     return "Bild";
   }
 
-  if (mime.startsWith("video/") || /\.(mp4|webm|mov|m4v|mkv|avi|ogv|3gp)$/.test(lowerName)) {
+  if (
+    mime.startsWith("video/") ||
+    /\.(mp4|webm|mov|m4v|mkv|avi|ogv|3gp)$/.test(lowerName)
+  ) {
     return "Video";
   }
 
-  if (mime.startsWith("audio/") || /\.(mp3|wav|aac|m4a|flac|ogg|oga|opus|weba)$/.test(lowerName)) {
+  if (
+    mime.startsWith("audio/") ||
+    /\.(mp3|wav|aac|m4a|flac|ogg|oga|opus|weba)$/.test(lowerName)
+  ) {
     return "Audio";
   }
 
@@ -72,15 +83,28 @@ function fileBadgeLabel(file: File) {
     return "PDF";
   }
 
-  if (mime.includes("spreadsheet") || lowerName.endsWith(".xlsx") || lowerName.endsWith(".ods") || lowerName.endsWith(".csv")) {
+  if (
+    mime.includes("spreadsheet") ||
+    lowerName.endsWith(".xlsx") ||
+    lowerName.endsWith(".ods") ||
+    lowerName.endsWith(".csv")
+  ) {
     return "Sheet";
   }
 
-  if (mime.includes("document") || mime.includes("msword") || mime.includes("officedocument")) {
+  if (
+    mime.includes("document") ||
+    mime.includes("msword") ||
+    mime.includes("officedocument")
+  ) {
     return "Doc";
   }
 
-  if (mime.startsWith("text/") || lowerName.endsWith(".txt") || lowerName.endsWith(".md")) {
+  if (
+    mime.startsWith("text/") ||
+    lowerName.endsWith(".txt") ||
+    lowerName.endsWith(".md")
+  ) {
     return "Text";
   }
 
@@ -103,7 +127,9 @@ function formatBytes(bytes: number) {
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
 }
 
-export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps) {
+export function TransferUploadForm({
+  turnstileSiteKey,
+}: TransferUploadFormProps) {
   const [files, setFiles] = useState<File[]>([]);
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
@@ -152,7 +178,7 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
     successWindowRef.current = window.open("", "_blank");
     if (successWindowRef.current) {
       successWindowRef.current.document.write(
-        "<!doctype html><title>Transfer</title><body style=\"margin:0;display:grid;place-items:center;min-height:100vh;font-family:Arial,sans-serif;background:#f6f8fc;color:#152644\"><div style=\"padding:24px;text-align:center\"><strong style=\"display:block;font-size:1.2rem;margin-bottom:8px\">Transfer wird vorbereitet</strong><span>Bitte kurz warten.</span></div></body>",
+        '<!doctype html><title>Transfer</title><body style="margin:0;display:grid;place-items:center;min-height:100vh;font-family:Arial,sans-serif;background:#f6f8fc;color:#152644"><div style="padding:24px;text-align:center"><strong style="display:block;font-size:1.2rem;margin-bottom:8px">Transfer wird vorbereitet</strong><span>Bitte kurz warten.</span></div></body>',
       );
       successWindowRef.current.document.close();
     }
@@ -173,9 +199,13 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
         });
 
         const encrypted = await encryptFile(file);
-        const encryptedFile = new File([encrypted.encryptedBlob], `${file.name}.enc`, {
-          type: "application/octet-stream",
-        });
+        const encryptedFile = new File(
+          [encrypted.encryptedBlob],
+          `${file.name}.enc`,
+          {
+            type: "application/octet-stream",
+          },
+        );
 
         setStage("uploading");
         const streamshare = await uploadFileToStreamshareWithProgress(
@@ -219,8 +249,12 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
       });
 
       if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error || "Transfer konnte nicht erstellt werden.");
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          payload?.error || "Transfer konnte nicht erstellt werden.",
+        );
       }
 
       const payload = (await response.json()) as {
@@ -233,7 +267,10 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
       successUrl.searchParams.set("kind", "upload");
       successUrl.searchParams.set("transferUrl", payload.transferUrl);
       successUrl.searchParams.set("expiresAt", payload.expiresAt);
-      successUrl.searchParams.set("passwordEnabled", payload.passwordEnabled ? "1" : "0");
+      successUrl.searchParams.set(
+        "passwordEnabled",
+        payload.passwordEnabled ? "1" : "0",
+      );
 
       if (successWindowRef.current && !successWindowRef.current.closed) {
         successWindowRef.current.location.href = successUrl.toString();
@@ -313,7 +350,10 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
   }
 
   return (
-    <form className="transfer-card" onSubmit={(event) => void handleSubmit(event)}>
+    <form
+      className="transfer-card"
+      onSubmit={(event) => void handleSubmit(event)}
+    >
       <div className="transfer-card-head">
         <div>
           <p className="eyebrow">Public Transfer</p>
@@ -331,8 +371,14 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
       >
         <input multiple onChange={handleFileInputChange} type="file" />
         <div className="transfer-dropzone-art">
-          <div className="transfer-dropzone-orbit transfer-dropzone-orbit-one" aria-hidden="true" />
-          <div className="transfer-dropzone-orbit transfer-dropzone-orbit-two" aria-hidden="true" />
+          <div
+            className="transfer-dropzone-orbit transfer-dropzone-orbit-one"
+            aria-hidden="true"
+          />
+          <div
+            className="transfer-dropzone-orbit transfer-dropzone-orbit-two"
+            aria-hidden="true"
+          />
           <div className="transfer-dropzone-icon" aria-hidden="true">
             <span>↑</span>
           </div>
@@ -346,10 +392,12 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
                 : "Dateien per Drag & Drop ablegen"}
           </strong>
           <span>
-            Dateien ziehen, loslassen oder klicken, um sie auszuwählen. Bilder, PDFs, Office-Dateien
-            und mehr funktionieren. Für den schnellen{" "}
-            <SmartAdLink href="https://omg10.com/4/11086988">Versand</SmartAdLink> reicht das
-            hier.
+            Dateien ziehen, loslassen oder klicken, um sie auszuwählen. Bilder,
+            PDFs, Office-Dateien und mehr funktionieren. Für den schnellen{" "}
+            <SmartAdLink href="https://omg10.com/4/11095934">
+              Versand
+            </SmartAdLink>{" "}
+            reicht das hier.
           </span>
           <div className="transfer-dropzone-hints">
             <span>Verschlüsselt im Browser</span>
@@ -362,13 +410,18 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
       {files.length ? (
         <div className="transfer-file-list">
           {files.map((file) => (
-            <article className="transfer-file-entry" key={`${file.name}-${file.size}-${file.lastModified}`}>
+            <article
+              className="transfer-file-entry"
+              key={`${file.name}-${file.size}-${file.lastModified}`}
+            >
               <div className="transfer-file-preview">
                 <TransferFilePreview file={file} />
               </div>
               <div className="transfer-file-copy">
                 <div className="transfer-file-chip">
-                  <span className="transfer-file-badge">{fileBadgeLabel(file)}</span>
+                  <span className="transfer-file-badge">
+                    {fileBadgeLabel(file)}
+                  </span>
                 </div>
                 <strong>{file.name}</strong>
                 <small>
@@ -417,7 +470,9 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
         <label>
           <span>Laufzeit</span>
           <select
-            onChange={(event) => setExpiresInDays(Number(event.currentTarget.value))}
+            onChange={(event) =>
+              setExpiresInDays(Number(event.currentTarget.value))
+            }
             value={expiresInDays}
           >
             <option value={1}>1 Tag</option>
@@ -450,9 +505,12 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
           />
         ) : (
           <p className="status status-error">
-            Turnstile ist nicht konfiguriert. Bitte `NEXT_PUBLIC_TURNSTILE_SITE_KEY` setzen, damit
-            der{" "}
-            <SmartAdLink href="https://omg10.com/4/11086988">Schutz</SmartAdLink> funktioniert.
+            Turnstile ist nicht konfiguriert. Bitte
+            `NEXT_PUBLIC_TURNSTILE_SITE_KEY` setzen, damit der{" "}
+            <SmartAdLink href="https://omg10.com/4/11095934">
+              Schutz
+            </SmartAdLink>{" "}
+            funktioniert.
           </p>
         )}
       </div>
@@ -468,7 +526,9 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
                   ? "Erstelle Link..."
                   : "Bereit"}
           </strong>
-          <span>{progress ? `${progress.fileIndex}/${progress.fileCount}` : "0/0"}</span>
+          <span>
+            {progress ? `${progress.fileIndex}/${progress.fileCount}` : "0/0"}
+          </span>
         </div>
         {progress ? (
           <>
@@ -500,7 +560,6 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
         {busy ? "Arbeitet..." : "Transfer erstellen"}
       </button>
       <AdRedirectNotice />
-
     </form>
   );
 }

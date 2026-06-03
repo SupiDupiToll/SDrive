@@ -16,32 +16,6 @@ export default function RootLayout({
   return (
     <html data-scroll-behavior="smooth" lang="de" suppressHydrationWarning>
       <head>
-        <Script
-          id="vignette-loader"
-          strategy="afterInteractive"
-        >
-          {`
-            (() => {
-              const script = document.createElement("script");
-              script.dataset.zone = "11086876";
-              script.src = "https://n6wxm.com/vignette.min.js";
-              (document.head || document.body || document.documentElement).appendChild(script);
-            })();
-          `}
-        </Script>
-        <Script
-          id="tag-loader"
-          strategy="afterInteractive"
-        >
-          {`
-            (() => {
-              const script = document.createElement("script");
-              script.dataset.zone = "11086882";
-              script.src = "https://nap5k.com/tag.min.js";
-              (document.head || document.body || document.documentElement).appendChild(script);
-            })();
-          `}
-        </Script>
         <Script id="theme-bootstrap" strategy="beforeInteractive">
           {`
             (() => {

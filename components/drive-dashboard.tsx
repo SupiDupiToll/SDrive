@@ -158,12 +158,26 @@ function getFileBadge(file: FileItem) {
   if (mime.startsWith("audio/")) return "AUD";
   if (mime.includes("rtf") || name.endsWith(".rtf")) return "RTF";
   if (mime.includes("pdf") || name.endsWith(".pdf")) return "PDF";
-  if (mime.includes("spreadsheet") || name.endsWith(".xlsx") || name.endsWith(".csv")) return "SHEET";
-  if (mime.includes("document") || name.endsWith(".doc") || name.endsWith(".docx")) return "DOC";
-  if (name.endsWith(".zip") || name.endsWith(".rar") || name.endsWith(".tar")) return "ZIP";
+  if (
+    mime.includes("spreadsheet") ||
+    name.endsWith(".xlsx") ||
+    name.endsWith(".csv")
+  )
+    return "SHEET";
+  if (
+    mime.includes("document") ||
+    name.endsWith(".doc") ||
+    name.endsWith(".docx")
+  )
+    return "DOC";
+  if (name.endsWith(".zip") || name.endsWith(".rar") || name.endsWith(".tar"))
+    return "ZIP";
   return "FILE";
 }
-function canEditFile(file: FileItem, accessRole: "OWNER" | "EDITOR" | "VIEWER") {
+function canEditFile(
+  file: FileItem,
+  accessRole: "OWNER" | "EDITOR" | "VIEWER",
+) {
   return accessRole !== "VIEWER" && isTextLikeFile(file);
 }
 
@@ -173,8 +187,14 @@ function matchesQuery(value: string, query: string) {
   return value.toLowerCase().includes(query);
 }
 
-function getFolderStats(folderId: string | null, folders: FolderItem[], files: FileItem[]) {
-  const folderChildren = folders.filter((folder) => folder.parentId === folderId);
+function getFolderStats(
+  folderId: string | null,
+  folders: FolderItem[],
+  files: FileItem[],
+) {
+  const folderChildren = folders.filter(
+    (folder) => folder.parentId === folderId,
+  );
   const fileChildren = files.filter((file) => file.folderId === folderId);
 
   return {
@@ -288,7 +308,9 @@ function makeAdminDrafts(users: AdminUserRow[]) {
     users.map((user) => [
       user.id,
       {
-        storage: user.limits?.maxStorageBytes ? String(Math.round(user.limits.maxStorageBytes / (1024 * 1024))) : "",
+        storage: user.limits?.maxStorageBytes
+          ? String(Math.round(user.limits.maxStorageBytes / (1024 * 1024)))
+          : "",
         files: user.limits?.maxFiles ? String(user.limits.maxFiles) : "",
         folders: user.limits?.maxFolders ? String(user.limits.maxFolders) : "",
       },
@@ -321,7 +343,9 @@ export function DriveDashboard({
   const deferredQuery = useDeferredValue(query.trim().toLowerCase());
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
-  const [selectedKind, setSelectedKind] = useState<"folder" | "file" | null>(null);
+  const [selectedKind, setSelectedKind] = useState<"folder" | "file" | null>(
+    null,
+  );
   const [viewerOpen, setViewerOpen] = useState(false);
   const [editorText, setEditorText] = useState("");
   const [editorLoading, setEditorLoading] = useState(false);
@@ -345,7 +369,10 @@ export function DriveDashboard({
   const uploadSessionRef = useRef<string | null>(null);
 
   function openUploadSuccessWindow() {
-    if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
+    if (
+      uploadSuccessWindowRef.current &&
+      !uploadSuccessWindowRef.current.closed
+    ) {
       return;
     }
 
@@ -358,7 +385,10 @@ export function DriveDashboard({
   }
 
   function closeUploadSuccessWindow() {
-    if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
+    if (
+      uploadSuccessWindowRef.current &&
+      !uploadSuccessWindowRef.current.closed
+    ) {
       uploadSuccessWindowRef.current.close();
     }
 
@@ -369,7 +399,10 @@ export function DriveDashboard({
     const sessionId = uploadSessionRef.current;
 
     if (sessionId) {
-      localStorage.setItem(`drive-upload-complete:${sessionId}`, String(Date.now()));
+      localStorage.setItem(
+        `drive-upload-complete:${sessionId}`,
+        String(Date.now()),
+      );
 
       try {
         const channel = new BroadcastChannel(`drive-upload:${sessionId}`);
@@ -380,7 +413,10 @@ export function DriveDashboard({
       }
     }
 
-    if (uploadSuccessWindowRef.current && !uploadSuccessWindowRef.current.closed) {
+    if (
+      uploadSuccessWindowRef.current &&
+      !uploadSuccessWindowRef.current.closed
+    ) {
       uploadSuccessWindowRef.current.location.href = "/";
     }
 
@@ -444,7 +480,8 @@ export function DriveDashboard({
       })
       .sort(
         (left, right) =>
-          new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime(),
+          new Date(right.updatedAt).getTime() -
+          new Date(left.updatedAt).getTime(),
       );
   }, [deferredQuery, files, resolvedFolderId]);
 
@@ -480,8 +517,10 @@ export function DriveDashboard({
     return null;
   }, [files, folderMap, selectedItemId, selectedKind]);
 
-  const selectedFolder = selectedItem && "parentId" in selectedItem ? selectedItem : null;
-  const selectedFile = selectedItem && "encryptionKey" in selectedItem ? selectedItem : null;
+  const selectedFolder =
+    selectedItem && "parentId" in selectedItem ? selectedItem : null;
+  const selectedFile =
+    selectedItem && "encryptionKey" in selectedItem ? selectedItem : null;
   const selectedFileRole = useMemo(() => {
     if (!selectedFile) {
       return null;
@@ -688,7 +727,9 @@ export function DriveDashboard({
 
     setFiles(payload.files ?? []);
     setFolders(payload.folders ?? []);
-    setUsage(payload.usage ?? { storageBytes: 0, fileCount: 0, folderCount: 0 });
+    setUsage(
+      payload.usage ?? { storageBytes: 0, fileCount: 0, folderCount: 0 },
+    );
     setCurrentLimit(payload.limit ?? null);
     setIsAdmin(Boolean(payload.isAdmin));
     setAdminUsers(payload.adminUsers ?? []);
@@ -716,8 +757,12 @@ export function DriveDashboard({
       });
 
       if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error || "Ordner konnte nicht angelegt werden.");
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          payload?.error || "Ordner konnte nicht angelegt werden.",
+        );
       }
 
       setNewFolderName("");
@@ -741,8 +786,12 @@ export function DriveDashboard({
       });
 
       if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error || "Ordner konnte nicht geloescht werden.");
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          payload?.error || "Ordner konnte nicht geloescht werden.",
+        );
       }
 
       const nextParentId = folderMap.get(folderId)?.parentId ?? null;
@@ -778,7 +827,9 @@ export function DriveDashboard({
     setError(null);
 
     try {
-      const confirmed = window.confirm(`Datei "${file.name}" wirklich löschen?`);
+      const confirmed = window.confirm(
+        `Datei "${file.name}" wirklich löschen?`,
+      );
       if (!confirmed) {
         return;
       }
@@ -788,8 +839,12 @@ export function DriveDashboard({
       });
 
       if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error || "Datei konnte nicht geloescht werden.");
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          payload?.error || "Datei konnte nicht geloescht werden.",
+        );
       }
 
       if (selectedFile?.id === file.id) {
@@ -808,7 +863,10 @@ export function DriveDashboard({
   }
 
   async function handleSaveTextFile() {
-    if (!selectedFile || !canEditFile(selectedFile, selectedFileRole ?? "VIEWER")) {
+    if (
+      !selectedFile ||
+      !canEditFile(selectedFile, selectedFileRole ?? "VIEWER")
+    ) {
       return;
     }
 
@@ -830,9 +888,13 @@ export function DriveDashboard({
         fileCount: 1,
       });
       const encrypted = await encryptFile(updatedFile);
-      const encryptedFile = new File([encrypted.encryptedBlob], `${selectedFile.name}.enc`, {
-        type: "application/octet-stream",
-      });
+      const encryptedFile = new File(
+        [encrypted.encryptedBlob],
+        `${selectedFile.name}.enc`,
+        {
+          type: "application/octet-stream",
+        },
+      );
       setUploadStatus({
         phase: "creating",
         fileName: selectedFile.name,
@@ -871,8 +933,12 @@ export function DriveDashboard({
         });
 
         if (!response.ok) {
-          const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-          throw new Error(payload?.error || "Datei konnte nicht gespeichert werden.");
+          const payload = (await response.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          throw new Error(
+            payload?.error || "Datei konnte nicht gespeichert werden.",
+          );
         }
       } catch (error) {
         await deleteFileOnStreamshare({
@@ -914,7 +980,9 @@ export function DriveDashboard({
       });
 
       if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
         throw new Error(payload?.error || "Freigabe fehlgeschlagen.");
       }
 
@@ -943,7 +1011,9 @@ export function DriveDashboard({
       });
 
       if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
         throw new Error(payload?.error || "Link konnte nicht erstellt werden.");
       }
 
@@ -964,7 +1034,9 @@ export function DriveDashboard({
 
     const payload = {
       userId: user.id,
-      maxStorageBytes: draft.storage.trim() ? Number(draft.storage) * 1024 * 1024 : null,
+      maxStorageBytes: draft.storage.trim()
+        ? Number(draft.storage) * 1024 * 1024
+        : null,
       maxFiles: draft.files.trim() ? Number(draft.files) : null,
       maxFolders: draft.folders.trim() ? Number(draft.folders) : null,
     };
@@ -980,8 +1052,12 @@ export function DriveDashboard({
       });
 
       if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(body?.error || "Limit konnte nicht gespeichert werden.");
+        const body = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          body?.error || "Limit konnte nicht gespeichert werden.",
+        );
       }
 
       await reload();
@@ -1004,23 +1080,26 @@ export function DriveDashboard({
         : "Direkt bearbeiten"
       : isRichTextLikeFile(selectedFile)
         ? "RTF-Vorschau"
-      : isMicrosoftOfficeViewerSupportedFile(selectedFile)
-        ? "Microsoft Office Online Viewer"
-        : isImageLikeFile(selectedFile)
-          ? "Bild"
-          : isVideoLikeFile(selectedFile)
-            ? "Video"
-            : isAudioLikeFile(selectedFile)
-              ? "Audio"
-          : isPdfLikeFile(selectedFile)
-            ? "PDF"
-            : "Vorschau"
+        : isMicrosoftOfficeViewerSupportedFile(selectedFile)
+          ? "Microsoft Office Online Viewer"
+          : isImageLikeFile(selectedFile)
+            ? "Bild"
+            : isVideoLikeFile(selectedFile)
+              ? "Video"
+              : isAudioLikeFile(selectedFile)
+                ? "Audio"
+                : isPdfLikeFile(selectedFile)
+                  ? "PDF"
+                  : "Vorschau"
     : "";
 
-  const parentFolderId = breadcrumbs.length > 0 ? breadcrumbs[breadcrumbs.length - 1].parentId : null;
+  const parentFolderId =
+    breadcrumbs.length > 0
+      ? breadcrumbs[breadcrumbs.length - 1].parentId
+      : null;
 
   const activeFolderLabel = resolvedFolderId
-    ? folderMap.get(resolvedFolderId)?.name ?? "Ordner"
+    ? (folderMap.get(resolvedFolderId)?.name ?? "Ordner")
     : "Mein SDrive";
 
   return (
@@ -1112,7 +1191,14 @@ export function DriveDashboard({
                 aria-valuemax={100}
                 aria-valuenow={
                   uploadStatus.phase === "uploading"
-                    ? Math.min(100, Math.round((uploadStatus.sentBytes / Math.max(1, uploadStatus.totalBytes)) * 100))
+                    ? Math.min(
+                        100,
+                        Math.round(
+                          (uploadStatus.sentBytes /
+                            Math.max(1, uploadStatus.totalBytes)) *
+                            100,
+                        ),
+                      )
                     : 0
                 }
               >
@@ -1150,7 +1236,9 @@ export function DriveDashboard({
             <span className="muted-inline">{currentUserEmail}</span>
             <span className="muted-inline">
               {usage.fileCount} Dateien · {usage.folderCount}{" "}
-              <SmartAdLink href="https://omg10.com/4/11086988">Ordner</SmartAdLink>
+              <SmartAdLink href="https://omg10.com/4/11095934">
+                Ordner
+              </SmartAdLink>
             </span>
             <div className="usage-block">
               <div className="usage-head">
@@ -1160,7 +1248,8 @@ export function DriveDashboard({
                     ? `${Math.min(
                         100,
                         Math.round(
-                          (usage.storageBytes / currentLimit.maxStorageBytes) * 100,
+                          (usage.storageBytes / currentLimit.maxStorageBytes) *
+                            100,
                         ),
                       )}%`
                     : "∞"}
@@ -1174,7 +1263,9 @@ export function DriveDashboard({
                           100,
                           Math.max(
                             8,
-                            (usage.storageBytes / currentLimit.maxStorageBytes) * 100,
+                            (usage.storageBytes /
+                              currentLimit.maxStorageBytes) *
+                              100,
                           ),
                         )}%`
                       : "42%",
@@ -1182,7 +1273,9 @@ export function DriveDashboard({
                 />
               </div>
               <small>
-                {currentLimit?.maxFiles ? `Files ${usage.fileCount}/${currentLimit.maxFiles}` : "Files unbegrenzt"}
+                {currentLimit?.maxFiles
+                  ? `Files ${usage.fileCount}/${currentLimit.maxFiles}`
+                  : "Files unbegrenzt"}
               </small>
               <small>{recentCount} in 7 Tagen</small>
             </div>
@@ -1193,8 +1286,10 @@ export function DriveDashboard({
             <strong>Ohne Konto Dateien senden.</strong>
             <span className="muted-inline">
               Bis zu 7 Tage, optional mit{" "}
-              <SmartAdLink href="https://omg10.com/4/11086988">Passwort</SmartAdLink> und
-              Turnstile.
+              <SmartAdLink href="https://omg10.com/4/11095934">
+                Passwort
+              </SmartAdLink>{" "}
+              und Turnstile.
             </span>
             <Link className="secondary-button" href="/transfer">
               Dateien senden
@@ -1280,7 +1375,9 @@ export function DriveDashboard({
             </div>
 
             {error ? <p className="status status-error">{error}</p> : null}
-            {success ? <p className="status status-success">{success}</p> : null}
+            {success ? (
+              <p className="status status-success">{success}</p>
+            ) : null}
           </section>
 
           <section className="workspace-card">
@@ -1313,7 +1410,9 @@ export function DriveDashboard({
                   ↑
                 </button>
                 <div className="toolbar-path" title={activeFolderLabel}>
-                  {breadcrumbs.length === 0 ? "SDrive" : breadcrumbs.map((folder) => folder.name).join(" / ")}
+                  {breadcrumbs.length === 0
+                    ? "SDrive"
+                    : breadcrumbs.map((folder) => folder.name).join(" / ")}
                 </div>
               </div>
 
@@ -1332,8 +1431,10 @@ export function DriveDashboard({
                   <h3>Dieser Ordner ist leer.</h3>
                   <p>
                     Lege einen{" "}
-                    <SmartAdLink href="https://omg10.com/4/11086988">Ordner</SmartAdLink> an oder
-                    lade Dateien hoch.
+                    <SmartAdLink href="https://omg10.com/4/11095934">
+                      Ordner
+                    </SmartAdLink>{" "}
+                    an oder lade Dateien hoch.
                   </p>
                 </div>
               </article>
@@ -1380,7 +1481,10 @@ export function DriveDashboard({
                       type="button"
                     >
                       <span className="explorer-name">
-                        <span className={`explorer-icon${isFolder ? " is-folder" : ""}`} aria-hidden="true">
+                        <span
+                          className={`explorer-icon${isFolder ? " is-folder" : ""}`}
+                          aria-hidden="true"
+                        >
                           {isFolder ? "◫" : getFileBadge(entry.file)}
                         </span>
                         <span className="file-title-copy">
@@ -1400,7 +1504,11 @@ export function DriveDashboard({
 
                       <span className="explorer-meta">
                         {isFolder ? "Ordner" : formatBytes(entry.file.size)}
-                        <small>{isFolder ? "Doppelklick öffnen" : `${entry.file.shareLinks.length} Links`}</small>
+                        <small>
+                          {isFolder
+                            ? "Doppelklick öffnen"
+                            : `${entry.file.shareLinks.length} Links`}
+                        </small>
                       </span>
 
                       <span className="explorer-action">
@@ -1420,7 +1528,8 @@ export function DriveDashboard({
               <p className="eyebrow">Ordner</p>
               <h2>{selectedFolder.name}</h2>
               <p className="section-copy">
-                {selectedFolderStats?.folders ?? 0} Unterordner, {selectedFolderStats?.files ?? 0} Dateien
+                {selectedFolderStats?.folders ?? 0} Unterordner,{" "}
+                {selectedFolderStats?.files ?? 0} Dateien
               </p>
               <div className="detail-actions">
                 <button
@@ -1455,7 +1564,9 @@ export function DriveDashboard({
                 <div>
                   <span>Ordner</span>
                   <strong>
-                    {selectedFile.folderId ? folderMap.get(selectedFile.folderId)?.name ?? "Root" : "Root"}
+                    {selectedFile.folderId
+                      ? (folderMap.get(selectedFile.folderId)?.name ?? "Root")
+                      : "Root"}
                   </strong>
                 </div>
                 <div>
@@ -1477,7 +1588,9 @@ export function DriveDashboard({
                   }}
                   type="button"
                 >
-                  {isMicrosoftOfficeViewerSupportedFile(selectedFile) ? "Im Viewer öffnen" : "Öffnen"}
+                  {isMicrosoftOfficeViewerSupportedFile(selectedFile)
+                    ? "Im Viewer öffnen"
+                    : "Öffnen"}
                 </button>
                 <button
                   className="primary-button"
@@ -1489,7 +1602,10 @@ export function DriveDashboard({
                 </button>
                 <button
                   className="ghost-button"
-                  disabled={busyId === selectedFile.id || selectedFile.ownerId !== currentUserId}
+                  disabled={
+                    busyId === selectedFile.id ||
+                    selectedFile.ownerId !== currentUserId
+                  }
                   onClick={() => void handleDeleteFile(selectedFile)}
                   type="button"
                 >
@@ -1504,9 +1620,14 @@ export function DriveDashboard({
               <p className="eyebrow">Freigabe</p>
               <p className="section-copy">
                 Mit Personen{" "}
-                <SmartAdLink href="https://omg10.com/4/11086988">freigeben</SmartAdLink> oder
-                direkt einen{" "}
-                <SmartAdLink href="https://omg10.com/4/11086988">Link</SmartAdLink> erzeugen.
+                <SmartAdLink href="https://omg10.com/4/11095934">
+                  freigeben
+                </SmartAdLink>{" "}
+                oder direkt einen{" "}
+                <SmartAdLink href="https://omg10.com/4/11095934">
+                  Link
+                </SmartAdLink>{" "}
+                erzeugen.
               </p>
               <div className="detail-form">
                 <label>
@@ -1522,7 +1643,9 @@ export function DriveDashboard({
                   Rechte
                   <select
                     value={shareRole}
-                    onChange={(event) => setShareRole(event.target.value as PermissionRole)}
+                    onChange={(event) =>
+                      setShareRole(event.target.value as PermissionRole)
+                    }
                   >
                     <option value="VIEWER">Nur ansehen</option>
                     <option value="EDITOR">Bearbeiten</option>
@@ -1542,7 +1665,9 @@ export function DriveDashboard({
                   Link
                   <select
                     value={linkRole}
-                    onChange={(event) => setLinkRole(event.target.value as PermissionRole)}
+                    onChange={(event) =>
+                      setLinkRole(event.target.value as PermissionRole)
+                    }
                   >
                     <option value="VIEWER">Nur ansehen</option>
                     <option value="EDITOR">Bearbeiten</option>
@@ -1569,7 +1694,11 @@ export function DriveDashboard({
               <p className="eyebrow">Limits</p>
               <div className="admin-list">
                 {adminUsers.map((user) => {
-                  const draft = adminDrafts[user.id] ?? { storage: "", files: "", folders: "" };
+                  const draft = adminDrafts[user.id] ?? {
+                    storage: "",
+                    files: "",
+                    folders: "",
+                  };
                   return (
                     <article className="admin-row" key={user.id}>
                       <div className="admin-user">
@@ -1684,7 +1813,12 @@ export function DriveDashboard({
               {isTextLikeFile(selectedFile) ? (
                 <div className="text-editor viewer-text-editor">
                   <textarea
-                    readOnly={!canEditFile(selectedFile, selectedFileRole ?? "VIEWER") || editorLoading}
+                    readOnly={
+                      !canEditFile(
+                        selectedFile,
+                        selectedFileRole ?? "VIEWER",
+                      ) || editorLoading
+                    }
                     spellCheck={false}
                     value={editorText}
                     onChange={(event) => setEditorText(event.target.value)}
@@ -1697,8 +1831,8 @@ export function DriveDashboard({
                   <div className="text-editor-footer">
                     <span>
                       {`${editorText.length} Zeichen · ${formatBytes(
-                            new TextEncoder().encode(editorText).byteLength,
-                          )}`}
+                        new TextEncoder().encode(editorText).byteLength,
+                      )}`}
                     </span>
                     {canEditFile(selectedFile, selectedFileRole ?? "VIEWER") ? (
                       <div className="ad-redirect-action ad-redirect-action-inline-end">
@@ -1721,7 +1855,10 @@ export function DriveDashboard({
                     <LoadingSpinner label="Datei wird geladen" />
                   </div>
                 ) : (
-                  <RichTextPreview className="viewer-richtext" content={viewerRichText} />
+                  <RichTextPreview
+                    className="viewer-richtext"
+                    content={viewerRichText}
+                  />
                 )
               ) : canPreviewFile(selectedFile) ? (
                 previewLoading || !previewUrl ? (
@@ -1758,7 +1895,10 @@ export function DriveDashboard({
                         />
                       </div>
                     ) : isVideoLikeFile(selectedFile) ? (
-                      <CustomVideoPlayer src={previewUrl} title={selectedFile.name} />
+                      <CustomVideoPlayer
+                        src={previewUrl}
+                        title={selectedFile.name}
+                      />
                     ) : isAudioLikeFile(selectedFile) ? (
                       <div className="viewer-media-shell viewer-media-shell-audio">
                         <audio

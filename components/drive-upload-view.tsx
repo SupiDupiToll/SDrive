@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+} from "react";
 import { useRouter } from "next/navigation";
 import { LogoutButton } from "@/components/logout-button";
 import { SmartAdLink } from "@/components/smart-ad-link";
@@ -37,7 +43,8 @@ type DriveUploadViewProps = {
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes < 1024 * 1024 * 1024)
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
 }
 
@@ -59,9 +66,10 @@ export function DriveUploadView({
     () => new Map(folders.map((folder) => [folder.id, folder])),
     [folders],
   );
-  const resolvedFolderId = folderId && folderMap.has(folderId) ? folderId : null;
+  const resolvedFolderId =
+    folderId && folderMap.has(folderId) ? folderId : null;
   const activeFolderLabel = resolvedFolderId
-    ? folderMap.get(resolvedFolderId)?.name ?? "Ordner"
+    ? (folderMap.get(resolvedFolderId)?.name ?? "Ordner")
     : "Mein SDrive";
 
   function stopDrag(event: DragEvent<HTMLElement>) {
@@ -87,14 +95,22 @@ export function DriveUploadView({
 
       router.replace("/");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unbekannter Fehler beim Hochladen.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unbekannter Fehler beim Hochladen.",
+      );
     } finally {
       setUploading(false);
       setUploadStatus(null);
     }
   }
 
-  async function uploadSingleFile(file: File, fileIndex: number, fileCount: number) {
+  async function uploadSingleFile(
+    file: File,
+    fileIndex: number,
+    fileCount: number,
+  ) {
     setUploadStatus({
       phase: "encrypting",
       fileName: file.name,
@@ -105,9 +121,13 @@ export function DriveUploadView({
     });
 
     const encrypted = await encryptFile(file);
-    const encryptedFile = new File([encrypted.encryptedBlob], `${file.name}.enc`, {
-      type: "application/octet-stream",
-    });
+    const encryptedFile = new File(
+      [encrypted.encryptedBlob],
+      `${file.name}.enc`,
+      {
+        type: "application/octet-stream",
+      },
+    );
 
     setUploadStatus({
       phase: "creating",
@@ -149,7 +169,9 @@ export function DriveUploadView({
       });
 
       if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
         throw new Error(payload?.error || "Upload fehlgeschlagen.");
       }
     } catch (error) {
@@ -218,7 +240,10 @@ export function DriveUploadView({
         </div>
       </header>
 
-      <section className="drive-upload-panel drive-upload-panel-standalone" aria-label="Drag-and-drop Upload">
+      <section
+        className="drive-upload-panel drive-upload-panel-standalone"
+        aria-label="Drag-and-drop Upload"
+      >
         <div className="drive-upload-panel-head">
           <div>
             <p className="eyebrow">Schnell-Upload</p>
@@ -226,7 +251,9 @@ export function DriveUploadView({
           </div>
           <div className="share-meta-row">
             <span className="status-pill">Ziel: {activeFolderLabel}</span>
-            <span className="status-pill status-pill-accent">Im Browser verschlüsselt</span>
+            <span className="status-pill status-pill-accent">
+              Im Browser verschlüsselt
+            </span>
           </div>
         </div>
 
@@ -295,8 +322,10 @@ export function DriveUploadView({
               <span>Mehrere Dateien möglich</span>
               <span>Klicken zum Auswählen</span>
               <span>
-                <SmartAdLink href="https://omg10.com/4/11086988">Verschlüsselt</SmartAdLink> im
-                Browser
+                <SmartAdLink href="https://omg10.com/4/11095934">
+                  Verschlüsselt
+                </SmartAdLink>{" "}
+                im Browser
               </span>
             </div>
           </div>
@@ -326,7 +355,14 @@ export function DriveUploadView({
               aria-valuemax={100}
               aria-valuenow={
                 uploadStatus.phase === "uploading"
-                  ? Math.min(100, Math.round((uploadStatus.sentBytes / Math.max(1, uploadStatus.totalBytes)) * 100))
+                  ? Math.min(
+                      100,
+                      Math.round(
+                        (uploadStatus.sentBytes /
+                          Math.max(1, uploadStatus.totalBytes)) *
+                          100,
+                      ),
+                    )
                   : 0
               }
             >
