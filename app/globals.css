@@ -158,6 +158,32 @@ a:focus-visible {
   background: rgba(255, 255, 255, 0.56);
 }
 
+.impressum-trigger {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 8px 12px;
+  border-radius: 999px;
+  transition:
+    color 160ms ease,
+    background 160ms ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.impressum-trigger:hover {
+  color: var(--text-strong);
+  background: rgba(255, 255, 255, 0.56);
+}
+
+.impressum-trigger:focus-visible {
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.18);
+}
+
 .legal-page-shell {
   width: min(920px, calc(100% - 32px));
   margin: 0 auto;
@@ -226,6 +252,19 @@ a:focus-visible {
   color: var(--accent);
   font-weight: 700;
   cursor: pointer;
+}
+
+.legal-section .impressum-trigger {
+  padding: 0;
+  border-radius: 0;
+  color: var(--accent);
+  background: transparent;
+  vertical-align: baseline;
+}
+
+.legal-section .impressum-trigger:hover {
+  background: transparent;
+  color: var(--accent-strong);
 }
 
 .legal-page-actions {
@@ -3253,6 +3292,10 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   border-color: rgba(255, 255, 255, 0.08);
 }
 
+.drive-dark .impressum-trigger:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
 .drive-dark .transfer-copy,
 .drive-dark .transfer-send-panel,
 .drive-dark .transfer-card,
@@ -3308,6 +3351,135 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   background: rgba(76, 143, 255, 0.14);
   border-color: rgba(76, 143, 255, 0.18);
   color: var(--accent-strong);
+}
+
+.impressum-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(10, 14, 26, 0.8);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.impressum-modal {
+  position: relative;
+  width: min(100%, 420px);
+  padding: 48px 36px 40px;
+  display: grid;
+  gap: 18px;
+  border-radius: 24px;
+  background: #101622;
+  border: 1px solid rgba(30, 41, 59, 0.9);
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(183, 228, 75, 0.06);
+  color: #f1f5f9;
+}
+
+.impressum-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(30, 41, 59, 0.6);
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.impressum-close:hover {
+  background: rgba(30, 41, 59, 1);
+  color: #f1f5f9;
+}
+
+.impressum-eyebrow {
+  margin-bottom: -8px;
+  color: #b7e44b;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.impressum-title {
+  margin: 0;
+  color: #f1f5f9;
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.impressum-primary-button {
+  height: 56px;
+  border: 0;
+  border-radius: 9999px;
+  padding: 0 36px;
+  background: #b7e44b;
+  color: #101622;
+  font-weight: 800;
+  cursor: wait;
+}
+
+.impressum-error {
+  padding: 16px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  background: rgba(220, 50, 50, 0.08);
+  color: #f87171;
+  line-height: 1.5;
+}
+
+.impressum-countdown {
+  display: grid;
+  gap: 10px;
+  padding: 20px 24px;
+  border-radius: 24px;
+  border: 1px solid rgba(30, 41, 59, 0.5);
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.impressum-countdown-label {
+  color: #94a3b8;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.impressum-countdown-track {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(30, 41, 59, 0.9);
+}
+
+.impressum-countdown-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #b7e44b;
+  transform-origin: left;
+  animation-name: impressum-countdown-shrink;
+  animation-duration: 2000ms;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes impressum-countdown-shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 .viewer-image-shell {

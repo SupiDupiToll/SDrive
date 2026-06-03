@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ImpressumPopup } from "@/components/impressum-popup";
 
 export const metadata: Metadata = {
   title: "Datenschutzerklaerung | SDrive",
@@ -24,10 +25,7 @@ export default function PrivacyPage() {
           <h2>Verantwortlicher</h2>
           <p>
             Verantwortlicher im Sinne des Datenschutzrechts ist die im{" "}
-            <a data-impressum-popup="" role="button" tabIndex={0}>
-              Impressum
-            </a>{" "}
-            genannte Person oder Stelle.
+            <ImpressumPopup /> genannte Person oder Stelle.
           </p>
           <p>
             Kontakt fuer Datenschutz- und Missbrauchsanfragen:{" "}

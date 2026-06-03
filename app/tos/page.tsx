@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ImpressumPopup } from "@/components/impressum-popup";
 
 export const metadata: Metadata = {
   title: "Terms of Service | SDrive",
@@ -119,10 +120,7 @@ export default function TermsOfServicePage() {
           <p>
             Fragen oder Missbrauchsmeldungen bitte an{" "}
             <a href="mailto:drive@sdtoll.de">drive@sdtoll.de</a>. Der
-            Verantwortliche ist ueber das{" "}
-            <a data-impressum-popup="" role="button" tabIndex={0}>
-              Impressum
-            </a>{" "}
+            Verantwortliche ist ueber das <ImpressumPopup />{" "}
             abrufbar.
           </p>
         </section>

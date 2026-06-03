@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Script from "next/script";
 import { Providers } from "@/app/providers";
+import { ImpressumPopup } from "@/components/impressum-popup";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -29,11 +30,6 @@ export default function RootLayout({
             })();
           `}
         </Script>
-        <Script
-          id="impressum-embed"
-          src="https://embed.impressum.mangoe.de/impressum-embed.js"
-          strategy="beforeInteractive"
-        />
       </head>
       <body>
         <a className="skip-link" href="#main-content">
@@ -43,9 +39,7 @@ export default function RootLayout({
         <footer className="legal-footer" aria-label="Rechtliche Informationen">
           <Link href="/tos">Terms</Link>
           <Link href="/datenschutz">Datenschutz</Link>
-          <a data-impressum-popup="" role="button" tabIndex={0}>
-            Impressum
-          </a>
+          <ImpressumPopup />
         </footer>
       </body>
     </html>
