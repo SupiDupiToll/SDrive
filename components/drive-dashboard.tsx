@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { AdRedirectNotice } from "@/components/ad-redirect-notice";
 import { CustomVideoPlayer } from "@/components/custom-video-player";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { RichTextPreview } from "@/components/rich-text-preview";
@@ -1076,13 +1077,16 @@ export function DriveDashboard({
             </button>
           )}
 
-          <button
-            className="upload-button upload-button-inline"
-            onClick={openDriveUploadPage}
-            type="button"
-          >
-            Upload
-          </button>
+          <div className="ad-redirect-action">
+            <button
+              className="upload-button upload-button-inline"
+              onClick={openDriveUploadPage}
+              type="button"
+            >
+              Upload
+            </button>
+            <AdRedirectNotice />
+          </div>
 
           {uploadStatus ? (
             <div className="upload-status" aria-live="polite">
@@ -1697,14 +1701,17 @@ export function DriveDashboard({
                           )}`}
                     </span>
                     {canEditFile(selectedFile, selectedFileRole ?? "VIEWER") ? (
-                      <button
-                        className="primary-button"
-                        disabled={editorSaving || editorLoading}
-                        onClick={() => void handleSaveTextFile()}
-                        type="button"
-                      >
-                        {editorSaving ? "Speichern..." : "Speichern"}
-                      </button>
+                      <div className="ad-redirect-action ad-redirect-action-inline-end">
+                        <button
+                          className="primary-button"
+                          disabled={editorSaving || editorLoading}
+                          onClick={() => void handleSaveTextFile()}
+                          type="button"
+                        >
+                          {editorSaving ? "Speichern..." : "Speichern"}
+                        </button>
+                        <AdRedirectNotice />
+                      </div>
                     ) : null}
                   </div>
                 </div>

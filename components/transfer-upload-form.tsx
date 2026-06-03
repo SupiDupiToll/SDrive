@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { AdRedirectNotice } from "@/components/ad-redirect-notice";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 import { SmartAdLink } from "@/components/smart-ad-link";
 import { TransferFilePreview } from "@/components/transfer-file-preview";
@@ -498,6 +499,7 @@ export function TransferUploadForm({ turnstileSiteKey }: TransferUploadFormProps
       >
         {busy ? "Arbeitet..." : "Transfer erstellen"}
       </button>
+      <AdRedirectNotice />
 
     </form>
   );

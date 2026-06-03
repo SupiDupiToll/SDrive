@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AdRedirectNotice } from "@/components/ad-redirect-notice";
 import { decryptBlob } from "@/lib/file-crypto";
 
 const EXIT_URL = "https://omg10.com/4/11086887";
@@ -187,6 +188,7 @@ export function ShareActionsMenu({
             <span>
               <strong>{busy ? "Lädt..." : "Herunterladen"}</strong>
               <small>Lokale Datei speichern</small>
+              <AdRedirectNotice className="share-action-notice" />
             </span>
           </button>
 

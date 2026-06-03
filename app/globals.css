@@ -582,6 +582,34 @@ body.drive-dark::before {
   transform: none;
 }
 
+.ad-redirect-action {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.ad-redirect-action-inline-end {
+  justify-items: end;
+}
+
+.ad-redirect-notice {
+  margin: 0;
+  max-width: 28ch;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.share-action-notice {
+  margin-top: 5px;
+  max-width: none;
+  color: var(--warning);
+  font-size: 0.76rem;
+  text-align: left;
+}
+
 .theme-toggle {
   position: fixed;
   right: max(18px, env(safe-area-inset-right));

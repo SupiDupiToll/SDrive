@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { AdRedirectNotice } from "@/components/ad-redirect-notice";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 
 type TransferDownloadButtonProps = {
@@ -72,6 +73,7 @@ export function TransferDownloadButton({
       >
         {busy ? "Prüfe..." : label}
       </button>
+      <AdRedirectNotice />
 
       {challengeOpen && siteKey ? (
         <div className="transfer-download-challenge">
