@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CustomVideoPlayer } from "@/components/custom-video-player";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { RichTextPreview } from "@/components/rich-text-preview";
+import { streamVideoWithDecryption } from "@/lib/stream-decryptor";
 import {
   canPreviewFile,
   isAudioLikeFile,
@@ -64,6 +65,40 @@ export function SharePreview({
       setLoading(true);
 
       try {
+        // For videos, use streaming with direct Streamshare download
+        if (videoLike) {
+          const streamConfigResponse = await fetch(
+            `/api/files/${file.id}/stream-config?token=${encodeURIComponent(token)}`,
+            { cache: "no-store" },
+          );
+
+          if (!streamConfigResponse.ok) {
+            throw new Error("Stream-Konfiguration konnte nicht geladen werden.");
+          }
+
+          const streamConfig = (await streamConfigResponse.json()) as {
+            streamUrl: string;
+            encryptionKey: string;
+            iv: string;
+            mimeType: string;
+          };
+
+          const blob = await streamVideoWithDecryption(
+            streamConfig.streamUrl,
+            streamConfig.encryptionKey,
+            streamConfig.iv,
+          );
+
+          if (!active) {
+            return;
+          }
+
+          const url = URL.createObjectURL(blob);
+          setPreviewUrl(url);
+          return;
+        }
+
+        // For other media types, use the download endpoint
         const response = await fetch(
           `/api/files/${file.id}/download?token=${encodeURIComponent(token)}&disposition=inline`,
           { cache: "no-store" },
@@ -114,7 +149,7 @@ export function SharePreview({
         return null;
       });
     };
-  }, [canPreview, file.id, officeLike, richTextLike, textLike, token]);
+  }, [canPreview, file.id, officeLike, richTextLike, textLike, token, videoLike]);
 
   if (officeLike) {
     if (!viewerUrl) {
