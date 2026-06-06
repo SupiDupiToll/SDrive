@@ -63,13 +63,14 @@ export async function streamVideoWithDecryption(
   streamUrl: string,
   encryptionKey: string,
   iv: string,
+  mimeType: string = "video/mp4",
   onProgress?: (progress: { downloaded: number; total: number }) => void,
 ): Promise<Blob> {
   const decryptor = new StreamDecryptor({
     streamUrl,
     encryptionKey,
     iv,
-    mimeType: "video/*",
+    mimeType,
     size: 0,
   });
 
@@ -78,42 +79,49 @@ export async function streamVideoWithDecryption(
   const chunks: Uint8Array[] = [];
   let totalDownloaded = 0;
 
-  // Fetch the encrypted stream
-  const response = await fetch(streamUrl, { cache: "no-store" });
-
-  if (!response.ok) {
-    throw new Error(
-      `Stream-Download fehlgeschlagen: ${response.statusText}`,
-    );
-  }
-
-  const contentLength = response.headers.get("content-length");
-  const total = contentLength ? parseInt(contentLength, 10) : 0;
-
-  if (!response.body) {
-    throw new Error("Response hat keinen Body");
-  }
-
-  const reader = response.body.getReader();
-
   try {
-    while (true) {
-      const { done, value } = await reader.read();
+    // Fetch the encrypted stream
+    const response = await fetch(streamUrl, { cache: "no-store" });
 
-      if (done) break;
-
-      if (value) {
-        totalDownloaded += value.length;
-        onProgress?.({ downloaded: totalDownloaded, total });
-
-        const decrypted = await decryptor.decryptChunk(value);
-        chunks.push(decrypted);
-      }
+    if (!response.ok) {
+      throw new Error(
+        `Stream-Download fehlgeschlagen: ${response.statusText}`,
+      );
     }
-  } finally {
-    reader.releaseLock();
+
+    const contentLength = response.headers.get("content-length");
+    const total = contentLength ? parseInt(contentLength, 10) : 0;
+
+    if (!response.body) {
+      throw new Error("Response hat keinen Body");
+    }
+
+    const reader = response.body.getReader();
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+
+        if (done) break;
+
+        if (value) {
+          totalDownloaded += value.length;
+          onProgress?.({ downloaded: totalDownloaded, total });
+
+          const decrypted = await decryptor.decryptChunk(value);
+          chunks.push(decrypted);
+        }
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  } catch (error) {
+    throw error instanceof Error 
+      ? error 
+      : new Error("Fehler beim Streaming des Videos");
   }
 
   // Combine all chunks into a single blob
-  return new Blob(chunks as BlobPart[], { type: "video/mp4" });
+  return new Blob(chunks as BlobPart[], { type: mimeType });
 }
+

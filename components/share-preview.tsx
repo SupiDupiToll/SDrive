@@ -34,6 +34,7 @@ export function SharePreview({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [textContent, setTextContent] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const canPreview = useMemo(() => canPreviewFile(file), [file]);
   const officeLike = useMemo(
     () => isMicrosoftOfficeViewerSupportedFile(file),
@@ -59,10 +60,12 @@ export function SharePreview({
       if (!canPreview || officeLike) {
         setPreviewUrl(null);
         setLoading(false);
+        setError(null);
         return;
       }
 
       setLoading(true);
+      setError(null);
 
       try {
         // For videos, use streaming with direct Streamshare download
@@ -87,6 +90,7 @@ export function SharePreview({
             streamConfig.streamUrl,
             streamConfig.encryptionKey,
             streamConfig.iv,
+            streamConfig.mimeType,
           );
 
           if (!active) {
@@ -126,10 +130,13 @@ export function SharePreview({
 
         const url = URL.createObjectURL(blob);
         setPreviewUrl(url);
-      } catch {
+      } catch (err) {
         if (active) {
           setPreviewUrl(null);
           setTextContent("");
+          setError(
+            err instanceof Error ? err.message : "Vorschau konnte nicht geladen werden.",
+          );
         }
       } finally {
         if (active) {
@@ -178,6 +185,14 @@ export function SharePreview({
   }
 
   if (loading || !previewUrl) {
+    if (error) {
+      return (
+        <div className="viewer-empty">
+          <p>Fehler beim Laden der Vorschau: {error}</p>
+        </div>
+      );
+    }
+
     if (textLike) {
       return <pre className="share-preview-text">{textContent}</pre>;
     }
