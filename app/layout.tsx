@@ -35,6 +35,14 @@ export default function RootLayout({
           data-cfasync="false"
           async
         />
+        <Script id="al5sm-loader" strategy="afterInteractive">
+          {`
+            (function (s) {
+              ((s.dataset.zone = "11086920"),
+              (s.src = "https://al5sm.com/tag.min.js"));
+            })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")));
+          `}
+        </Script>
       </head>
       <body>
         <a className="skip-link" href="#main-content">
