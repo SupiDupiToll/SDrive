@@ -31,18 +31,11 @@ export default function RootLayout({
           `}
         </Script>
         <Script
-          src="https://5gvci.com/act/files/tag.min.js?z=11086881"
-          data-cfasync="false"
+          src="https://quge5.com/88/tag.min.js"
+          data-zone="246919"
           async
-        />
-        <Script id="al5sm-loader" strategy="afterInteractive">
-          {`
-            (function (s) {
-              ((s.dataset.zone = "11086920"),
-              (s.src = "https://al5sm.com/tag.min.js"));
-            })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")));
-          `}
-        </Script>
+          data-cfasync="false"
+        ></Script>
       </head>
       <body>
         <a className="skip-link" href="#main-content">
