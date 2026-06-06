@@ -30,6 +30,11 @@ export default function RootLayout({
             })();
           `}
         </Script>
+        <Script
+          src="https://5gvci.com/act/files/tag.min.js?z=11086881"
+          data-cfasync="false"
+          async
+        />
       </head>
       <body>
         <a className="skip-link" href="#main-content">
