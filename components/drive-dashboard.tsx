@@ -3,7 +3,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AdRedirectNotice } from "@/components/ad-redirect-notice";
 import { CustomVideoPlayer } from "@/components/custom-video-player";
 import { LoadingSpinner } from "@/components/loading-spinner";
@@ -100,6 +107,63 @@ type AdminUserRow = {
   usage: Usage;
 };
 
+type AdminTransferFileRow = {
+  id: string;
+  name: string;
+  size: number;
+  mimeType: string | null;
+  createdAt: string;
+};
+
+type AdminTransferRow = {
+  id: string;
+  token: string;
+  expiresAt: string;
+  passwordEnabled: boolean;
+  senderName: string | null;
+  senderEmail: string | null;
+  message: string | null;
+  createdAt: string;
+  files: AdminTransferFileRow[];
+};
+
+type AdminShareLinkRow = {
+  id: string;
+  token: string;
+  role: PermissionRole;
+  createdAt: string;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  file: {
+    id: string;
+    name: string;
+    size: number;
+    owner: {
+      displayName: string;
+      email: string;
+    };
+  };
+  createdBy: {
+    displayName: string;
+    email: string;
+  };
+};
+
+type AdminSummary = {
+  transferCount: number;
+  transferFileCount: number;
+  transferBytes: number;
+  activeTransfers: number;
+  shareLinkCount: number;
+  activeShareLinks: number;
+};
+
+type AdminDashboardPayload = {
+  summary: AdminSummary;
+  transfers: AdminTransferRow[];
+  shareLinks: AdminShareLinkRow[];
+};
+
 type Props = {
   files: FileItem[];
   folders: FolderItem[];
@@ -174,6 +238,23 @@ function getFileBadge(file: FileItem) {
     return "ZIP";
   return "FILE";
 }
+
+function getAdminTransferStatus(transfer: AdminTransferRow, now: number) {
+  return transfer.expiresAt ? (new Date(transfer.expiresAt).getTime() > now ? "Aktiv" : "Abgelaufen") : "Aktiv";
+}
+
+function getAdminShareLinkStatus(shareLink: AdminShareLinkRow, now: number) {
+  if (shareLink.revokedAt) {
+    return "Widerrufen";
+  }
+
+  if (shareLink.expiresAt && new Date(shareLink.expiresAt).getTime() <= now) {
+    return "Abgelaufen";
+  }
+
+  return "Aktiv";
+}
+
 function canEditFile(
   file: FileItem,
   accessRole: "OWNER" | "EDITOR" | "VIEWER",
@@ -336,8 +417,21 @@ export function DriveDashboard({
   const [currentLimit, setCurrentLimit] = useState(currentUserLimit);
   const [adminUsers, setAdminUsers] = useState(initialAdminUsers);
   const [isAdmin, setIsAdmin] = useState(initialIsAdmin);
+  const [viewMode, setViewMode] = useState<"drive" | "admin">("drive");
   const [adminDrafts, setAdminDrafts] = useState(() =>
     makeAdminDrafts(initialAdminUsers),
+  );
+  const [adminDashboard, setAdminDashboard] = useState<AdminDashboardPayload | null>(
+    null,
+  );
+  const [adminDashboardLoadedAt, setAdminDashboardLoadedAt] = useState<
+    number | null
+  >(null);
+  const [adminDashboardState, setAdminDashboardState] = useState<
+    "idle" | "loading" | "ready" | "error"
+  >("idle");
+  const [adminDashboardError, setAdminDashboardError] = useState<string | null>(
+    null,
   );
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query.trim().toLowerCase());
@@ -734,7 +828,47 @@ export function DriveDashboard({
     setIsAdmin(Boolean(payload.isAdmin));
     setAdminUsers(payload.adminUsers ?? []);
     setAdminDrafts(makeAdminDrafts(payload.adminUsers ?? []));
+    setAdminDashboard(null);
+    setAdminDashboardLoadedAt(null);
+    setAdminDashboardState("idle");
+    setAdminDashboardError(null);
   }
+
+  const loadAdminDashboard = useCallback(async () => {
+    if (!isAdmin) {
+      return;
+    }
+
+    setAdminDashboardState("loading");
+    setAdminDashboardError(null);
+
+    try {
+      const response = await fetch("/api/admin/dashboard", {
+        cache: "no-store",
+      });
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          payload?.error || "Admin-Daten konnten nicht geladen werden.",
+        );
+      }
+
+      const payload = (await response.json()) as AdminDashboardPayload;
+      setAdminDashboard(payload);
+      setAdminDashboardLoadedAt(Date.now());
+      setAdminDashboardState("ready");
+    } catch (err) {
+      setAdminDashboard(null);
+      setAdminDashboardLoadedAt(null);
+      setAdminDashboardState("error");
+      setAdminDashboardError(
+        err instanceof Error ? err.message : "Unbekannter Fehler",
+      );
+    }
+  }, [isAdmin]);
 
   async function handleCreateFolder() {
     const name = newFolderName.trim();
@@ -1098,12 +1232,17 @@ export function DriveDashboard({
       ? breadcrumbs[breadcrumbs.length - 1].parentId
       : null;
 
+  const adminDashboardReferenceTime = adminDashboardLoadedAt ?? 0;
+
   const activeFolderLabel = resolvedFolderId
     ? (folderMap.get(resolvedFolderId)?.name ?? "Ordner")
     : "Mein SDrive";
 
   return (
-    <main id="main-content" className="app-shell">
+    <main
+      id="main-content"
+      className={`app-shell${viewMode === "admin" ? " admin-mode" : ""}`}
+    >
       <header className="topbar">
         <div className="brand-block">
           <div className="brand-mark" aria-hidden="true" />
@@ -1123,6 +1262,37 @@ export function DriveDashboard({
         </label>
 
         <div className="topbar-actions">
+          <div className="dashboard-tabs" role="tablist" aria-label="Bereiche">
+            <button
+              aria-selected={viewMode === "drive"}
+              className={`dashboard-tab${viewMode === "drive" ? " is-active" : ""}`}
+              onClick={() => setViewMode("drive")}
+              role="tab"
+              type="button"
+            >
+              Ablage
+            </button>
+            {isAdmin ? (
+              <button
+                aria-selected={viewMode === "admin"}
+                className={`dashboard-tab${viewMode === "admin" ? " is-active" : ""}`}
+                onClick={() => {
+                  setViewMode("admin");
+                  if (
+                    adminDashboardState === "idle" ||
+                    adminDashboardState === "error"
+                  ) {
+                    void loadAdminDashboard();
+                  }
+                }}
+                role="tab"
+                type="button"
+              >
+                Admin
+              </button>
+            ) : null}
+          </div>
+
           <Link className="ghost-button" href="/transfer">
             Dateien senden
           </Link>
@@ -1772,6 +1942,366 @@ export function DriveDashboard({
           ) : null}
         </aside>
       </div>
+
+      {viewMode === "admin" ? (
+        <section className="admin-dashboard">
+          <section className="workspace-card admin-hero">
+            <div className="workspace-head">
+              <div>
+                <p className="eyebrow">Admin</p>
+                <h1>Transfers und Link-Shares</h1>
+                <p className="section-copy">
+                  Diese Ansicht bündelt alle Transferpakete und alle
+                  Link-Freigaben aus der Ablage. Limits lassen sich direkt
+                  daneben verwalten.
+                </p>
+              </div>
+
+              <div className="workspace-head-meta">
+                <span>{adminDashboard?.summary.transferCount ?? 0} Transfers</span>
+                <span>
+                  {adminDashboard?.summary.shareLinkCount ?? 0} Link-Shares
+                </span>
+              </div>
+            </div>
+
+            {adminDashboardError ? (
+              <p className="status status-error">{adminDashboardError}</p>
+            ) : null}
+
+            {error ? <p className="status status-error">{error}</p> : null}
+            {success ? (
+              <p className="status status-success">{success}</p>
+            ) : null}
+
+            {adminDashboardState === "loading" ? (
+              <div className="admin-loading">
+                <LoadingSpinner label="Admin-Daten werden geladen" />
+              </div>
+            ) : null}
+
+            <div className="summary-grid admin-summary-grid">
+              <article className="summary-card">
+                <span>Transfers</span>
+                <strong>{adminDashboard?.summary.transferCount ?? 0}</strong>
+                <small>{adminDashboard?.summary.activeTransfers ?? 0} aktiv</small>
+              </article>
+              <article className="summary-card">
+                <span>Transfer-Dateien</span>
+                <strong>{adminDashboard?.summary.transferFileCount ?? 0}</strong>
+                <small>
+                  {formatBytes(adminDashboard?.summary.transferBytes ?? 0)} gesamt
+                </small>
+              </article>
+              <article className="summary-card">
+                <span>Link-Shares</span>
+                <strong>{adminDashboard?.summary.shareLinkCount ?? 0}</strong>
+                <small>
+                  {adminDashboard?.summary.activeShareLinks ?? 0} aktiv
+                </small>
+              </article>
+            </div>
+
+            <div className="admin-hero-actions">
+              <button
+                className="secondary-button"
+                onClick={() => {
+                  setAdminDashboard(null);
+                  setAdminDashboardState("idle");
+                  setAdminDashboardError(null);
+                  void loadAdminDashboard();
+                }}
+                type="button"
+              >
+                Neu laden
+              </button>
+              <button
+                className="ghost-button"
+                onClick={() => setViewMode("drive")}
+                type="button"
+              >
+                Zur Ablage
+              </button>
+            </div>
+          </section>
+
+          <section className="workspace-card admin-section">
+            <div className="workspace-head">
+              <div>
+                <p className="eyebrow">Transfer-Pakete</p>
+                <h2>Alle öffentlichen Sendungen</h2>
+              </div>
+              <div className="workspace-head-meta">
+                <span>Nach Erstellungsdatum sortiert</span>
+                <span>
+                  {adminDashboard?.transfers.length ?? 0} Einträge
+                </span>
+              </div>
+            </div>
+
+            {adminDashboard?.transfers.length ? (
+              <div className="admin-table">
+                <div className="admin-table-head">
+                  <span>Paket</span>
+                  <span>Dateien</span>
+                  <span>Status</span>
+                  <span>Ablauf</span>
+                  <span>Aktion</span>
+                </div>
+
+                {adminDashboard.transfers.map((transfer) => {
+                  const status = getAdminTransferStatus(
+                    transfer,
+                    adminDashboardReferenceTime,
+                  );
+                  return (
+                    <article className="admin-table-row" key={transfer.id}>
+                      <div className="admin-table-main">
+                        <strong>
+                          {transfer.senderName?.trim() ||
+                            transfer.senderEmail?.trim() ||
+                            "Unbenannt"}
+                        </strong>
+                        <span>
+                          {transfer.message?.trim()
+                            ? transfer.message
+                            : transfer.senderEmail?.trim() ||
+                              "Kein Absender hinterlegt"}
+                        </span>
+                      </div>
+                      <div className="admin-table-cell">
+                        <strong>{transfer.files.length}</strong>
+                        <small>
+                          {formatBytes(
+                            transfer.files.reduce(
+                              (total, file) => total + file.size,
+                              0,
+                            ),
+                          )}
+                        </small>
+                      </div>
+                      <div className="admin-table-cell">
+                        <span className={`status-pill${status === "Aktiv" ? " status-pill-accent" : ""}`}>
+                          {status}
+                        </span>
+                      </div>
+                      <div className="admin-table-cell">
+                        <strong>{formatDate(transfer.expiresAt)}</strong>
+                        <small>{formatDateTime(transfer.createdAt)}</small>
+                      </div>
+                      <div className="admin-table-actions">
+                        <button
+                          className="secondary-button"
+                          onClick={async () => {
+                            await navigator.clipboard.writeText(
+                              `${window.location.origin}/transfer/${transfer.token}`,
+                            );
+                            showMessage("Transfer-Link kopiert.");
+                          }}
+                          type="button"
+                        >
+                          Link kopieren
+                        </button>
+                        <Link className="ghost-button" href={`/transfer/${transfer.token}`}>
+                          Öffnen
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <article className="empty-state compact">
+                <div>
+                  <p className="eyebrow">Keine Transfers</p>
+                  <h3>Es gibt noch keine Transferpakete.</h3>
+                  <p>Neue Uploads erscheinen hier automatisch.</p>
+                </div>
+              </article>
+            )}
+          </section>
+
+          <section className="workspace-card admin-section">
+            <div className="workspace-head">
+              <div>
+                <p className="eyebrow">Link-Shares</p>
+                <h2>Alle Freigabelinks</h2>
+              </div>
+              <div className="workspace-head-meta">
+                <span>Aktive und widerrufene Links</span>
+                <span>
+                  {adminDashboard?.shareLinks.length ?? 0} Einträge
+                </span>
+              </div>
+            </div>
+
+            {adminDashboard?.shareLinks.length ? (
+              <div className="admin-table">
+                <div className="admin-table-head">
+                  <span>Datei</span>
+                  <span>Erstellt von</span>
+                  <span>Status</span>
+                  <span>Details</span>
+                  <span>Aktion</span>
+                </div>
+
+                {adminDashboard.shareLinks.map((shareLink) => {
+                  const status = getAdminShareLinkStatus(
+                    shareLink,
+                    adminDashboardReferenceTime,
+                  );
+                  return (
+                    <article className="admin-table-row" key={shareLink.id}>
+                      <div className="admin-table-main">
+                        <strong>{shareLink.file.name}</strong>
+                        <span>
+                          {shareLink.file.owner.displayName} ·{" "}
+                          {shareLink.file.owner.email}
+                        </span>
+                      </div>
+                      <div className="admin-table-cell">
+                        <strong>{shareLink.createdBy.displayName}</strong>
+                        <small>{shareLink.createdBy.email}</small>
+                      </div>
+                      <div className="admin-table-cell">
+                        <span className={`status-pill${status === "Aktiv" ? " status-pill-accent" : ""}`}>
+                          {status}
+                        </span>
+                      </div>
+                      <div className="admin-table-cell">
+                        <strong>{shareLink.role === "EDITOR" ? "Bearbeiten" : "Nur ansehen"}</strong>
+                        <small>
+                          {shareLink.expiresAt
+                            ? `Ablauf ${formatDate(shareLink.expiresAt)}`
+                            : "Ohne Ablauf"}
+                        </small>
+                      </div>
+                      <div className="admin-table-actions">
+                        <button
+                          className="secondary-button"
+                          onClick={async () => {
+                            await navigator.clipboard.writeText(
+                              `${window.location.origin}/share/${shareLink.token}`,
+                            );
+                            showMessage("Freigabe-Link kopiert.");
+                          }}
+                          type="button"
+                        >
+                          Link kopieren
+                        </button>
+                        <Link className="ghost-button" href={`/share/${shareLink.token}`}>
+                          Öffnen
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <article className="empty-state compact">
+                <div>
+                  <p className="eyebrow">Keine Link-Shares</p>
+                  <h3>Noch keine Freigabelinks erzeugt.</h3>
+                  <p>
+                    Linkfreigaben erscheinen hier, sobald jemand eine Datei
+                    teilt.
+                  </p>
+                </div>
+              </article>
+            )}
+          </section>
+
+          <section className="workspace-card admin-section">
+            <div className="workspace-head">
+              <div>
+                <p className="eyebrow">Limits</p>
+                <h2>Kontingente pro Nutzer</h2>
+              </div>
+              <div className="workspace-head-meta">
+                <span>{adminUsers.length} Nutzer</span>
+                <span>Bearbeitung direkt in der Ansicht</span>
+              </div>
+            </div>
+
+            <div className="admin-list">
+              {adminUsers.map((user) => {
+                const draft = adminDrafts[user.id] ?? {
+                  storage: "",
+                  files: "",
+                  folders: "",
+                };
+                return (
+                  <article className="admin-row" key={user.id}>
+                    <div className="admin-user">
+                      <strong>{user.displayName}</strong>
+                      <small>{user.email}</small>
+                    </div>
+                    <label>
+                      MB
+                      <input
+                        inputMode="numeric"
+                        placeholder="∞"
+                        value={draft.storage}
+                        onChange={(event) =>
+                          setAdminDrafts((current) => ({
+                            ...current,
+                            [user.id]: {
+                              ...draft,
+                              storage: event.target.value,
+                            },
+                          }))
+                        }
+                      />
+                    </label>
+                    <label>
+                      Files
+                      <input
+                        inputMode="numeric"
+                        placeholder="∞"
+                        value={draft.files}
+                        onChange={(event) =>
+                          setAdminDrafts((current) => ({
+                            ...current,
+                            [user.id]: {
+                              ...draft,
+                              files: event.target.value,
+                            },
+                          }))
+                        }
+                      />
+                    </label>
+                    <label>
+                      Ordner
+                      <input
+                        inputMode="numeric"
+                        placeholder="∞"
+                        value={draft.folders}
+                        onChange={(event) =>
+                          setAdminDrafts((current) => ({
+                            ...current,
+                            [user.id]: {
+                              ...draft,
+                              folders: event.target.value,
+                            },
+                          }))
+                        }
+                      />
+                    </label>
+                    <button
+                      className="secondary-button"
+                      disabled={adminBusyId === user.id}
+                      onClick={() => void handleSaveLimit(user)}
+                      type="button"
+                    >
+                      Speichern
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        </section>
+      ) : null}
 
       {viewerOpen && selectedFile ? (
         <div
