@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { cleanupExpiredShareLinks } from "@/lib/cleanup";
 
 export type FileAccessRole = "OWNER" | "EDITOR" | "VIEWER";
 
@@ -15,6 +16,8 @@ export async function listOwnedFolders(userId: string) {
 }
 
 export async function listAccessibleFiles(userId: string) {
+  await cleanupExpiredShareLinks();
+
   return prisma.driveFile.findMany({
     where: {
       OR: [
@@ -115,6 +118,8 @@ export async function getFileAccess(fileId: string, userId: string) {
 }
 
 export async function resolveShareLink(token: string) {
+  await cleanupExpiredShareLinks();
+
   return prisma.fileShareLink.findFirst({
     where: {
       token,

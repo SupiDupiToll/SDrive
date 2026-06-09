@@ -8,6 +8,7 @@ import {
 import { promisify } from "node:util";
 import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
+import { cleanupExpiredTransferPackages } from "@/lib/cleanup";
 
 const scrypt = promisify(scryptCallback);
 
@@ -141,6 +142,8 @@ export function verifyTransferAccessCookieValue(
 }
 
 export async function resolveTransferPackage(token: string) {
+  await cleanupExpiredTransferPackages();
+
   return prisma.transferPackage.findFirst({
     where: {
       token,

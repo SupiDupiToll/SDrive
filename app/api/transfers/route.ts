@@ -3,6 +3,7 @@ import { z } from "zod";
 import { buildStreamshareDownloadLink, deleteFileOnStreamshare } from "@/lib/streamshare";
 import { env } from "@/lib/env";
 import { rejectCrossOrigin } from "@/lib/request-security";
+import { cleanupExpiredTransferPackages } from "@/lib/cleanup";
 import {
   MAX_TRANSFER_EXPIRY_DAYS,
   createTransferPackage,
@@ -85,6 +86,7 @@ export async function POST(request: NextRequest) {
     }));
 
     await verifyTurnstileToken(parsed.data.turnstileToken, getRequestIp(request));
+    await cleanupExpiredTransferPackages();
 
     const expiresAt = resolveTransferExpiresAt(parsed.data.expiresInDays);
     const files = parsed.data.files.map((file) => ({

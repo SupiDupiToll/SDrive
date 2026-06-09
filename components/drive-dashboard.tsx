@@ -1203,6 +1203,37 @@ export function DriveDashboard({
     }
   }
 
+  async function handleDeleteShareLink(shareLinkId: string) {
+    const confirmed = window.confirm("Link wirklich löschen?");
+    if (!confirmed) {
+      return;
+    }
+
+    setAdminBusyId(shareLinkId);
+    setError(null);
+
+    try {
+      const response = await fetch(`/api/admin/share-links/${shareLinkId}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(body?.error || "Link konnte nicht geloescht werden.");
+      }
+
+      await reload();
+      await loadAdminDashboard();
+      showMessage("Link geloescht.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unbekannter Fehler");
+    } finally {
+      setAdminBusyId(null);
+    }
+  }
+
   const selectedFolderStats = selectedFolder
     ? getFolderStats(selectedFolder.id, folders, files)
     : null;
@@ -2068,6 +2099,13 @@ export function DriveDashboard({
                             : transfer.senderEmail?.trim() ||
                               "Kein Absender hinterlegt"}
                         </span>
+                        <small
+                          title={transfer.files
+                            .map((file) => file.name)
+                            .join(", ")}
+                        >
+                          {transfer.files.map((file) => file.name).join(", ")}
+                        </small>
                       </div>
                       <div className="admin-table-cell">
                         <strong>{transfer.files.length}</strong>
@@ -2188,6 +2226,14 @@ export function DriveDashboard({
                           type="button"
                         >
                           Link kopieren
+                        </button>
+                        <button
+                          className="ghost-button"
+                          disabled={adminBusyId === shareLink.id}
+                          onClick={() => void handleDeleteShareLink(shareLink.id)}
+                          type="button"
+                        >
+                          Löschen
                         </button>
                         <Link className="ghost-button" href={`/share/${shareLink.token}`}>
                           Öffnen

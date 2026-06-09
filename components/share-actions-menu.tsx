@@ -78,6 +78,32 @@ async function copyText(text: string) {
   document.body.removeChild(textarea);
 }
 
+function buildReportMailto(params: {
+  filename: string;
+  fileId: string;
+  token: string;
+  shareUrl: string;
+  publicUrl: string;
+}) {
+  const currentUrl = window.location.href;
+  const subject = `Meldung zu geteilter Datei: ${params.filename}`;
+  const body = [
+    "Bitte den folgenden geteilten Link pruefen:",
+    "",
+    `Datei: ${params.filename}`,
+    `Datei-ID: ${params.fileId}`,
+    `Transfer-/Share-Token: ${params.token}`,
+    `Aktuelle URL: ${currentUrl}`,
+    `Share-URL: ${params.shareUrl}`,
+    `Direkt-URL: ${params.publicUrl}`,
+    "",
+    "Grund der Meldung:",
+    "",
+  ].join("\n");
+
+  return `mailto:abuse@sdtoll.de?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 export function ShareActionsMenu({
   fileId,
   filename,
@@ -162,6 +188,17 @@ export function ShareActionsMenu({
     setOpen(false);
   }
 
+  function handleReport() {
+    window.location.href = buildReportMailto({
+      filename,
+      fileId,
+      token,
+      shareUrl,
+      publicUrl,
+    });
+    setOpen(false);
+  }
+
   return (
     <div className="share-actions-menu" ref={menuRef}>
       <button
@@ -201,6 +238,18 @@ export function ShareActionsMenu({
             <span>
               <strong>Link kopieren</strong>
               <small>Teilen-Link in die Zwischenablage</small>
+            </span>
+          </button>
+
+          <button
+            className="share-action-item"
+            onClick={() => handleReport()}
+            role="menuitem"
+            type="button"
+          >
+            <span>
+              <strong>Missbrauch melden</strong>
+              <small>Abuse-Mail an sdtoll.de öffnen</small>
             </span>
           </button>
 

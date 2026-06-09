@@ -1,4 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import {
+  cleanupExpiredShareLinks,
+  cleanupExpiredTransferPackages,
+} from "@/lib/cleanup";
 
 export type AdminTransferFileRow = {
   id: string;
@@ -104,6 +108,11 @@ export async function listAdminShareLinks() {
 }
 
 export async function getAdminDashboardData() {
+  await Promise.all([
+    cleanupExpiredTransferPackages(),
+    cleanupExpiredShareLinks(),
+  ]);
+
   const [transfers, shareLinks] = await Promise.all([
     listAdminTransfers(),
     listAdminShareLinks(),
