@@ -11,13 +11,26 @@ export async function cleanupExpiredTransferPackages() {
 }
 
 export async function cleanupExpiredShareLinks() {
-  return prisma.fileShareLink.deleteMany({
-    where: {
-      expiresAt: {
-        lte: new Date(),
+  const [files, folders] = await Promise.all([
+    prisma.fileShareLink.deleteMany({
+      where: {
+        expiresAt: {
+          lte: new Date(),
+        },
       },
-    },
-  });
+    }),
+    prisma.folderShareLink.deleteMany({
+      where: {
+        expiresAt: {
+          lte: new Date(),
+        },
+      },
+    }),
+  ]);
+
+  return {
+    count: files.count + folders.count,
+  };
 }
 
 export async function cleanupExpiredPublicRecords() {

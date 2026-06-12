@@ -17,6 +17,7 @@ model User {
   ownedFolders   DriveFolder[]     @relation("FolderOwner")
   permissions    FilePermission[]
   createdShares  FileShareLink[]  @relation("ShareCreator")
+  createdFolderShares FolderShareLink[] @relation("FolderShareCreator")
   limits         UserLimit?
 }
 
@@ -31,6 +32,7 @@ model DriveFolder {
   parent     DriveFolder? @relation("FolderChildren", fields: [parentId], references: [id], onDelete: SetNull)
   children   DriveFolder[] @relation("FolderChildren")
   files      DriveFile[]
+  shareLinks FolderShareLink[]
 
   @@index([ownerId, parentId, createdAt])
 }
@@ -94,6 +96,21 @@ model FileShareLink {
   createdBy    User           @relation("ShareCreator", fields: [createdById], references: [id], onDelete: Cascade)
 
   @@index([fileId, revokedAt])
+  @@index([token, revokedAt])
+}
+
+model FolderShareLink {
+  id           String    @id @default(cuid())
+  folderId     String    @map("folder_id")
+  token        String    @unique
+  createdById  String    @map("created_by_id")
+  expiresAt    DateTime? @map("expires_at")
+  revokedAt    DateTime? @map("revoked_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  folder       DriveFolder @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  createdBy    User      @relation("FolderShareCreator", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([folderId, revokedAt])
   @@index([token, revokedAt])
 }
 

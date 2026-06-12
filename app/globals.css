@@ -2098,6 +2098,42 @@ html:not(.drive-dark) .auth-panel-top .status-pill {
   align-items: flex-start;
 }
 
+.share-folder-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 2px;
+  color: var(--muted);
+}
+
+.share-folder-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.share-folder-breadcrumb a {
+  color: var(--text-strong);
+  text-decoration: none;
+}
+
+.share-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.share-folder-section {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.share-folder-panel {
+  display: grid;
+  gap: 18px;
+}
+
 .share-actions-menu {
   position: relative;
 }
@@ -4659,6 +4695,10 @@ html:not(.drive-dark) .editor-stage {
   .share-hero {
     grid-template-columns: 1fr;
     gap: 14px;
+  }
+
+  .share-folder-grid {
+    grid-template-columns: 1fr;
   }
 
   .transfer-hero {

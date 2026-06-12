@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "SDrive",
-  description: "Private Cloud-Ablage mit einer Oberfläche im Stil von SDrive.",
+  description: "Kostenloser Drive Platz",
 };
 
 export default function RootLayout({

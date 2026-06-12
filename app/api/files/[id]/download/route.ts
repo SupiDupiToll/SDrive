@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getFileAccess, resolveShareLink } from "@/lib/drive";
+import { getFileAccess, getSharedFileAccess } from "@/lib/drive";
 import { createDecryptedFileResponse } from "@/lib/file-response";
 import { buildStreamshareDownloadLink } from "@/lib/streamshare";
 
@@ -23,8 +23,8 @@ export async function GET(
     const user = await getCurrentUser();
 
     const access = user ? await getFileAccess(id, user.id) : null;
-    const share = !access && token ? await resolveShareLink(token) : null;
-    const file = access?.file ?? share?.file ?? null;
+    const shared = !access && token ? await getSharedFileAccess(id, token) : null;
+    const file = access?.file ?? shared ?? null;
 
     if (!file) {
       return NextResponse.json({ error: "Nicht autorisiert." }, { status: 401 });

@@ -42,6 +42,11 @@ type FolderItem = {
   parentId: string | null;
   createdAt: string;
   updatedAt: string;
+  shareLinks: Array<{
+    id: string;
+    token: string;
+    expiresAt: string | null;
+  }>;
 };
 
 type FileItem = {
@@ -130,14 +135,15 @@ type AdminTransferRow = {
 type AdminShareLinkRow = {
   id: string;
   token: string;
-  role: PermissionRole;
+  kind: "FILE" | "FOLDER";
+  role: PermissionRole | null;
   createdAt: string;
   expiresAt: string | null;
   revokedAt: string | null;
-  file: {
+  target: {
     id: string;
     name: string;
-    size: number;
+    size: number | null;
     owner: {
       displayName: string;
       email: string;
@@ -1162,6 +1168,36 @@ export function DriveDashboard({
     }
   }
 
+  async function handleCreateFolderLink(folderId: string) {
+    setBusyId(folderId);
+    setError(null);
+
+    try {
+      const response = await fetch(`/api/folders/${folderId}/share`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+      });
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          payload?.error || "Ordner-Link konnte nicht erstellt werden.",
+        );
+      }
+
+      const payload = (await response.json()) as { shareUrl: string };
+      await navigator.clipboard.writeText(payload.shareUrl);
+      await reload();
+      showMessage("Ordner-Link kopiert.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unbekannter Fehler");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function handleSaveLimit(user: AdminUserRow) {
     const draft = adminDrafts[user.id];
     if (!draft) return;
@@ -1730,7 +1766,8 @@ export function DriveDashboard({
               <h2>{selectedFolder.name}</h2>
               <p className="section-copy">
                 {selectedFolderStats?.folders ?? 0} Unterordner,{" "}
-                {selectedFolderStats?.files ?? 0} Dateien
+                {selectedFolderStats?.files ?? 0} Dateien,{" "}
+                {selectedFolder.shareLinks.length} Links
               </p>
               <div className="detail-actions">
                 <button
@@ -1742,8 +1779,16 @@ export function DriveDashboard({
                   }
                   onClick={() => void handleDeleteFolder(selectedFolder.id)}
                   type="button"
+                  >
+                    Ordner löschen
+                  </button>
+                <button
+                  className="primary-button"
+                  disabled={busyId === selectedFolder.id}
+                  onClick={() => void handleCreateFolderLink(selectedFolder.id)}
+                  type="button"
                 >
-                  Ordner löschen
+                  Link erstellen
                 </button>
               </div>
             </section>
@@ -2191,10 +2236,11 @@ export function DriveDashboard({
                   return (
                     <article className="admin-table-row" key={shareLink.id}>
                       <div className="admin-table-main">
-                        <strong>{shareLink.file.name}</strong>
+                        <strong>{shareLink.target.name}</strong>
                         <span>
-                          {shareLink.file.owner.displayName} ·{" "}
-                          {shareLink.file.owner.email}
+                          {shareLink.kind === "FOLDER" ? "Ordner" : "Datei"} ·{" "}
+                          {shareLink.target.owner.displayName} ·{" "}
+                          {shareLink.target.owner.email}
                         </span>
                       </div>
                       <div className="admin-table-cell">
@@ -2207,7 +2253,13 @@ export function DriveDashboard({
                         </span>
                       </div>
                       <div className="admin-table-cell">
-                        <strong>{shareLink.role === "EDITOR" ? "Bearbeiten" : "Nur ansehen"}</strong>
+                        <strong>
+                          {shareLink.kind === "FOLDER"
+                            ? "Nur ansehen"
+                            : shareLink.role === "EDITOR"
+                              ? "Bearbeiten"
+                              : "Nur ansehen"}
+                        </strong>
                         <small>
                           {shareLink.expiresAt
                             ? `Ablauf ${formatDate(shareLink.expiresAt)}`

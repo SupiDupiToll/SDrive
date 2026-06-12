@@ -19,11 +19,16 @@ export async function DELETE(
     await requireAdmin();
     const { id } = await context.params;
 
-    const deleted = await prisma.fileShareLink.deleteMany({
-      where: { id },
-    });
+    const [fileDeleted, folderDeleted] = await Promise.all([
+      prisma.fileShareLink.deleteMany({
+        where: { id },
+      }),
+      prisma.folderShareLink.deleteMany({
+        where: { id },
+      }),
+    ]);
 
-    if (deleted.count === 0) {
+    if (fileDeleted.count === 0 && folderDeleted.count === 0) {
       return NextResponse.json(
         { error: "Link wurde nicht gefunden." },
         { status: 404 },

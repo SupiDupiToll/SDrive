@@ -184,6 +184,11 @@ export default async function HomePage() {
         parentId: folder.parentId,
         createdAt: folder.createdAt.toISOString(),
         updatedAt: folder.updatedAt.toISOString(),
+        shareLinks: folder.shareLinks.map((link) => ({
+          id: link.id,
+          token: link.token,
+          expiresAt: link.expiresAt?.toISOString() ?? null,
+        })),
       }))}
     />
   );

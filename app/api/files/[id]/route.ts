@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getFileAccess, resolveShareLink } from "@/lib/drive";
+import { getFileAccess, getSharedFileAccess } from "@/lib/drive";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { deleteStoredFile } from "@/lib/storage";
@@ -111,8 +111,8 @@ export async function GET(
     }
 
     const access = user ? await getFileAccess(id, user.id) : null;
-    const share = !access && token ? await resolveShareLink(token) : null;
-    const file = access?.file ?? share?.file ?? null;
+    const shared = !access && token ? await getSharedFileAccess(id, token) : null;
+    const file = access?.file ?? shared ?? null;
 
     if (!file) {
       return NextResponse.json({ error: "Datei nicht gefunden." }, { status: 404 });

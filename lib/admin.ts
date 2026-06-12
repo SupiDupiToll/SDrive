@@ -28,14 +28,15 @@ export type AdminTransferRow = {
 export type AdminShareLinkRow = {
   id: string;
   token: string;
-  role: "VIEWER" | "EDITOR";
+  kind: "FILE" | "FOLDER";
+  role: "VIEWER" | "EDITOR" | null;
   createdAt: Date;
   expiresAt: Date | null;
   revokedAt: Date | null;
-  file: {
+  target: {
     id: string;
     name: string;
-    size: number;
+    size: number | null;
     owner: {
       displayName: string;
       email: string;
@@ -75,36 +76,107 @@ export async function listAdminTransfers() {
 }
 
 export async function listAdminShareLinks() {
-  return prisma.fileShareLink.findMany({
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      token: true,
-      role: true,
-      createdAt: true,
-      expiresAt: true,
-      revokedAt: true,
-      file: {
-        select: {
-          id: true,
-          name: true,
-          size: true,
-          owner: {
-            select: {
-              displayName: true,
-              email: true,
+  const [fileShareLinks, folderShareLinks] = await Promise.all([
+    prisma.fileShareLink.findMany({
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        token: true,
+        role: true,
+        createdAt: true,
+        expiresAt: true,
+        revokedAt: true,
+        file: {
+          select: {
+            id: true,
+            name: true,
+            size: true,
+            owner: {
+              select: {
+                displayName: true,
+                email: true,
+              },
             },
           },
         },
-      },
-      createdBy: {
-        select: {
-          displayName: true,
-          email: true,
+        createdBy: {
+          select: {
+            displayName: true,
+            email: true,
+          },
         },
       },
-    },
-  });
+    }),
+    prisma.folderShareLink.findMany({
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        token: true,
+        createdAt: true,
+        expiresAt: true,
+        revokedAt: true,
+        folder: {
+          select: {
+            id: true,
+            name: true,
+            owner: {
+              select: {
+                displayName: true,
+                email: true,
+              },
+            },
+          },
+        },
+        createdBy: {
+          select: {
+            displayName: true,
+            email: true,
+          },
+        },
+      },
+    }),
+  ]);
+
+  return [
+    ...fileShareLinks.map((shareLink) => ({
+      id: shareLink.id,
+      token: shareLink.token,
+      kind: "FILE" as const,
+      role: shareLink.role,
+      createdAt: shareLink.createdAt,
+      expiresAt: shareLink.expiresAt,
+      revokedAt: shareLink.revokedAt,
+      target: {
+        id: shareLink.file.id,
+        name: shareLink.file.name,
+        size: shareLink.file.size,
+        owner: {
+          displayName: shareLink.file.owner.displayName,
+          email: shareLink.file.owner.email,
+        },
+      },
+      createdBy: shareLink.createdBy,
+    })),
+    ...folderShareLinks.map((shareLink) => ({
+      id: shareLink.id,
+      token: shareLink.token,
+      kind: "FOLDER" as const,
+      role: null,
+      createdAt: shareLink.createdAt,
+      expiresAt: shareLink.expiresAt,
+      revokedAt: shareLink.revokedAt,
+      target: {
+        id: shareLink.folder.id,
+        name: shareLink.folder.name,
+        size: null,
+        owner: {
+          displayName: shareLink.folder.owner.displayName,
+          email: shareLink.folder.owner.email,
+        },
+      },
+      createdBy: shareLink.createdBy,
+    })),
+  ].sort((left, right) => right.createdAt.getTime() - left.createdAt.getTime());
 }
 
 export async function getAdminDashboardData() {
@@ -161,17 +233,18 @@ export async function getAdminDashboardData() {
     shareLinks: shareLinks.map((shareLink) => ({
       id: shareLink.id,
       token: shareLink.token,
+      kind: shareLink.kind,
       role: shareLink.role,
       createdAt: shareLink.createdAt.toISOString(),
       expiresAt: shareLink.expiresAt?.toISOString() ?? null,
       revokedAt: shareLink.revokedAt?.toISOString() ?? null,
-      file: {
-        id: shareLink.file.id,
-        name: shareLink.file.name,
-        size: shareLink.file.size,
+      target: {
+        id: shareLink.target.id,
+        name: shareLink.target.name,
+        size: shareLink.target.size,
         owner: {
-          displayName: shareLink.file.owner.displayName,
-          email: shareLink.file.owner.email,
+          displayName: shareLink.target.owner.displayName,
+          email: shareLink.target.owner.email,
         },
       },
       createdBy: {

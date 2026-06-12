@@ -16,7 +16,7 @@ export async function GET(
       : "attachment";
     const share = await resolveShareLink(token);
 
-    if (!share) {
+    if (!share || share.kind !== "FILE") {
       return NextResponse.json(
         { error: "Datei nicht gefunden." },
         { status: 404 },
