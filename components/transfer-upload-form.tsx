@@ -152,12 +152,7 @@ export function TransferUploadForm({
   const dropDepthRef = useRef(0);
   const successWindowRef = useRef<Window | null>(null);
   const [transferGateOpen, setTransferGateOpen] = useState(false);
-  const {
-    openUnlockLink,
-    resetUnlocked: resetTransferUnlocked,
-    unlocked: transferUnlocked,
-  } =
-    useClickThroughGate();
+  const { unlockUrl } = useClickThroughGate();
 
   const totalBytes = useMemo(
     () => files.reduce((sum, file) => sum + file.size, 0),
@@ -330,12 +325,11 @@ export function TransferUploadForm({
       return;
     }
 
-    if (!transferUnlocked) {
-      setTransferGateOpen(true);
-      return;
-    }
+    setTransferGateOpen(true);
+    return;
+  }
 
-    resetTransferUnlocked();
+  function handleUnlockedSubmit() {
     void submitTransfer();
   }
 
@@ -604,29 +598,35 @@ export function TransferUploadForm({
         disabled={busy || !turnstileSiteKey || !acceptedTerms}
         type="submit"
       >
-        {busy ? "Arbeitet..." : transferUnlocked ? "Transfer erstellen" : "Transfer freischalten"}
+        {busy ? "Arbeitet..." : "Transfer freischalten"}
       </button>
 
       <ActionGateDialog
         confirmLabel="Freischalten"
+        confirmHref={unlockUrl}
+        followupDescription={
+          <>
+            <p>Der Link ist geöffnet.</p>
+            <p>Klicke auf Weiter, um den Transfer direkt zu starten.</p>
+          </>
+        }
+        followupLabel="Weiter"
         description={
           <>
             <p>
-              Der Link öffnet sich in einem neuen Tab. Dort das Captcha
-              abschließen, falls eins erscheint, dann zurück zur Website
-              kommen und den Tab schließen.
+              Der Link öffnet sich in einem neuen Tab oder Popup-Fenster.
+              Dort das Captcha abschließen, falls eins erscheint, dann zurück
+              zur Website kommen.
             </p>
             <p>
-              Danach kannst du hier den Transfer mit dem nächsten Klick
-              wirklich erstellen.
+              Das Popup bleibt hier offen, bis du auf Weiter klickst.
             </p>
           </>
         }
         onCancel={() => setTransferGateOpen(false)}
         onConfirm={() => {
-          openUnlockLink();
-          resetTransferUnlocked();
           setTransferGateOpen(false);
+          void handleUnlockedSubmit();
         }}
         open={transferGateOpen}
         title="Transfer freischalten"

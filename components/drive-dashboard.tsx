@@ -464,11 +464,7 @@ export function DriveDashboard({
   const [shareRole, setShareRole] = useState<PermissionRole>("VIEWER");
   const [linkRole, setLinkRole] = useState<PermissionRole>("VIEWER");
   const [uploadGateOpen, setUploadGateOpen] = useState(false);
-  const {
-    openUnlockLink,
-    resetUnlocked: resetUploadUnlocked,
-    unlocked: uploadUnlocked,
-  } = useClickThroughGate();
+  const { unlockUrl } = useClickThroughGate();
   const router = useRouter();
   const uploadSuccessWindowRef = useRef<Window | null>(null);
   const uploadSessionRef = useRef<string | null>(null);
@@ -1399,17 +1395,11 @@ export function DriveDashboard({
             <button
               className="upload-button upload-button-inline"
               onClick={() => {
-                if (uploadUnlocked) {
-                  resetUploadUnlocked();
-                  openDriveUploadPage();
-                  return;
-                }
-
                 setUploadGateOpen(true);
               }}
               type="button"
             >
-              {uploadUnlocked ? "Upload öffnen" : "Upload freischalten"}
+              Upload freischalten
             </button>
           </div>
 
@@ -1472,24 +1462,30 @@ export function DriveDashboard({
 
           <ActionGateDialog
             confirmLabel="Freischalten"
+            confirmHref={unlockUrl}
+            followupDescription={
+              <>
+                <p>Der Link ist geöffnet.</p>
+                <p>Klicke auf Weiter, um die Upload-Seite zu öffnen.</p>
+              </>
+            }
+            followupLabel="Weiter"
             description={
               <>
                 <p>
-                  Der Link öffnet sich in einem neuen Tab. Dort das Captcha
-                  abschließen, falls es erscheint, und danach wieder zu dieser
-                  Website zurückkommen.
+                  Der Link öffnet sich in einem neuen Tab oder Popup-Fenster.
+                  Dort das Captcha abschließen, falls es erscheint, und danach
+                  wieder zu dieser Website zurückkommen.
                 </p>
                 <p>
-                  Danach kannst du hier mit dem nächsten Klick den Upload
-                  wirklich öffnen.
+                  Das Popup bleibt hier offen, bis du auf Weiter klickst.
                 </p>
               </>
             }
             onCancel={() => setUploadGateOpen(false)}
             onConfirm={() => {
-              openUnlockLink();
-              resetUploadUnlocked();
               setUploadGateOpen(false);
+              openDriveUploadPage();
             }}
             open={uploadGateOpen}
             title="Upload freischalten"

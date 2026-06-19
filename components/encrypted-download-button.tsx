@@ -9,7 +9,6 @@ type Props = {
   fileId: string;
   token?: string | null;
   filename: string;
-  label?: string;
 };
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -63,16 +62,11 @@ export function EncryptedDownloadButton({
   fileId,
   token,
   filename,
-  label = "Download",
 }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
-  const {
-    openUnlockLink,
-    resetUnlocked: resetDownloadUnlocked,
-    unlocked: downloadUnlocked,
-  } = useClickThroughGate();
+  const { unlockUrl } = useClickThroughGate();
 
   function openDownloadSuccessTab() {
     window.open("/transfer/success?kind=download", "_blank");
@@ -110,40 +104,38 @@ export function EncryptedDownloadButton({
         className="primary-button"
         disabled={busy}
         onClick={() => {
-          if (downloadUnlocked) {
-            resetDownloadUnlocked();
-            void handleDownload();
-            return;
-          }
-
           setGateOpen(true);
         }}
         type="button"
       >
-        {busy
-          ? "Arbeitet..."
-          : downloadUnlocked
-            ? label
-            : "Download freischalten"}
+        {busy ? "Arbeitet..." : "Download freischalten"}
       </button>
       {error ? <p className="status status-error" style={{ marginTop: 10 }}>{error}</p> : null}
 
       <ActionGateDialog
         confirmLabel="Freischalten"
+        confirmHref={unlockUrl}
+        followupDescription={
+          <>
+            <p>Der Link ist geöffnet.</p>
+            <p>Klicke auf Weiter, um den Download direkt zu starten.</p>
+          </>
+        }
+        followupLabel="Weiter"
         description={
           <>
             <p>
-              Der Link öffnet sich in einem neuen Tab. Falls dort ein Captcha
-              kommt, bitte lösen und danach wieder hierher zurückkommen.
+              Der Link öffnet sich in einem neuen Tab oder Popup-Fenster.
+              Falls dort ein Captcha kommt, bitte lösen und danach wieder hier
+              zurückkommen.
             </p>
-            <p>Den neuen Tab danach einfach schließen.</p>
+            <p>Das Popup bleibt hier offen, bis du auf Weiter klickst.</p>
           </>
         }
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
-          openUnlockLink();
-          resetDownloadUnlocked();
           setGateOpen(false);
+          void handleDownload();
         }}
         open={gateOpen}
         title="Download freischalten"

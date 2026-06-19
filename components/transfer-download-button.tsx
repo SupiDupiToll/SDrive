@@ -8,22 +8,16 @@ import { useClickThroughGate } from "@/components/use-click-through-gate";
 type TransferDownloadButtonProps = {
   href: string;
   siteKey: string | null;
-  label?: string;
 };
 
 export function TransferDownloadButton({
   href,
   siteKey,
-  label = "Download",
 }: TransferDownloadButtonProps) {
   const [challengeOpen, setChallengeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
-  const {
-    openUnlockLink,
-    resetUnlocked: resetDownloadUnlocked,
-    unlocked: downloadUnlocked,
-  } = useClickThroughGate();
+  const { unlockUrl } = useClickThroughGate();
   const successWindowRef = useRef<Window | null>(null);
 
   function buildSuccessUrl(downloadUrl: string) {
@@ -78,20 +72,10 @@ export function TransferDownloadButton({
         disabled={busy}
         type="button"
         onClick={() => {
-          if (downloadUnlocked) {
-            resetDownloadUnlocked();
-            startDownloadFlow();
-            return;
-          }
-
           setGateOpen(true);
         }}
       >
-        {busy
-          ? "Prüfe..."
-          : downloadUnlocked
-            ? label
-            : "Download freischalten"}
+        {busy ? "Prüfe..." : "Download freischalten"}
       </button>
 
       {challengeOpen && siteKey ? (
@@ -131,20 +115,28 @@ export function TransferDownloadButton({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
+        confirmHref={unlockUrl}
+        followupDescription={
+          <>
+            <p>Der Link ist geöffnet.</p>
+            <p>Klicke auf Weiter, um den Download wirklich zu starten.</p>
+          </>
+        }
+        followupLabel="Weiter"
         description={
           <>
             <p>
-              Der Link öffnet sich in einem neuen Tab. Falls dort ein Captcha
-              erscheint, bitte lösen und danach wieder hierher zurückkommen.
+              Der Link öffnet sich in einem neuen Tab oder Popup-Fenster.
+              Falls dort ein Captcha erscheint, bitte lösen und danach wieder
+              hierher zurückkommen.
             </p>
-            <p>Danach kannst du den Download mit dem nächsten Klick starten.</p>
+            <p>Das Popup bleibt hier offen, bis du auf Weiter klickst.</p>
           </>
         }
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
-          openUnlockLink();
-          resetDownloadUnlocked();
           setGateOpen(false);
+          startDownloadFlow();
         }}
         open={gateOpen}
         title="Download freischalten"
