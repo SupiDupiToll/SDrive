@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { type ReactNode, useEffect, useId, useState } from "react";
 
 type ActionGateDialogProps = {
@@ -9,7 +10,6 @@ type ActionGateDialogProps = {
   confirmLabel: string;
   confirmHref?: string;
   confirmTarget?: string;
-  confirmRel?: string;
   followupTitle?: string;
   followupDescription?: ReactNode;
   followupLabel?: string;
@@ -28,7 +28,6 @@ export function ActionGateDialog({
   confirmLabel,
   confirmHref,
   confirmTarget = "unlock-flow-popup",
-  confirmRel = "noopener noreferrer",
   followupTitle,
   followupDescription,
   followupLabel = "Weiter",
@@ -91,7 +90,7 @@ export function ActionGateDialog({
     void onConfirm();
   }
 
-  return (
+  const dialog = (
     <div className="gate-dialog" onClick={handleCancel} role="presentation">
       <div
         aria-describedby={error ? `${descriptionId} ${errorId}` : descriptionId}
@@ -132,15 +131,16 @@ export function ActionGateDialog({
             {cancelLabel}
           </button>
           {confirmHref && !isFollowup ? (
-            <a
-              className="primary-button"
-              href={confirmHref}
-              rel={confirmRel}
+            <form
+              action={confirmHref}
+              method="get"
+              onSubmit={() => setStage("followup")}
               target={confirmTarget}
-              onClick={() => setStage("followup")}
             >
-              {confirmLabel}
-            </a>
+              <button className="primary-button" type="submit">
+                {confirmLabel}
+              </button>
+            </form>
           ) : (
             <button
               className="primary-button"
@@ -155,4 +155,6 @@ export function ActionGateDialog({
       </div>
     </div>
   );
+
+  return createPortal(dialog, document.body);
 }
