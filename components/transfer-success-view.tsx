@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-const EXIT_URL = "https://omg10.com/4/11086887";
-
 async function copyText(text: string) {
   if (navigator.clipboard?.writeText) {
     await navigator.clipboard.writeText(text);
@@ -209,10 +207,10 @@ export function TransferSuccessView({
           </h1>
           <p className="hero-copy">
             {kind === "download"
-              ? "Der Download wird in diesem Tab vorbereitet. Das Originaltab wurde bereits weitergeleitet."
+              ? "Der Download wird in diesem Tab vorbereitet. Wenn du dafür einen neuen Tab geöffnet hast, dort erst das Captcha abschließen und den Tab danach schließen."
               : kind === "drive"
-                ? "Die Dateien wurden in der Ablage gespeichert. Der Upload-Tab wird direkt zurück zur Ablage geschickt."
-                : "Die Dateien sind bereit und der Link kann jetzt geteilt werden. Das Originaltab wurde bereits weitergeleitet."}
+                ? "Die Dateien wurden in der Ablage gespeichert. Du kannst jetzt im offenen Tab weitermachen."
+                : "Die Dateien sind bereit und der Link kann jetzt geteilt werden. Wenn du dafür einen neuen Tab geöffnet hast, dort erst das Captcha abschließen und den Tab danach schließen."}
           </p>
         </div>
 
@@ -294,7 +292,8 @@ export function TransferSuccessView({
 
         {kind !== "drive" ? (
           <p className="section-copy transfer-success-note">
-            Der vorherige Tab wurde auf {EXIT_URL} weitergeleitet.
+            Der ursprüngliche Tab bleibt offen. Schließe den neuen Tab nach
+            dem Captcha wieder.
           </p>
         ) : null}
       </section>

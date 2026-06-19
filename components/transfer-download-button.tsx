@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AdRedirectNotice } from "@/components/ad-redirect-notice";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 
 type TransferDownloadButtonProps = {
@@ -43,7 +42,6 @@ export function TransferDownloadButton({
 
   function triggerDownload(token: string) {
     openSuccessTab(href, token);
-    window.location.assign("https://omg10.com/4/11086887");
   }
 
   return (
@@ -64,7 +62,6 @@ export function TransferDownloadButton({
 
           if (!siteKey) {
             openSuccessTab(href, null);
-            window.location.assign("https://omg10.com/4/11086887");
             return;
           }
 
@@ -73,7 +70,6 @@ export function TransferDownloadButton({
       >
         {busy ? "Prüfe..." : label}
       </button>
-      <AdRedirectNotice />
 
       {challengeOpen && siteKey ? (
         <div className="transfer-download-challenge">

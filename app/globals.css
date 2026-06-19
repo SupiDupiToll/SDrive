@@ -2550,16 +2550,33 @@ body.drive-dark::before {
 }
 
 .smart-ad-link {
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.16em;
-  font-weight: 600;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--surface-border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--accent-strong);
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.35;
+  vertical-align: baseline;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .smart-ad-link:hover,
 .smart-ad-link:focus-visible {
-  color: var(--accent-strong);
+  background: var(--surface);
+  border-color: var(--surface-border-strong);
+  color: var(--accent);
+  transform: translateY(-1px);
 }
 
 .smart-ad-link-mark {
@@ -2611,6 +2628,58 @@ body.drive-dark::before {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(0);
+}
+
+.smart-ad-link-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(21, 19, 16, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.smart-ad-link-dialog-panel {
+  width: min(440px, 100%);
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 20px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.smart-ad-link-dialog-eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.smart-ad-link-dialog-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  line-height: 1.05;
+}
+
+.smart-ad-link-dialog-copy {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.smart-ad-link-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
 }
 
 .file-table {

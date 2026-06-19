@@ -11,7 +11,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { AdRedirectNotice } from "@/components/ad-redirect-notice";
 import { CustomVideoPlayer } from "@/components/custom-video-player";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { RichTextPreview } from "@/components/rich-text-preview";
@@ -268,8 +267,6 @@ function canEditFile(
   return accessRole !== "VIEWER" && isTextLikeFile(file);
 }
 
-const EXIT_URL = "https://omg10.com/4/11086887";
-
 function matchesQuery(value: string, query: string) {
   return value.toLowerCase().includes(query);
 }
@@ -519,8 +516,6 @@ export function DriveDashboard({
     ) {
       uploadSuccessWindowRef.current.location.href = "/";
     }
-
-    window.location.href = EXIT_URL;
   }
 
   function openDriveUploadPage() {
@@ -531,7 +526,6 @@ export function DriveDashboard({
     }
 
     window.open(uploadUrl.toString(), "_blank");
-    window.location.assign(EXIT_URL);
   }
 
   const folderMap = useMemo(
@@ -1401,7 +1395,6 @@ export function DriveDashboard({
             >
               Upload
             </button>
-            <AdRedirectNotice />
           </div>
 
           {uploadStatus ? (
@@ -2472,7 +2465,6 @@ export function DriveDashboard({
                         >
                           {editorSaving ? "Speichern..." : "Speichern"}
                         </button>
-                        <AdRedirectNotice />
                       </div>
                     ) : null}
                   </div>

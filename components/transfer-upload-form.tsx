@@ -9,7 +9,6 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
-import { AdRedirectNotice } from "@/components/ad-redirect-notice";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 import { SmartAdLink } from "@/components/smart-ad-link";
 import { TransferFilePreview } from "@/components/transfer-file-preview";
@@ -35,8 +34,6 @@ type UploadedFileRecord = {
   encryptionKey: string;
   iv: string;
 };
-
-const EXIT_URL = "https://omg10.com/4/11086887";
 
 function mergeFiles(existing: File[], incoming: File[]) {
   const seen = new Set(
@@ -285,8 +282,6 @@ export function TransferUploadForm({
       } else {
         window.open(successUrl.toString(), "_blank");
       }
-
-      window.location.assign(EXIT_URL);
       return;
     } catch (submitError) {
       for (const file of uploadedFiles) {
@@ -579,7 +574,6 @@ export function TransferUploadForm({
       >
         {busy ? "Arbeitet..." : "Transfer erstellen"}
       </button>
-      <AdRedirectNotice />
     </form>
   );
 }
