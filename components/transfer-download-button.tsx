@@ -18,7 +18,7 @@ export function TransferDownloadButton({
   const [busy, setBusy] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const {
-    openUnlockLink,
+    rememberUnlocked,
     resetUnlocked: resetDownloadUnlocked,
     unlocked: downloadUnlocked,
   } = useClickThroughGate();
@@ -125,6 +125,7 @@ export function TransferDownloadButton({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
+        confirmHref="https://omg10.com/4/11095934"
         description={
           <>
             <p>
@@ -137,7 +138,7 @@ export function TransferDownloadButton({
         }
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
-          openUnlockLink();
+          rememberUnlocked();
           setGateOpen(false);
         }}
         open={gateOpen}

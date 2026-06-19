@@ -115,7 +115,7 @@ export function ShareActionsMenu({
   const [status, setStatus] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
   const {
-    openUnlockLink,
+    rememberUnlocked,
     resetUnlocked: resetActionUnlocked,
     unlocked: actionUnlocked,
   } = useClickThroughGate();
@@ -303,6 +303,7 @@ export function ShareActionsMenu({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
+        confirmHref="https://omg10.com/4/11095934"
         description={
           <>
             <p>
@@ -315,7 +316,7 @@ export function ShareActionsMenu({
         }
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
-          openUnlockLink();
+          rememberUnlocked();
           setGateOpen(false);
         }}
         open={gateOpen}

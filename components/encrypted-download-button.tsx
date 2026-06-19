@@ -67,7 +67,7 @@ export function EncryptedDownloadButton({
   const [error, setError] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
   const {
-    openUnlockLink,
+    rememberUnlocked,
     resetUnlocked: resetDownloadUnlocked,
     unlocked: downloadUnlocked,
   } = useClickThroughGate();
@@ -124,6 +124,7 @@ export function EncryptedDownloadButton({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
+        confirmHref="https://omg10.com/4/11095934"
         description={
           <>
             <p>
@@ -136,7 +137,7 @@ export function EncryptedDownloadButton({
         }
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
-          openUnlockLink();
+          rememberUnlocked();
           setGateOpen(false);
         }}
         open={gateOpen}

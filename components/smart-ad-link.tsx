@@ -35,6 +35,7 @@ export function SmartAdLink({
       </span>
       <ActionGateDialog
         confirmLabel="Link öffnen"
+        confirmHref={href}
         description={
           <>
             <p>
@@ -46,13 +47,7 @@ export function SmartAdLink({
           </>
         }
         onCancel={() => setOpen(false)}
-        onConfirm={() => {
-          const popup = window.open(href, "_blank", "noopener,noreferrer");
-          if (!popup) {
-            window.location.href = href;
-          }
-          setOpen(false);
-        }}
+        onConfirm={() => setOpen(false)}
         open={open}
         title="Externer Link"
       />

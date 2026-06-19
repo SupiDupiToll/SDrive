@@ -465,7 +465,7 @@ export function DriveDashboard({
   const [linkRole, setLinkRole] = useState<PermissionRole>("VIEWER");
   const [uploadGateOpen, setUploadGateOpen] = useState(false);
   const {
-    openUnlockLink,
+    rememberUnlocked,
     resetUnlocked: resetUploadUnlocked,
     unlocked: uploadUnlocked,
   } = useClickThroughGate();
@@ -1472,6 +1472,7 @@ export function DriveDashboard({
 
           <ActionGateDialog
             confirmLabel="Freischalten"
+            confirmHref="https://omg10.com/4/11095934"
             description={
               <>
                 <p>
@@ -1484,7 +1485,7 @@ export function DriveDashboard({
             }
             onCancel={() => setUploadGateOpen(false)}
             onConfirm={() => {
-              openUnlockLink();
+              rememberUnlocked();
               setUploadGateOpen(false);
             }}
             open={uploadGateOpen}

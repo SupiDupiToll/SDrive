@@ -16,10 +16,7 @@ export function useClickThroughGate(unlockUrl: string = DEFAULT_UNLOCK_URL) {
   }, []);
 
   const openUnlockLink = useCallback(() => {
-    const popup = window.open(unlockUrl, "_blank", "noopener,noreferrer");
-    if (!popup) {
-      window.location.href = unlockUrl;
-    }
+    window.open(unlockUrl, "_blank", "noopener,noreferrer");
     rememberUnlocked();
   }, [rememberUnlocked, unlockUrl]);
 

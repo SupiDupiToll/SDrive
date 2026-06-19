@@ -35,7 +35,7 @@ export default function DocumentViewer({
   const [error, setError] = useState<string | null>(null);
   const [downloadGateOpen, setDownloadGateOpen] = useState(false);
   const {
-    openUnlockLink,
+    rememberUnlocked,
     resetUnlocked: resetDownloadUnlocked,
     unlocked: downloadUnlocked,
   } = useClickThroughGate();
@@ -226,6 +226,7 @@ export default function DocumentViewer({
 
         <ActionGateDialog
           confirmLabel="Freischalten"
+          confirmHref="https://omg10.com/4/11095934"
           description={
             <>
               <p>
@@ -238,7 +239,7 @@ export default function DocumentViewer({
           }
           onCancel={() => setDownloadGateOpen(false)}
           onConfirm={() => {
-            openUnlockLink();
+            rememberUnlocked();
             setDownloadGateOpen(false);
           }}
           open={downloadGateOpen}

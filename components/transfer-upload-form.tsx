@@ -153,7 +153,7 @@ export function TransferUploadForm({
   const successWindowRef = useRef<Window | null>(null);
   const [transferGateOpen, setTransferGateOpen] = useState(false);
   const {
-    openUnlockLink,
+    rememberUnlocked,
     resetUnlocked: resetTransferUnlocked,
     unlocked: transferUnlocked,
   } = useClickThroughGate();
@@ -608,6 +608,7 @@ export function TransferUploadForm({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
+        confirmHref="https://omg10.com/4/11095934"
         description={
           <>
             <p>
@@ -620,7 +621,7 @@ export function TransferUploadForm({
         }
         onCancel={() => setTransferGateOpen(false)}
         onConfirm={() => {
-          openUnlockLink();
+          rememberUnlocked();
           setTransferGateOpen(false);
         }}
         open={transferGateOpen}
