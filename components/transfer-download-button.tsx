@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
+import { useClickThroughGate } from "@/components/use-click-through-gate";
 
 type TransferDownloadButtonProps = {
   href: string;
@@ -17,18 +17,7 @@ export function TransferDownloadButton({
 }: TransferDownloadButtonProps) {
   const [challengeOpen, setChallengeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [gateOpen, setGateOpen] = useState(false);
-  const [downloadUnlocked, setDownloadUnlocked] = useState(() => {
-    if (typeof window === "undefined") {
-      return false;
-    }
-
-    try {
-      return window.sessionStorage.getItem("drive-hub:transfer-download-unlocked") === "1";
-    } catch {
-      return false;
-    }
-  });
+  const { openUnlockLink, unlocked: downloadUnlocked } = useClickThroughGate();
   const successWindowRef = useRef<Window | null>(null);
 
   function buildSuccessUrl(downloadUrl: string) {
@@ -55,16 +44,6 @@ export function TransferDownloadButton({
 
   function triggerDownload(token: string) {
     openSuccessTab(href, token);
-  }
-
-  function rememberDownloadUnlocked() {
-    setDownloadUnlocked(true);
-
-    try {
-      window.sessionStorage.setItem("drive-hub:transfer-download-unlocked", "1");
-    } catch {
-      // Ignore storage failures in restricted contexts.
-    }
   }
 
   function startDownloadFlow() {
@@ -98,10 +77,14 @@ export function TransferDownloadButton({
             return;
           }
 
-          setGateOpen(true);
+          openUnlockLink();
         }}
       >
-        {busy ? "Prüfe..." : label}
+        {busy
+          ? "Prüfe..."
+          : downloadUnlocked
+            ? label
+            : "Download freischalten"}
       </button>
 
       {challengeOpen && siteKey ? (
@@ -138,27 +121,6 @@ export function TransferDownloadButton({
           </button>
         </div>
       ) : null}
-
-      <ActionGateDialog
-        confirmLabel="Download freischalten"
-        description={
-          <>
-            <p>
-              Der Download wird anschließend vorbereitet. Falls ein Captcha
-              erscheint, dort abschließen und den Tab danach wieder schließen.
-            </p>
-            <p>Danach kannst du hier direkt weitermachen.</p>
-          </>
-        }
-        onCancel={() => setGateOpen(false)}
-        onConfirm={() => {
-          rememberDownloadUnlocked();
-          setGateOpen(false);
-          startDownloadFlow();
-        }}
-        open={gateOpen}
-        title="Download öffnen"
-      />
     </div>
   );
 }

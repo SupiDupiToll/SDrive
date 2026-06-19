@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { decryptBlob } from "@/lib/file-crypto";
+import { useClickThroughGate } from "@/components/use-click-through-gate";
 
 type ShareActionsMenuProps = {
   fileId: string;
@@ -112,48 +112,11 @@ export function ShareActionsMenu({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
-  const [gateOpen, setGateOpen] = useState(false);
-  const [gateBusy, setGateBusy] = useState(false);
-  const [gateAction, setGateAction] = useState<
-    "download" | "preview" | "report" | null
-  >(null);
-  const [actionUnlocked, setActionUnlocked] = useState(() => {
-    if (typeof window === "undefined") {
-      return false;
-    }
-
-    try {
-      return window.sessionStorage.getItem("drive-hub:share-action-unlocked") === "1";
-    } catch {
-      return false;
-    }
-  });
+  const { openUnlockLink, unlocked: actionUnlocked } = useClickThroughGate();
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   function openDownloadSuccessTab() {
     window.open("/transfer/success?kind=download", "_blank");
-  }
-
-  function rememberActionUnlocked() {
-    setActionUnlocked(true);
-
-    try {
-      window.sessionStorage.setItem("drive-hub:share-action-unlocked", "1");
-    } catch {
-      // Ignore storage failures in restricted contexts.
-    }
-  }
-
-  function openGate(action: "download" | "preview" | "report") {
-    setGateAction(action);
-    setGateOpen(true);
-  }
-
-  function closeGate() {
-    if (!gateBusy) {
-      setGateOpen(false);
-      setGateAction(null);
-    }
   }
 
   useEffect(() => {
@@ -208,37 +171,6 @@ export function ShareActionsMenu({
     }
   }
 
-  async function runAction(action: "download" | "preview" | "report") {
-    if (action === "download") {
-      await handleDownload();
-      return;
-    }
-
-    if (action === "preview") {
-      handleOpenPreview();
-      return;
-    }
-
-    handleReport();
-  }
-
-  async function handleGateConfirm() {
-    if (!gateAction) {
-      return;
-    }
-
-    setGateBusy(true);
-
-    try {
-      rememberActionUnlocked();
-      setGateOpen(false);
-      await runAction(gateAction);
-      setGateAction(null);
-    } finally {
-      setGateBusy(false);
-    }
-  }
-
   async function handleCopyLink() {
     try {
       await copyText(shareUrl);
@@ -290,7 +222,9 @@ export function ShareActionsMenu({
                 return;
               }
 
-              openGate("download");
+              openUnlockLink();
+              setStatus("Link geöffnet");
+              setOpen(false);
             }}
             role="menuitem"
             type="button"
@@ -321,7 +255,9 @@ export function ShareActionsMenu({
                 return;
               }
 
-              openGate("report");
+              openUnlockLink();
+              setStatus("Link geöffnet");
+              setOpen(false);
             }}
             role="menuitem"
             type="button"
@@ -340,7 +276,9 @@ export function ShareActionsMenu({
                 return;
               }
 
-              openGate("preview");
+              openUnlockLink();
+              setStatus("Link geöffnet");
+              setOpen(false);
             }}
             role="menuitem"
             type="button"
@@ -354,51 +292,6 @@ export function ShareActionsMenu({
           {status ? <p className="share-action-status">{status}</p> : null}
         </div>
       ) : null}
-
-      <ActionGateDialog
-        busy={gateBusy}
-        confirmBusyLabel="Freischalten..."
-        confirmLabel="Aktion freischalten"
-        description={
-          gateAction === "download" ? (
-            <>
-              <p>
-                Der Download wird anschließend gestartet. Falls ein neuer Tab
-                erscheint, dort das Captcha abschließen und den Tab danach
-                wieder schließen.
-              </p>
-              <p>Danach kannst du hier direkt weitermachen.</p>
-            </>
-          ) : gateAction === "preview" ? (
-            <>
-              <p>
-                Die Datei wird in einem neuen Tab geöffnet. Falls ein Captcha
-                erscheint, dort abschließen und den Tab danach wieder
-                schließen.
-              </p>
-              <p>Danach kannst du hier direkt weitermachen.</p>
-            </>
-          ) : (
-            <>
-              <p>
-                Die Mail-App wird geöffnet. Falls ein Captcha erscheint, dort
-                abschließen und danach zur Website zurückkommen.
-              </p>
-              <p>Danach kannst du hier direkt weitermachen.</p>
-            </>
-          )
-        }
-        onCancel={closeGate}
-        onConfirm={() => void handleGateConfirm()}
-        open={gateOpen}
-        title={
-          gateAction === "download"
-            ? "Download öffnen"
-            : gateAction === "preview"
-              ? "Vorschau öffnen"
-              : "Meldung öffnen"
-        }
-      />
     </div>
   );
 }

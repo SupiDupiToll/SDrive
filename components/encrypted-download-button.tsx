@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { decryptBlob } from "@/lib/file-crypto";
+import { useClickThroughGate } from "@/components/use-click-through-gate";
 
 type Props = {
   fileId: string;
@@ -66,31 +66,10 @@ export function EncryptedDownloadButton({
 }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [gateOpen, setGateOpen] = useState(false);
-  const [downloadUnlocked, setDownloadUnlocked] = useState(() => {
-    if (typeof window === "undefined") {
-      return false;
-    }
-
-    try {
-      return window.sessionStorage.getItem("drive-hub:download-unlocked") === "1";
-    } catch {
-      return false;
-    }
-  });
+  const { openUnlockLink, unlocked: downloadUnlocked } = useClickThroughGate();
 
   function openDownloadSuccessTab() {
     window.open("/transfer/success?kind=download", "_blank");
-  }
-
-  function rememberDownloadUnlocked() {
-    setDownloadUnlocked(true);
-
-    try {
-      window.sessionStorage.setItem("drive-hub:download-unlocked", "1");
-    } catch {
-      // Ignore storage failures in restricted contexts.
-    }
   }
 
   async function handleDownload() {
@@ -130,35 +109,17 @@ export function EncryptedDownloadButton({
             return;
           }
 
-          setGateOpen(true);
+          openUnlockLink();
         }}
         type="button"
       >
-        {busy ? "Arbeitet..." : label}
+        {busy
+          ? "Arbeitet..."
+          : downloadUnlocked
+            ? label
+            : "Download freischalten"}
       </button>
       {error ? <p className="status status-error" style={{ marginTop: 10 }}>{error}</p> : null}
-
-      <ActionGateDialog
-        confirmLabel="Download freischalten"
-        description={
-          <>
-            <p>
-              Der Download startet anschließend in einem neuen Tab oder direkt
-              im Browser. Falls ein Captcha erscheint, dort abschließen und
-              den Tab danach wieder schließen.
-            </p>
-            <p>Danach kannst du hier direkt weitermachen.</p>
-          </>
-        }
-        onCancel={() => setGateOpen(false)}
-        onConfirm={() => {
-          rememberDownloadUnlocked();
-          setGateOpen(false);
-          void handleDownload();
-        }}
-        open={gateOpen}
-        title="Download öffnen"
-      />
     </div>
   );
 }

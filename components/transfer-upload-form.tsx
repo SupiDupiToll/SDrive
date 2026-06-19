@@ -9,7 +9,6 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
-import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 import { SmartAdLink } from "@/components/smart-ad-link";
 import { TransferFilePreview } from "@/components/transfer-file-preview";
@@ -18,6 +17,7 @@ import {
   deleteFileOnStreamshare,
   uploadFileToStreamshareWithProgress,
 } from "@/lib/streamshare-client";
+import { useClickThroughGate } from "@/components/use-click-through-gate";
 
 type TransferUploadFormProps = {
   turnstileSiteKey: string | null;
@@ -150,32 +150,8 @@ export function TransferUploadForm({
   const [dragActive, setDragActive] = useState(false);
   const dropDepthRef = useRef(0);
   const successWindowRef = useRef<Window | null>(null);
-  const [transferGateOpen, setTransferGateOpen] = useState(false);
-  const [transferGateBusy, setTransferGateBusy] = useState(false);
-  const [transferGateError, setTransferGateError] = useState<string | null>(
-    null,
-  );
-  const [transferUnlocked, setTransferUnlocked] = useState(() => {
-    if (typeof window === "undefined") {
-      return false;
-    }
-
-    try {
-      return window.sessionStorage.getItem("drive-hub:transfer-unlocked") === "1";
-    } catch {
-      return false;
-    }
-  });
-
-  function rememberTransferUnlocked() {
-    setTransferUnlocked(true);
-
-    try {
-      window.sessionStorage.setItem("drive-hub:transfer-unlocked", "1");
-    } catch {
-      // Ignore storage failures in restricted contexts.
-    }
-  }
+  const { openUnlockLink, unlocked: transferUnlocked } =
+    useClickThroughGate();
 
   const totalBytes = useMemo(
     () => files.reduce((sum, file) => sum + file.size, 0),
@@ -342,38 +318,18 @@ export function TransferUploadForm({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (!transferUnlocked) {
+      openUnlockLink();
+      return;
+    }
+
     const validationError = getTransferValidationError();
     if (validationError) {
       setError(validationError);
       return;
     }
 
-    if (!transferUnlocked) {
-      setTransferGateError(null);
-      setTransferGateOpen(true);
-      return;
-    }
-
     void submitTransfer();
-  }
-
-  async function handleTransferGateConfirm() {
-    setTransferGateBusy(true);
-    setTransferGateError(null);
-
-    try {
-      rememberTransferUnlocked();
-      setTransferGateOpen(false);
-      await submitTransfer();
-    } catch (gateError) {
-      setTransferGateError(
-        gateError instanceof Error
-          ? gateError.message
-          : "Transfer konnte nicht erstellt werden.",
-      );
-    } finally {
-      setTransferGateBusy(false);
-    }
   }
 
   function addFiles(nextFiles: File[]) {
@@ -641,34 +597,8 @@ export function TransferUploadForm({
         disabled={busy || !turnstileSiteKey || !acceptedTerms}
         type="submit"
       >
-        {busy ? "Arbeitet..." : "Transfer erstellen"}
+        {busy ? "Arbeitet..." : transferUnlocked ? "Transfer erstellen" : "Transfer freischalten"}
       </button>
-
-      <ActionGateDialog
-        busy={busy || transferGateBusy}
-        confirmBusyLabel="Freischalten..."
-        confirmLabel="Transfer freischalten"
-        description={
-          <>
-            <p>
-              Der Transfer wird in einem neuen Tab vorbereitet. Dort das
-              Captcha abschließen, falls es erscheint, und den Tab danach
-              wieder schließen.
-            </p>
-            <p>Danach kannst du hier direkt weitermachen.</p>
-          </>
-        }
-        error={transferGateError}
-        onCancel={() => {
-          if (!busy) {
-            setTransferGateOpen(false);
-            setTransferGateError(null);
-          }
-        }}
-        onConfirm={() => void handleTransferGateConfirm()}
-        open={transferGateOpen}
-        title="Transfer öffnen"
-      />
     </form>
   );
 }

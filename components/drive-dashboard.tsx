@@ -11,7 +11,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { CustomVideoPlayer } from "@/components/custom-video-player";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { RichTextPreview } from "@/components/rich-text-preview";
@@ -22,6 +21,7 @@ import {
   deleteFileOnStreamshare,
   uploadFileToStreamshareWithProgress,
 } from "@/lib/streamshare-client";
+import { useClickThroughGate } from "@/components/use-click-through-gate";
 import {
   canPreviewFile,
   getFileTypeLabel,
@@ -462,31 +462,10 @@ export function DriveDashboard({
   const [shareEmail, setShareEmail] = useState("");
   const [shareRole, setShareRole] = useState<PermissionRole>("VIEWER");
   const [linkRole, setLinkRole] = useState<PermissionRole>("VIEWER");
-  const [uploadGateOpen, setUploadGateOpen] = useState(false);
-  const [uploadUnlocked, setUploadUnlocked] = useState(() => {
-    if (typeof window === "undefined") {
-      return false;
-    }
-
-    try {
-      return window.sessionStorage.getItem("drive-hub:upload-unlocked") === "1";
-    } catch {
-      return false;
-    }
-  });
+  const { openUnlockLink, unlocked: uploadUnlocked } = useClickThroughGate();
   const router = useRouter();
   const uploadSuccessWindowRef = useRef<Window | null>(null);
   const uploadSessionRef = useRef<string | null>(null);
-
-  function rememberUploadUnlocked() {
-    setUploadUnlocked(true);
-
-    try {
-      window.sessionStorage.setItem("drive-hub:upload-unlocked", "1");
-    } catch {
-      // Ignore storage failures in locked-down browsers.
-    }
-  }
 
   function openUploadSuccessWindow() {
     if (
@@ -549,12 +528,6 @@ export function DriveDashboard({
     }
 
     window.open(uploadUrl.toString(), "_blank");
-  }
-
-  async function handleUploadGateConfirm() {
-    rememberUploadUnlocked();
-    setUploadGateOpen(false);
-    openDriveUploadPage();
   }
 
   const folderMap = useMemo(
@@ -1425,11 +1398,11 @@ export function DriveDashboard({
                   return;
                 }
 
-                setUploadGateOpen(true);
+                openUnlockLink();
               }}
               type="button"
             >
-              Upload
+              {uploadUnlocked ? "Upload öffnen" : "Upload freischalten"}
             </button>
           </div>
 
@@ -1489,24 +1462,6 @@ export function DriveDashboard({
               </small>
             </div>
           ) : null}
-
-          <ActionGateDialog
-            confirmLabel="Upload freischalten"
-            description={
-              <>
-                <p>
-                  Der Upload öffnet sich in einem neuen Tab. Dort die Dateien
-                  hochladen, ein mögliches Captcha abschließen und den Tab
-                  danach wieder schließen.
-                </p>
-                <p>Danach kannst du hier direkt weitermachen.</p>
-              </>
-            }
-            onCancel={() => setUploadGateOpen(false)}
-            onConfirm={() => void handleUploadGateConfirm()}
-            open={uploadGateOpen}
-            title="Upload öffnen"
-          />
 
           <LogoutButton />
         </div>
