@@ -226,7 +226,7 @@ export function DriveUploadView({
     <main id="main-content" className="app-shell drive-upload-shell">
       <header className="topbar">
         <div className="brand-block">
-          <div className="brand-mark" aria-hidden="true" />
+          <div className="brand-mark">S</div>
           <div>
             <strong>SDrive Upload</strong>
             <span>{currentUserName}</span>

@@ -1312,7 +1312,7 @@ export function DriveDashboard({
     >
       <header className="topbar">
         <div className="brand-block">
-          <div className="brand-mark" aria-hidden="true" />
+          <div className="brand-mark">S</div>
           <div>
             <strong>SDrive</strong>
             <span>{currentUserName}</span>

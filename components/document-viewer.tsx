@@ -109,7 +109,7 @@ export default function DocumentViewer({
     <main id="main-content" className="app-shell editor-shell">
       <header className="topbar editor-topbar">
         <div className="brand-block">
-          <div className="brand-mark" aria-hidden="true" />
+          <div className="brand-mark">S</div>
           <div>
             <strong>Microsoft Office Online</strong>
             <span>{file.name}</span>

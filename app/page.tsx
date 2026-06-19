@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { DriveDashboard } from "@/components/drive-dashboard";
-import { SmartAdLink } from "@/components/smart-ad-link";
 import { getCurrentUser, isAdminEmail } from "@/lib/auth";
 import { listAccessibleFiles, listOwnedFolders } from "@/lib/drive";
 import { getUserLimit, getUserUsage, listAdminUsers } from "@/lib/limits";
@@ -12,98 +11,61 @@ export default async function HomePage() {
   if (!user) {
     return (
       <main id="main-content" className="landing-shell auth-shell">
-        <section className="auth-grid service-grid">
-          <article className="service-card service-card-transfer">
-            <div className="service-card-visual">
-              <div
-                className="service-card-orb service-card-orb-primary"
-                aria-hidden="true"
-              />
-              <div
-                className="service-card-orb service-card-orb-secondary"
-                aria-hidden="true"
-              />
-              <div className="service-card-badge">Send</div>
+        <section className="landing-hero">
+          <div className="landing-hero-copy">
+            <p className="eyebrow">SDrive</p>
+            <h1>
+              Dateien senden.
+              <br />
+              Ablage. Geteilt.
+            </h1>
+            <p className="hero-copy">
+              Ohne Konto Dateien verschicken oder mit einem Konto eine
+              persoenliche Ablage nutzen. Beides verschluesselt, beides kostenlos.
+            </p>
+            <div className="actions-row">
+              <Link className="primary-button" href="/transfer">
+                Dateien senden
+              </Link>
+              <Link className="secondary-button" href="/handler/sign-in">
+                Einloggen
+              </Link>
             </div>
-            <div className="service-card-copy">
-              <p className="eyebrow">Public Transfer</p>
-              <h1>Dateien senden.</h1>
-              <p className="hero-copy">
-                Kurz teilen, optional{" "}
-                <SmartAdLink href="https://omg10.com/4/11095934">
-                  schützen
-                </SmartAdLink>
-                , ohne Konto und mit maximal 7 Tagen Laufzeit.
-              </p>
-              <p className="section-copy">
-                Der Transfer ist für schnellen Versand gedacht, nicht für die
-                dauerhafte{" "}
-                <SmartAdLink href="https://omg10.com/4/11095934">
-                  Ablage
-                </SmartAdLink>
-                .
-              </p>
-              <div className="share-meta-row">
-                <span className="status-pill status-pill-accent">
-                  Turnstile zuerst
-                </span>
-                <span className="status-pill">Passwort optional</span>
-                <span className="status-pill">Max. 7 Tage</span>
-              </div>
-              <div className="service-card-actions">
-                <Link className="primary-button" href="/transfer">
-                  Dateien senden
-                </Link>
-                <Link className="secondary-button" href="/handler/sign-in">
-                  Einloggen
-                </Link>
-              </div>
-            </div>
-          </article>
+          </div>
 
-          <article className="service-card service-card-drive">
-            <div className="service-card-visual">
-              <div className="service-card-frame">
-                <div className="drive-icon drive-icon-blue">S</div>
-                <div className="service-card-mini-stack">
-                  <div>
-                    <strong>Projektbrief.pdf</strong>
-                    <span>Ordner · Dateien · Links</span>
-                  </div>
-                  <div className="service-card-mini-row">
-                    <span className="status-pill">Ablage</span>
-                    <span className="status-pill status-pill-accent">Live</span>
-                  </div>
-                </div>
+          <div className="landing-services">
+            <article className="service-card service-card-transfer">
+              <div className="service-card-icon">
+                <span aria-hidden="true">&#8599;</span>
               </div>
-            </div>
-            <div className="service-card-copy">
-              <p className="eyebrow">SDrive</p>
-              <h1>Normale Ablage.</h1>
-              <p className="hero-copy">
-                Ordner, Dateien und{" "}
-                <SmartAdLink href="https://omg10.com/4/11095934">
-                  Freigaben
-                </SmartAdLink>{" "}
-                in einer klaren Oberfläche für den täglichen Speicher.
-              </p>
-              <p className="section-copy">
-                Für Kurzlinks und geteilte Dateien gibt es den{" "}
-                <SmartAdLink href="https://omg10.com/4/11095934">
-                  Transfer
-                </SmartAdLink>
-                .
-              </p>
-              <div className="service-card-actions">
-                <Link className="primary-button" href="/handler/sign-in">
-                  Zur Ablage
-                </Link>
-                <Link className="secondary-button" href="/handler/sign-up">
-                  Konto erstellen
-                </Link>
+              <div className="service-card-body">
+                <strong>Transfer</strong>
+                <p>
+                  Kurzfristig Dateien verschicken, optional mit Passwort und
+                  maximal 7 Tagen Laufzeit. Ohne Konto nutzbar.
+                </p>
               </div>
-            </div>
-          </article>
+              <Link className="tertiary-button" href="/transfer">
+                Senden &rarr;
+              </Link>
+            </article>
+
+            <article className="service-card service-card-drive">
+              <div className="service-card-icon">
+                <span aria-hidden="true">S</span>
+              </div>
+              <div className="service-card-body">
+                <strong>SDrive</strong>
+                <p>
+                  Persoenliche Ablage mit Ordnern, Freigaben und
+                  Dateivorschau. Verschluesselt im Browser.
+                </p>
+              </div>
+              <Link className="tertiary-button" href="/handler/sign-up">
+                Konto erstellen &rarr;
+              </Link>
+            </article>
+          </div>
         </section>
       </main>
     );
