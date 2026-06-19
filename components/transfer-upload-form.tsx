@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
+import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 import { SmartAdLink } from "@/components/smart-ad-link";
 import { TransferFilePreview } from "@/components/transfer-file-preview";
@@ -150,6 +151,7 @@ export function TransferUploadForm({
   const [dragActive, setDragActive] = useState(false);
   const dropDepthRef = useRef(0);
   const successWindowRef = useRef<Window | null>(null);
+  const [transferGateOpen, setTransferGateOpen] = useState(false);
   const { openUnlockLink, unlocked: transferUnlocked } =
     useClickThroughGate();
 
@@ -318,14 +320,14 @@ export function TransferUploadForm({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!transferUnlocked) {
-      openUnlockLink();
-      return;
-    }
-
     const validationError = getTransferValidationError();
     if (validationError) {
       setError(validationError);
+      return;
+    }
+
+    if (!transferUnlocked) {
+      setTransferGateOpen(true);
       return;
     }
 
@@ -599,6 +601,30 @@ export function TransferUploadForm({
       >
         {busy ? "Arbeitet..." : transferUnlocked ? "Transfer erstellen" : "Transfer freischalten"}
       </button>
+
+      <ActionGateDialog
+        confirmLabel="Freischalten"
+        description={
+          <>
+            <p>
+              Der Link öffnet sich in einem neuen Tab. Dort das Captcha
+              abschließen, falls eins erscheint, dann zurück zur Website
+              kommen und den Tab schließen.
+            </p>
+            <p>
+              Danach kannst du hier den Transfer mit dem nächsten Klick
+              wirklich erstellen.
+            </p>
+          </>
+        }
+        onCancel={() => setTransferGateOpen(false)}
+        onConfirm={() => {
+          openUnlockLink();
+          setTransferGateOpen(false);
+        }}
+        open={transferGateOpen}
+        title="Transfer freischalten"
+      />
     </form>
   );
 }

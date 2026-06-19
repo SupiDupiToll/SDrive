@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 import { useClickThroughGate } from "@/components/use-click-through-gate";
 
@@ -17,6 +18,7 @@ export function TransferDownloadButton({
 }: TransferDownloadButtonProps) {
   const [challengeOpen, setChallengeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [gateOpen, setGateOpen] = useState(false);
   const { openUnlockLink, unlocked: downloadUnlocked } = useClickThroughGate();
   const successWindowRef = useRef<Window | null>(null);
 
@@ -77,7 +79,7 @@ export function TransferDownloadButton({
             return;
           }
 
-          openUnlockLink();
+          setGateOpen(true);
         }}
       >
         {busy
@@ -121,6 +123,26 @@ export function TransferDownloadButton({
           </button>
         </div>
       ) : null}
+
+      <ActionGateDialog
+        confirmLabel="Freischalten"
+        description={
+          <>
+            <p>
+              Der Link öffnet sich in einem neuen Tab. Falls dort ein Captcha
+              erscheint, bitte lösen und danach wieder hierher zurückkommen.
+            </p>
+            <p>Danach kannst du den Download mit dem nächsten Klick starten.</p>
+          </>
+        }
+        onCancel={() => setGateOpen(false)}
+        onConfirm={() => {
+          openUnlockLink();
+          setGateOpen(false);
+        }}
+        open={gateOpen}
+        title="Download freischalten"
+      />
     </div>
   );
 }

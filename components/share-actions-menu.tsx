@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { decryptBlob } from "@/lib/file-crypto";
 import { useClickThroughGate } from "@/components/use-click-through-gate";
 
@@ -112,6 +113,7 @@ export function ShareActionsMenu({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [gateOpen, setGateOpen] = useState(false);
   const { openUnlockLink, unlocked: actionUnlocked } = useClickThroughGate();
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -197,6 +199,11 @@ export function ShareActionsMenu({
     setOpen(false);
   }
 
+  function handleGateOpen() {
+    setGateOpen(true);
+    setOpen(false);
+  }
+
   return (
     <div className="share-actions-menu" ref={menuRef}>
       <button
@@ -222,9 +229,7 @@ export function ShareActionsMenu({
                 return;
               }
 
-              openUnlockLink();
-              setStatus("Link geöffnet");
-              setOpen(false);
+              handleGateOpen();
             }}
             role="menuitem"
             type="button"
@@ -255,9 +260,7 @@ export function ShareActionsMenu({
                 return;
               }
 
-              openUnlockLink();
-              setStatus("Link geöffnet");
-              setOpen(false);
+              handleGateOpen();
             }}
             role="menuitem"
             type="button"
@@ -276,9 +279,7 @@ export function ShareActionsMenu({
                 return;
               }
 
-              openUnlockLink();
-              setStatus("Link geöffnet");
-              setOpen(false);
+              handleGateOpen();
             }}
             role="menuitem"
             type="button"
@@ -292,6 +293,26 @@ export function ShareActionsMenu({
           {status ? <p className="share-action-status">{status}</p> : null}
         </div>
       ) : null}
+
+      <ActionGateDialog
+        confirmLabel="Freischalten"
+        description={
+          <>
+            <p>
+              Der Link öffnet sich in einem neuen Tab. Falls dort ein Captcha
+              erscheint, bitte lösen und danach wieder hierher zurückkommen.
+            </p>
+            <p>Danach kannst du die eigentliche Aktion mit dem nächsten Klick ausführen.</p>
+          </>
+        }
+        onCancel={() => setGateOpen(false)}
+        onConfirm={() => {
+          openUnlockLink();
+          setGateOpen(false);
+        }}
+        open={gateOpen}
+        title="Aktion freischalten"
+      />
     </div>
   );
 }

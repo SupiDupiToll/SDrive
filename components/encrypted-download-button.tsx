@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { decryptBlob } from "@/lib/file-crypto";
 import { useClickThroughGate } from "@/components/use-click-through-gate";
 
@@ -66,6 +67,7 @@ export function EncryptedDownloadButton({
 }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [gateOpen, setGateOpen] = useState(false);
   const { openUnlockLink, unlocked: downloadUnlocked } = useClickThroughGate();
 
   function openDownloadSuccessTab() {
@@ -109,7 +111,7 @@ export function EncryptedDownloadButton({
             return;
           }
 
-          openUnlockLink();
+          setGateOpen(true);
         }}
         type="button"
       >
@@ -120,6 +122,26 @@ export function EncryptedDownloadButton({
             : "Download freischalten"}
       </button>
       {error ? <p className="status status-error" style={{ marginTop: 10 }}>{error}</p> : null}
+
+      <ActionGateDialog
+        confirmLabel="Freischalten"
+        description={
+          <>
+            <p>
+              Der Link öffnet sich in einem neuen Tab. Falls dort ein Captcha
+              kommt, bitte lösen und danach wieder hierher zurückkommen.
+            </p>
+            <p>Den neuen Tab danach einfach schließen.</p>
+          </>
+        }
+        onCancel={() => setGateOpen(false)}
+        onConfirm={() => {
+          openUnlockLink();
+          setGateOpen(false);
+        }}
+        open={gateOpen}
+        title="Download freischalten"
+      />
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { CustomVideoPlayer } from "@/components/custom-video-player";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { RichTextPreview } from "@/components/rich-text-preview";
@@ -462,6 +463,7 @@ export function DriveDashboard({
   const [shareEmail, setShareEmail] = useState("");
   const [shareRole, setShareRole] = useState<PermissionRole>("VIEWER");
   const [linkRole, setLinkRole] = useState<PermissionRole>("VIEWER");
+  const [uploadGateOpen, setUploadGateOpen] = useState(false);
   const { openUnlockLink, unlocked: uploadUnlocked } = useClickThroughGate();
   const router = useRouter();
   const uploadSuccessWindowRef = useRef<Window | null>(null);
@@ -1398,7 +1400,7 @@ export function DriveDashboard({
                   return;
                 }
 
-                openUnlockLink();
+                setUploadGateOpen(true);
               }}
               type="button"
             >
@@ -1462,6 +1464,30 @@ export function DriveDashboard({
               </small>
             </div>
           ) : null}
+
+          <ActionGateDialog
+            confirmLabel="Freischalten"
+            description={
+              <>
+                <p>
+                  Der Link öffnet sich in einem neuen Tab. Dort das Captcha
+                  abschließen, falls es erscheint, und danach wieder zu dieser
+                  Website zurückkommen.
+                </p>
+                <p>
+                  Danach kannst du hier mit dem nächsten Klick den Upload
+                  wirklich öffnen.
+                </p>
+              </>
+            }
+            onCancel={() => setUploadGateOpen(false)}
+            onConfirm={() => {
+              openUnlockLink();
+              setUploadGateOpen(false);
+            }}
+            open={uploadGateOpen}
+            title="Upload freischalten"
+          />
 
           <LogoutButton />
         </div>

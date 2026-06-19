@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { isMicrosoftOfficeViewerSupportedFile } from "@/lib/file-types";
 import { useClickThroughGate } from "@/components/use-click-through-gate";
@@ -32,6 +33,7 @@ export default function DocumentViewer({
   const [publicUrl, setPublicUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [downloadGateOpen, setDownloadGateOpen] = useState(false);
   const { openUnlockLink, unlocked: downloadUnlocked } = useClickThroughGate();
 
   const supported = useMemo(
@@ -118,7 +120,7 @@ export default function DocumentViewer({
       return;
     }
 
-    openUnlockLink();
+    setDownloadGateOpen(true);
   }
 
   return (
@@ -216,6 +218,26 @@ export default function DocumentViewer({
             />
           )}
         </div>
+
+        <ActionGateDialog
+          confirmLabel="Freischalten"
+          description={
+            <>
+              <p>
+                Der Link öffnet sich in einem neuen Tab. Wenn dort ein Captcha
+                auftaucht, bitte lösen und danach wieder hierher zurückkommen.
+              </p>
+              <p>Den neuen Tab danach einfach schließen.</p>
+            </>
+          }
+          onCancel={() => setDownloadGateOpen(false)}
+          onConfirm={() => {
+            openUnlockLink();
+            setDownloadGateOpen(false);
+          }}
+          open={downloadGateOpen}
+          title="Download freischalten"
+        />
       </section>
     </main>
   );
