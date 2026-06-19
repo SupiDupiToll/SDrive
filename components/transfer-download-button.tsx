@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 
 type TransferDownloadButtonProps = {
@@ -16,6 +17,18 @@ export function TransferDownloadButton({
 }: TransferDownloadButtonProps) {
   const [challengeOpen, setChallengeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [gateOpen, setGateOpen] = useState(false);
+  const [downloadUnlocked, setDownloadUnlocked] = useState(() => {
+    if (typeof window === "undefined") {
+      return false;
+    }
+
+    try {
+      return window.sessionStorage.getItem("drive-hub:transfer-download-unlocked") === "1";
+    } catch {
+      return false;
+    }
+  });
   const successWindowRef = useRef<Window | null>(null);
 
   function buildSuccessUrl(downloadUrl: string) {
@@ -44,6 +57,35 @@ export function TransferDownloadButton({
     openSuccessTab(href, token);
   }
 
+  function rememberDownloadUnlocked() {
+    setDownloadUnlocked(true);
+
+    try {
+      window.sessionStorage.setItem("drive-hub:transfer-download-unlocked", "1");
+    } catch {
+      // Ignore storage failures in restricted contexts.
+    }
+  }
+
+  function startDownloadFlow() {
+    setBusy(true);
+    successWindowRef.current = window.open("", "_blank");
+    if (successWindowRef.current) {
+      successWindowRef.current.document.write(
+        "<!doctype html><title>Download</title><body style=\"margin:0;display:grid;place-items:center;min-height:100vh;font-family:Arial,sans-serif;background:#f6f8fc;color:#152644\"><div style=\"padding:24px;text-align:center\"><strong style=\"display:block;font-size:1.2rem;margin-bottom:8px\">Download wird vorbereitet</strong><span>Bitte kurz warten.</span></div></body>",
+      );
+      successWindowRef.current.document.close();
+    }
+
+    if (!siteKey) {
+      openSuccessTab(href, null);
+      setBusy(false);
+      return;
+    }
+
+    setChallengeOpen(true);
+  }
+
   return (
     <div className="transfer-download-control">
       <button
@@ -51,21 +93,12 @@ export function TransferDownloadButton({
         disabled={busy}
         type="button"
         onClick={() => {
-          setBusy(true);
-          successWindowRef.current = window.open("", "_blank");
-          if (successWindowRef.current) {
-            successWindowRef.current.document.write(
-              "<!doctype html><title>Download</title><body style=\"margin:0;display:grid;place-items:center;min-height:100vh;font-family:Arial,sans-serif;background:#f6f8fc;color:#152644\"><div style=\"padding:24px;text-align:center\"><strong style=\"display:block;font-size:1.2rem;margin-bottom:8px\">Download wird vorbereitet</strong><span>Bitte kurz warten.</span></div></body>",
-            );
-            successWindowRef.current.document.close();
-          }
-
-          if (!siteKey) {
-            openSuccessTab(href, null);
+          if (downloadUnlocked) {
+            startDownloadFlow();
             return;
           }
 
-          setChallengeOpen(true);
+          setGateOpen(true);
         }}
       >
         {busy ? "Prüfe..." : label}
@@ -105,6 +138,27 @@ export function TransferDownloadButton({
           </button>
         </div>
       ) : null}
+
+      <ActionGateDialog
+        confirmLabel="Download freischalten"
+        description={
+          <>
+            <p>
+              Der Download wird anschließend vorbereitet. Falls ein Captcha
+              erscheint, dort abschließen und den Tab danach wieder schließen.
+            </p>
+            <p>Danach kannst du hier direkt weitermachen.</p>
+          </>
+        }
+        onCancel={() => setGateOpen(false)}
+        onConfirm={() => {
+          rememberDownloadUnlocked();
+          setGateOpen(false);
+          startDownloadFlow();
+        }}
+        open={gateOpen}
+        title="Download öffnen"
+      />
     </div>
   );
 }

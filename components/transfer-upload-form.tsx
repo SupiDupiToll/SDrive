@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
+import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 import { SmartAdLink } from "@/components/smart-ad-link";
 import { TransferFilePreview } from "@/components/transfer-file-preview";
@@ -149,33 +150,64 @@ export function TransferUploadForm({
   const [dragActive, setDragActive] = useState(false);
   const dropDepthRef = useRef(0);
   const successWindowRef = useRef<Window | null>(null);
+  const [transferGateOpen, setTransferGateOpen] = useState(false);
+  const [transferGateBusy, setTransferGateBusy] = useState(false);
+  const [transferGateError, setTransferGateError] = useState<string | null>(
+    null,
+  );
+  const [transferUnlocked, setTransferUnlocked] = useState(() => {
+    if (typeof window === "undefined") {
+      return false;
+    }
+
+    try {
+      return window.sessionStorage.getItem("drive-hub:transfer-unlocked") === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  function rememberTransferUnlocked() {
+    setTransferUnlocked(true);
+
+    try {
+      window.sessionStorage.setItem("drive-hub:transfer-unlocked", "1");
+    } catch {
+      // Ignore storage failures in restricted contexts.
+    }
+  }
 
   const totalBytes = useMemo(
     () => files.reduce((sum, file) => sum + file.size, 0),
     [files],
   );
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-
+  function getTransferValidationError() {
     if (files.length === 0) {
-      setError("Bitte mindestens eine Datei auswählen.");
-      return;
+      return "Bitte mindestens eine Datei auswählen.";
     }
 
     if (!acceptedTerms) {
-      setError("Bitte Terms of Service und Datenschutzerklärung akzeptieren.");
-      return;
+      return "Bitte Terms of Service und Datenschutzerklärung akzeptieren.";
     }
 
     if (!turnstileToken) {
-      setError("Bitte zuerst die Turnstile-Prüfung abschließen.");
-      return;
+      return "Bitte zuerst die Turnstile-Prüfung abschließen.";
     }
 
     if (password && password.length < 8) {
-      setError("Passwort muss mindestens 8 Zeichen lang sein.");
+      return "Passwort muss mindestens 8 Zeichen lang sein.";
+    }
+
+    return null;
+  }
+
+  async function submitTransfer() {
+    setError(null);
+
+    const validationError = getTransferValidationError();
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
@@ -304,6 +336,43 @@ export function TransferUploadForm({
       setBusy(false);
       setStage("idle");
       setProgress(null);
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const validationError = getTransferValidationError();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    if (!transferUnlocked) {
+      setTransferGateError(null);
+      setTransferGateOpen(true);
+      return;
+    }
+
+    void submitTransfer();
+  }
+
+  async function handleTransferGateConfirm() {
+    setTransferGateBusy(true);
+    setTransferGateError(null);
+
+    try {
+      rememberTransferUnlocked();
+      setTransferGateOpen(false);
+      await submitTransfer();
+    } catch (gateError) {
+      setTransferGateError(
+        gateError instanceof Error
+          ? gateError.message
+          : "Transfer konnte nicht erstellt werden.",
+      );
+    } finally {
+      setTransferGateBusy(false);
     }
   }
 
@@ -574,6 +643,32 @@ export function TransferUploadForm({
       >
         {busy ? "Arbeitet..." : "Transfer erstellen"}
       </button>
+
+      <ActionGateDialog
+        busy={busy || transferGateBusy}
+        confirmBusyLabel="Freischalten..."
+        confirmLabel="Transfer freischalten"
+        description={
+          <>
+            <p>
+              Der Transfer wird in einem neuen Tab vorbereitet. Dort das
+              Captcha abschließen, falls es erscheint, und den Tab danach
+              wieder schließen.
+            </p>
+            <p>Danach kannst du hier direkt weitermachen.</p>
+          </>
+        }
+        error={transferGateError}
+        onCancel={() => {
+          if (!busy) {
+            setTransferGateOpen(false);
+            setTransferGateError(null);
+          }
+        }}
+        onConfirm={() => void handleTransferGateConfirm()}
+        open={transferGateOpen}
+        title="Transfer öffnen"
+      />
     </form>
   );
 }

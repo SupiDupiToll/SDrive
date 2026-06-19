@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { isMicrosoftOfficeViewerSupportedFile } from "@/lib/file-types";
 
@@ -31,6 +32,18 @@ export default function DocumentViewer({
   const [publicUrl, setPublicUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [downloadGateOpen, setDownloadGateOpen] = useState(false);
+  const [downloadUnlocked, setDownloadUnlocked] = useState(() => {
+    if (typeof window === "undefined") {
+      return false;
+    }
+
+    try {
+      return window.sessionStorage.getItem("drive-hub:viewer-download-unlocked") === "1";
+    } catch {
+      return false;
+    }
+  });
 
   const supported = useMemo(
     () => isMicrosoftOfficeViewerSupportedFile(file),
@@ -105,6 +118,21 @@ export default function DocumentViewer({
     window.open("/transfer/success?kind=download", "_blank");
   }
 
+  function rememberDownloadUnlocked() {
+    setDownloadUnlocked(true);
+
+    try {
+      window.sessionStorage.setItem("drive-hub:viewer-download-unlocked", "1");
+    } catch {
+      // Ignore storage failures in restricted contexts.
+    }
+  }
+
+  function handleDownload() {
+    openDownloadSuccessTab();
+    openDirectFile(downloadUrl);
+  }
+
   return (
     <main id="main-content" className="app-shell editor-shell">
       <header className="topbar editor-topbar">
@@ -123,8 +151,12 @@ export default function DocumentViewer({
           <button
             className="primary-button"
             onClick={() => {
-              openDownloadSuccessTab();
-              openDirectFile(downloadUrl);
+              if (downloadUnlocked) {
+                handleDownload();
+                return;
+              }
+
+              setDownloadGateOpen(true);
             }}
             type="button"
           >
@@ -156,8 +188,12 @@ export default function DocumentViewer({
               <button
                 className="primary-button"
                 onClick={() => {
-                  openDownloadSuccessTab();
-                  openDirectFile(downloadUrl);
+                  if (downloadUnlocked) {
+                    handleDownload();
+                    return;
+                  }
+
+                  setDownloadGateOpen(true);
                 }}
                 type="button"
               >
@@ -175,8 +211,12 @@ export default function DocumentViewer({
                   <button
                     className="primary-button"
                     onClick={() => {
-                      openDownloadSuccessTab();
-                      openDirectFile(downloadUrl);
+                      if (downloadUnlocked) {
+                        handleDownload();
+                        return;
+                      }
+
+                      setDownloadGateOpen(true);
                     }}
                     type="button"
                   >
@@ -196,8 +236,12 @@ export default function DocumentViewer({
               <button
                 className="primary-button"
                 onClick={() => {
-                  openDownloadSuccessTab();
-                  openDirectFile(downloadUrl);
+                  if (downloadUnlocked) {
+                    handleDownload();
+                    return;
+                  }
+
+                  setDownloadGateOpen(true);
                 }}
                 type="button"
               >
@@ -212,6 +256,28 @@ export default function DocumentViewer({
             />
           )}
         </div>
+
+        <ActionGateDialog
+          confirmLabel="Download freischalten"
+          description={
+            <>
+              <p>
+                Der Download wird in einem neuen Tab vorbereitet oder direkt
+                gestartet. Falls ein Captcha erscheint, dort abschließen und
+                den Tab danach wieder schließen.
+              </p>
+              <p>Danach kannst du hier direkt weitermachen.</p>
+            </>
+          }
+          onCancel={() => setDownloadGateOpen(false)}
+          onConfirm={() => {
+            rememberDownloadUnlocked();
+            setDownloadGateOpen(false);
+            handleDownload();
+          }}
+          open={downloadGateOpen}
+          title="Download öffnen"
+        />
       </section>
     </main>
   );
