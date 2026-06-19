@@ -464,7 +464,11 @@ export function DriveDashboard({
   const [shareRole, setShareRole] = useState<PermissionRole>("VIEWER");
   const [linkRole, setLinkRole] = useState<PermissionRole>("VIEWER");
   const [uploadGateOpen, setUploadGateOpen] = useState(false);
-  const { openUnlockLink, unlocked: uploadUnlocked } = useClickThroughGate();
+  const {
+    openUnlockLink,
+    resetUnlocked: resetUploadUnlocked,
+    unlocked: uploadUnlocked,
+  } = useClickThroughGate();
   const router = useRouter();
   const uploadSuccessWindowRef = useRef<Window | null>(null);
   const uploadSessionRef = useRef<string | null>(null);
@@ -1396,6 +1400,7 @@ export function DriveDashboard({
               className="upload-button upload-button-inline"
               onClick={() => {
                 if (uploadUnlocked) {
+                  resetUploadUnlocked();
                   openDriveUploadPage();
                   return;
                 }
@@ -1483,6 +1488,7 @@ export function DriveDashboard({
             onCancel={() => setUploadGateOpen(false)}
             onConfirm={() => {
               openUnlockLink();
+              resetUploadUnlocked();
               setUploadGateOpen(false);
             }}
             open={uploadGateOpen}

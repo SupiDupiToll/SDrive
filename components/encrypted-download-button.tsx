@@ -68,7 +68,11 @@ export function EncryptedDownloadButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
-  const { openUnlockLink, unlocked: downloadUnlocked } = useClickThroughGate();
+  const {
+    openUnlockLink,
+    resetUnlocked: resetDownloadUnlocked,
+    unlocked: downloadUnlocked,
+  } = useClickThroughGate();
 
   function openDownloadSuccessTab() {
     window.open("/transfer/success?kind=download", "_blank");
@@ -107,6 +111,7 @@ export function EncryptedDownloadButton({
         disabled={busy}
         onClick={() => {
           if (downloadUnlocked) {
+            resetDownloadUnlocked();
             void handleDownload();
             return;
           }
@@ -137,6 +142,7 @@ export function EncryptedDownloadButton({
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
           openUnlockLink();
+          resetDownloadUnlocked();
           setGateOpen(false);
         }}
         open={gateOpen}

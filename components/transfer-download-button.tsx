@@ -19,7 +19,11 @@ export function TransferDownloadButton({
   const [challengeOpen, setChallengeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
-  const { openUnlockLink, unlocked: downloadUnlocked } = useClickThroughGate();
+  const {
+    openUnlockLink,
+    resetUnlocked: resetDownloadUnlocked,
+    unlocked: downloadUnlocked,
+  } = useClickThroughGate();
   const successWindowRef = useRef<Window | null>(null);
 
   function buildSuccessUrl(downloadUrl: string) {
@@ -75,6 +79,7 @@ export function TransferDownloadButton({
         type="button"
         onClick={() => {
           if (downloadUnlocked) {
+            resetDownloadUnlocked();
             startDownloadFlow();
             return;
           }
@@ -138,6 +143,7 @@ export function TransferDownloadButton({
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
           openUnlockLink();
+          resetDownloadUnlocked();
           setGateOpen(false);
         }}
         open={gateOpen}

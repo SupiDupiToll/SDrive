@@ -34,7 +34,11 @@ export default function DocumentViewer({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [downloadGateOpen, setDownloadGateOpen] = useState(false);
-  const { openUnlockLink, unlocked: downloadUnlocked } = useClickThroughGate();
+  const {
+    openUnlockLink,
+    resetUnlocked: resetDownloadUnlocked,
+    unlocked: downloadUnlocked,
+  } = useClickThroughGate();
 
   const supported = useMemo(
     () => isMicrosoftOfficeViewerSupportedFile(file),
@@ -116,6 +120,7 @@ export default function DocumentViewer({
 
   function handleDownloadClick() {
     if (downloadUnlocked) {
+      resetDownloadUnlocked();
       handleDownload();
       return;
     }
@@ -233,6 +238,7 @@ export default function DocumentViewer({
           onCancel={() => setDownloadGateOpen(false)}
           onConfirm={() => {
             openUnlockLink();
+            resetDownloadUnlocked();
             setDownloadGateOpen(false);
           }}
           open={downloadGateOpen}

@@ -152,7 +152,11 @@ export function TransferUploadForm({
   const dropDepthRef = useRef(0);
   const successWindowRef = useRef<Window | null>(null);
   const [transferGateOpen, setTransferGateOpen] = useState(false);
-  const { openUnlockLink, unlocked: transferUnlocked } =
+  const {
+    openUnlockLink,
+    resetUnlocked: resetTransferUnlocked,
+    unlocked: transferUnlocked,
+  } =
     useClickThroughGate();
 
   const totalBytes = useMemo(
@@ -331,6 +335,7 @@ export function TransferUploadForm({
       return;
     }
 
+    resetTransferUnlocked();
     void submitTransfer();
   }
 
@@ -620,6 +625,7 @@ export function TransferUploadForm({
         onCancel={() => setTransferGateOpen(false)}
         onConfirm={() => {
           openUnlockLink();
+          resetTransferUnlocked();
           setTransferGateOpen(false);
         }}
         open={transferGateOpen}

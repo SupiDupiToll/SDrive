@@ -114,7 +114,11 @@ export function ShareActionsMenu({
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
-  const { openUnlockLink, unlocked: actionUnlocked } = useClickThroughGate();
+  const {
+    openUnlockLink,
+    resetUnlocked: resetActionUnlocked,
+    unlocked: actionUnlocked,
+  } = useClickThroughGate();
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   function openDownloadSuccessTab() {
@@ -225,6 +229,7 @@ export function ShareActionsMenu({
             disabled={busy}
             onClick={() => {
               if (actionUnlocked) {
+                resetActionUnlocked();
                 void handleDownload();
                 return;
               }
@@ -256,6 +261,7 @@ export function ShareActionsMenu({
             className="share-action-item"
             onClick={() => {
               if (actionUnlocked) {
+                resetActionUnlocked();
                 handleReport();
                 return;
               }
@@ -275,6 +281,7 @@ export function ShareActionsMenu({
             className="share-action-item"
             onClick={() => {
               if (actionUnlocked) {
+                resetActionUnlocked();
                 handleOpenPreview();
                 return;
               }
@@ -308,6 +315,7 @@ export function ShareActionsMenu({
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
           openUnlockLink();
+          resetActionUnlocked();
           setGateOpen(false);
         }}
         open={gateOpen}
