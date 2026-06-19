@@ -35,14 +35,6 @@ export function SmartAdLink({
       </span>
       <ActionGateDialog
         confirmLabel="Link öffnen"
-        confirmHref={href}
-        followupDescription={
-          <>
-            <p>Der Link ist in einem neuen Tab offen.</p>
-            <p>Wenn du dort fertig bist, klicke hier auf Weiter.</p>
-          </>
-        }
-        followupLabel="Weiter"
         description={
           <>
             <p>
@@ -50,11 +42,17 @@ export function SmartAdLink({
               Falls dort ein Captcha kommt, dort lösen und danach wieder zu
               dieser Website zurückkommen.
             </p>
-            <p>Das Popup bleibt hier offen, bis du auf Weiter klickst.</p>
+            <p>Der Tab öffnet sich sofort nach dem Klick.</p>
           </>
         }
         onCancel={() => setOpen(false)}
-        onConfirm={() => setOpen(false)}
+        onConfirm={() => {
+          const popup = window.open(href, "_blank", "noopener,noreferrer");
+          if (!popup) {
+            window.location.href = href;
+          }
+          setOpen(false);
+        }}
         open={open}
         title="Externer Link"
       />

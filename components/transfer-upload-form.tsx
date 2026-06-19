@@ -152,7 +152,11 @@ export function TransferUploadForm({
   const dropDepthRef = useRef(0);
   const successWindowRef = useRef<Window | null>(null);
   const [transferGateOpen, setTransferGateOpen] = useState(false);
-  const { unlockUrl } = useClickThroughGate();
+  const {
+    openUnlockLink,
+    resetUnlocked: resetTransferUnlocked,
+    unlocked: transferUnlocked,
+  } = useClickThroughGate();
 
   const totalBytes = useMemo(
     () => files.reduce((sum, file) => sum + file.size, 0),
@@ -325,12 +329,13 @@ export function TransferUploadForm({
       return;
     }
 
-    setTransferGateOpen(true);
-    return;
-  }
+    if (transferUnlocked) {
+      resetTransferUnlocked();
+      void submitTransfer();
+      return;
+    }
 
-  function handleUnlockedSubmit() {
-    void submitTransfer();
+    setTransferGateOpen(true);
   }
 
   function addFiles(nextFiles: File[]) {
@@ -603,14 +608,6 @@ export function TransferUploadForm({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
-        confirmHref={unlockUrl}
-        followupDescription={
-          <>
-            <p>Der Link ist geöffnet.</p>
-            <p>Klicke auf Weiter, um den Transfer direkt zu starten.</p>
-          </>
-        }
-        followupLabel="Weiter"
         description={
           <>
             <p>
@@ -618,15 +615,13 @@ export function TransferUploadForm({
               Dort das Captcha abschließen, falls eins erscheint, dann zurück
               zur Website kommen.
             </p>
-            <p>
-              Das Popup bleibt hier offen, bis du auf Weiter klickst.
-            </p>
+            <p>Der Tab öffnet sich sofort nach dem Klick.</p>
           </>
         }
         onCancel={() => setTransferGateOpen(false)}
         onConfirm={() => {
+          openUnlockLink();
           setTransferGateOpen(false);
-          void handleUnlockedSubmit();
         }}
         open={transferGateOpen}
         title="Transfer freischalten"

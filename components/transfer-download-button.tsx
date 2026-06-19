@@ -17,7 +17,11 @@ export function TransferDownloadButton({
   const [challengeOpen, setChallengeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
-  const { unlockUrl } = useClickThroughGate();
+  const {
+    openUnlockLink,
+    resetUnlocked: resetDownloadUnlocked,
+    unlocked: downloadUnlocked,
+  } = useClickThroughGate();
   const successWindowRef = useRef<Window | null>(null);
 
   function buildSuccessUrl(downloadUrl: string) {
@@ -72,6 +76,12 @@ export function TransferDownloadButton({
         disabled={busy}
         type="button"
         onClick={() => {
+          if (downloadUnlocked) {
+            resetDownloadUnlocked();
+            startDownloadFlow();
+            return;
+          }
+
           setGateOpen(true);
         }}
       >
@@ -115,14 +125,6 @@ export function TransferDownloadButton({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
-        confirmHref={unlockUrl}
-        followupDescription={
-          <>
-            <p>Der Link ist geöffnet.</p>
-            <p>Klicke auf Weiter, um den Download wirklich zu starten.</p>
-          </>
-        }
-        followupLabel="Weiter"
         description={
           <>
             <p>
@@ -130,13 +132,13 @@ export function TransferDownloadButton({
               Falls dort ein Captcha erscheint, bitte lösen und danach wieder
               hierher zurückkommen.
             </p>
-            <p>Das Popup bleibt hier offen, bis du auf Weiter klickst.</p>
+            <p>Der Tab öffnet sich sofort nach dem Klick.</p>
           </>
         }
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
+          openUnlockLink();
           setGateOpen(false);
-          startDownloadFlow();
         }}
         open={gateOpen}
         title="Download freischalten"

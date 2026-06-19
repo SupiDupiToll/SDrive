@@ -66,7 +66,11 @@ export function EncryptedDownloadButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
-  const { unlockUrl } = useClickThroughGate();
+  const {
+    openUnlockLink,
+    resetUnlocked: resetDownloadUnlocked,
+    unlocked: downloadUnlocked,
+  } = useClickThroughGate();
 
   function openDownloadSuccessTab() {
     window.open("/transfer/success?kind=download", "_blank");
@@ -104,6 +108,12 @@ export function EncryptedDownloadButton({
         className="primary-button"
         disabled={busy}
         onClick={() => {
+          if (downloadUnlocked) {
+            resetDownloadUnlocked();
+            void handleDownload();
+            return;
+          }
+
           setGateOpen(true);
         }}
         type="button"
@@ -114,14 +124,6 @@ export function EncryptedDownloadButton({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
-        confirmHref={unlockUrl}
-        followupDescription={
-          <>
-            <p>Der Link ist geöffnet.</p>
-            <p>Klicke auf Weiter, um den Download direkt zu starten.</p>
-          </>
-        }
-        followupLabel="Weiter"
         description={
           <>
             <p>
@@ -129,13 +131,13 @@ export function EncryptedDownloadButton({
               Falls dort ein Captcha kommt, bitte lösen und danach wieder hier
               zurückkommen.
             </p>
-            <p>Das Popup bleibt hier offen, bis du auf Weiter klickst.</p>
+            <p>Der Tab öffnet sich sofort nach dem Klick.</p>
           </>
         }
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
+          openUnlockLink();
           setGateOpen(false);
-          void handleDownload();
         }}
         open={gateOpen}
         title="Download freischalten"

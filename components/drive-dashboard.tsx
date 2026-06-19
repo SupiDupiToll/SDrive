@@ -464,7 +464,11 @@ export function DriveDashboard({
   const [shareRole, setShareRole] = useState<PermissionRole>("VIEWER");
   const [linkRole, setLinkRole] = useState<PermissionRole>("VIEWER");
   const [uploadGateOpen, setUploadGateOpen] = useState(false);
-  const { unlockUrl } = useClickThroughGate();
+  const {
+    openUnlockLink,
+    resetUnlocked: resetUploadUnlocked,
+    unlocked: uploadUnlocked,
+  } = useClickThroughGate();
   const router = useRouter();
   const uploadSuccessWindowRef = useRef<Window | null>(null);
   const uploadSessionRef = useRef<string | null>(null);
@@ -1395,6 +1399,12 @@ export function DriveDashboard({
             <button
               className="upload-button upload-button-inline"
               onClick={() => {
+                if (uploadUnlocked) {
+                  resetUploadUnlocked();
+                  openDriveUploadPage();
+                  return;
+                }
+
                 setUploadGateOpen(true);
               }}
               type="button"
@@ -1462,14 +1472,6 @@ export function DriveDashboard({
 
           <ActionGateDialog
             confirmLabel="Freischalten"
-            confirmHref={unlockUrl}
-            followupDescription={
-              <>
-                <p>Der Link ist geöffnet.</p>
-                <p>Klicke auf Weiter, um die Upload-Seite zu öffnen.</p>
-              </>
-            }
-            followupLabel="Weiter"
             description={
               <>
                 <p>
@@ -1477,15 +1479,13 @@ export function DriveDashboard({
                   Dort das Captcha abschließen, falls es erscheint, und danach
                   wieder zu dieser Website zurückkommen.
                 </p>
-                <p>
-                  Das Popup bleibt hier offen, bis du auf Weiter klickst.
-                </p>
+                <p>Der Tab öffnet sich sofort nach dem Klick.</p>
               </>
             }
             onCancel={() => setUploadGateOpen(false)}
             onConfirm={() => {
+              openUnlockLink();
               setUploadGateOpen(false);
-              openDriveUploadPage();
             }}
             open={uploadGateOpen}
             title="Upload freischalten"

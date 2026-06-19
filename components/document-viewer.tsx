@@ -34,7 +34,11 @@ export default function DocumentViewer({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [downloadGateOpen, setDownloadGateOpen] = useState(false);
-  const { unlockUrl } = useClickThroughGate();
+  const {
+    openUnlockLink,
+    resetUnlocked: resetDownloadUnlocked,
+    unlocked: downloadUnlocked,
+  } = useClickThroughGate();
 
   const supported = useMemo(
     () => isMicrosoftOfficeViewerSupportedFile(file),
@@ -115,6 +119,12 @@ export default function DocumentViewer({
   }
 
   function handleDownloadClick() {
+    if (downloadUnlocked) {
+      resetDownloadUnlocked();
+      handleDownload();
+      return;
+    }
+
     setDownloadGateOpen(true);
   }
 
@@ -216,14 +226,6 @@ export default function DocumentViewer({
 
         <ActionGateDialog
           confirmLabel="Freischalten"
-          confirmHref={unlockUrl}
-          followupDescription={
-            <>
-              <p>Der Link ist geöffnet.</p>
-              <p>Klicke auf Weiter, um den Download direkt zu starten.</p>
-            </>
-          }
-          followupLabel="Weiter"
           description={
             <>
               <p>
@@ -231,13 +233,13 @@ export default function DocumentViewer({
                 Wenn dort ein Captcha auftaucht, bitte lösen und danach wieder
                 hierher zurückkommen.
               </p>
-              <p>Das Popup bleibt hier offen, bis du auf Weiter klickst.</p>
+              <p>Der Tab öffnet sich sofort nach dem Klick.</p>
             </>
           }
           onCancel={() => setDownloadGateOpen(false)}
           onConfirm={() => {
+            openUnlockLink();
             setDownloadGateOpen(false);
-            handleDownload();
           }}
           open={downloadGateOpen}
           title="Download freischalten"
