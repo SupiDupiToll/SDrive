@@ -152,11 +152,7 @@ export function TransferUploadForm({
   const dropDepthRef = useRef(0);
   const successWindowRef = useRef<Window | null>(null);
   const [transferGateOpen, setTransferGateOpen] = useState(false);
-  const {
-    rememberUnlocked,
-    resetUnlocked: resetTransferUnlocked,
-    unlocked: transferUnlocked,
-  } = useClickThroughGate();
+  const { unlockUrl } = useClickThroughGate();
 
   const totalBytes = useMemo(
     () => files.reduce((sum, file) => sum + file.size, 0),
@@ -326,12 +322,6 @@ export function TransferUploadForm({
     const validationError = getTransferValidationError();
     if (validationError) {
       setError(validationError);
-      return;
-    }
-
-    if (transferUnlocked) {
-      resetTransferUnlocked();
-      void submitTransfer();
       return;
     }
 
@@ -608,6 +598,14 @@ export function TransferUploadForm({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
+        confirmHref={unlockUrl}
+        followupDescription={
+          <>
+            <p>Der Link ist geöffnet.</p>
+            <p>Klicke auf Weiter, um den Transfer direkt zu starten.</p>
+          </>
+        }
+        followupLabel="Weiter"
         description={
           <>
             <p>
@@ -615,13 +613,12 @@ export function TransferUploadForm({
               Dort das Captcha abschließen, falls eins erscheint, dann zurück
               zur Website kommen.
             </p>
-            <p>Der Tab öffnet sich sofort nach dem Klick.</p>
+            <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
           </>
         }
         onCancel={() => setTransferGateOpen(false)}
         onConfirm={() => {
-          window.open("https://omg10.com/4/11095934", "_blank", "noopener,noreferrer");
-          rememberUnlocked();
+          void submitTransfer();
           setTransferGateOpen(false);
         }}
         open={transferGateOpen}

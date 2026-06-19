@@ -114,11 +114,10 @@ export function ShareActionsMenu({
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
-  const {
-    rememberUnlocked,
-    resetUnlocked: resetActionUnlocked,
-    unlocked: actionUnlocked,
-  } = useClickThroughGate();
+  const { unlockUrl } = useClickThroughGate();
+  const [pendingAction, setPendingAction] = useState<
+    "download" | "report" | "preview" | null
+  >(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   function openDownloadSuccessTab() {
@@ -228,12 +227,7 @@ export function ShareActionsMenu({
             className="share-action-item"
             disabled={busy}
             onClick={() => {
-              if (actionUnlocked) {
-                resetActionUnlocked();
-                void handleDownload();
-                return;
-              }
-
+              setPendingAction("download");
               handleGateOpen();
             }}
             role="menuitem"
@@ -260,12 +254,7 @@ export function ShareActionsMenu({
           <button
             className="share-action-item"
             onClick={() => {
-              if (actionUnlocked) {
-                resetActionUnlocked();
-                handleReport();
-                return;
-              }
-
+              setPendingAction("report");
               handleGateOpen();
             }}
             role="menuitem"
@@ -280,12 +269,7 @@ export function ShareActionsMenu({
           <button
             className="share-action-item"
             onClick={() => {
-              if (actionUnlocked) {
-                resetActionUnlocked();
-                handleOpenPreview();
-                return;
-              }
-
+              setPendingAction("preview");
               handleGateOpen();
             }}
             role="menuitem"
@@ -303,6 +287,14 @@ export function ShareActionsMenu({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
+        confirmHref={unlockUrl}
+        followupDescription={
+          <>
+            <p>Der Link ist geöffnet.</p>
+            <p>Klicke auf Weiter, um die gewählte Aktion auszuführen.</p>
+          </>
+        }
+        followupLabel="Weiter"
         description={
           <>
             <p>
@@ -310,14 +302,28 @@ export function ShareActionsMenu({
               Falls dort ein Captcha erscheint, bitte lösen und danach wieder
               hierher zurückkommen.
             </p>
-            <p>Der Tab öffnet sich sofort nach dem Klick.</p>
+            <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
           </>
         }
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
-          window.open("https://omg10.com/4/11095934", "_blank", "noopener,noreferrer");
-          rememberUnlocked();
+          const nextAction = pendingAction;
+          setPendingAction(null);
           setGateOpen(false);
+
+          if (nextAction === "download") {
+            void handleDownload();
+            return;
+          }
+
+          if (nextAction === "report") {
+            handleReport();
+            return;
+          }
+
+          if (nextAction === "preview") {
+            handleOpenPreview();
+          }
         }}
         open={gateOpen}
         title="Aktion freischalten"

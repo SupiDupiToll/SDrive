@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { ActionGateDialog } from "@/components/action-gate-dialog";
 
 type SmartAdLinkProps = {
   href: string;
@@ -13,13 +14,14 @@ export function SmartAdLink({
   children,
   tooltip = "Werbung",
 }: SmartAdLinkProps) {
+  const [open, setOpen] = useState(false);
+
   return (
     <span className="smart-ad-link-wrap">
       <button
+        aria-haspopup="dialog"
         className="smart-ad-link"
-        onClick={() => {
-          window.open(href, "_blank", "noopener,noreferrer");
-        }}
+        onClick={() => setOpen(true)}
         type="button"
       >
         {children}
@@ -30,6 +32,31 @@ export function SmartAdLink({
           {tooltip}
         </span>
       </span>
+      <ActionGateDialog
+        confirmLabel="Link öffnen"
+        confirmHref={href}
+        followupDescription={
+          <>
+            <p>Der Link ist jetzt geöffnet.</p>
+            <p>Wenn du dort fertig bist, klicke auf Weiter.</p>
+          </>
+        }
+        followupLabel="Weiter"
+        description={
+          <>
+            <p>
+              Der Link öffnet sich in einem neuen Tab oder Popup-Fenster.
+              Falls dort ein Captcha kommt, dort lösen und danach wieder zu
+              dieser Website zurückkommen.
+            </p>
+            <p>Das Popup bleibt geöffnet, bis du auf Weiter klickst.</p>
+          </>
+        }
+        onCancel={() => setOpen(false)}
+        onConfirm={() => setOpen(false)}
+        open={open}
+        title="Externer Link"
+      />
     </span>
   );
 }

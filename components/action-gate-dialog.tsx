@@ -1,13 +1,17 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { type ReactNode, useEffect, useId } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 
 type ActionGateDialogProps = {
   open: boolean;
   title: string;
   description: ReactNode;
   confirmLabel: string;
+  confirmHref?: string;
+  followupTitle?: string;
+  followupDescription?: ReactNode;
+  followupLabel?: string;
   cancelLabel?: string;
   confirmBusyLabel?: string;
   error?: string | null;
@@ -21,6 +25,10 @@ export function ActionGateDialog({
   title,
   description,
   confirmLabel,
+  confirmHref,
+  followupTitle,
+  followupDescription,
+  followupLabel = "Weiter",
   cancelLabel = "Zurück",
   confirmBusyLabel,
   error,
@@ -28,6 +36,7 @@ export function ActionGateDialog({
   onCancel,
   onConfirm,
 }: ActionGateDialogProps) {
+  const [stage, setStage] = useState<"link" | "followup">("link");
   const titleId = useId();
   const descriptionId = useId();
   const errorId = useId();
@@ -58,8 +67,29 @@ export function ActionGateDialog({
     return null;
   }
 
+  const isFollowup = Boolean(confirmHref) && stage === "followup";
+  const panelTitle = isFollowup ? followupTitle ?? title : title;
+  const panelDescription = isFollowup
+    ? followupDescription ?? (
+        <>
+          <p>Der Link ist geöffnet.</p>
+          <p>Wenn du dort fertig bist, klicke auf Weiter.</p>
+        </>
+      )
+    : description;
+
+  function handleCancel() {
+    setStage("link");
+    onCancel();
+  }
+
+  function handleConfirm() {
+    setStage("link");
+    void onConfirm();
+  }
+
   const dialog = (
-    <div className="gate-dialog" onClick={onCancel} role="presentation">
+    <div className="gate-dialog" onClick={handleCancel} role="presentation">
       <div
         aria-describedby={error ? `${descriptionId} ${errorId}` : descriptionId}
         aria-labelledby={titleId}
@@ -83,10 +113,10 @@ export function ActionGateDialog({
 
         <p className="gate-dialog-eyebrow">Freischalten</p>
         <h2 className="gate-dialog-title" id={titleId}>
-          {title}
+          {panelTitle}
         </h2>
         <div className="gate-dialog-copy" id={descriptionId}>
-          {description}
+          {panelDescription}
         </div>
         {error ? (
           <p className="gate-dialog-error" id={errorId} role="alert">
@@ -95,17 +125,37 @@ export function ActionGateDialog({
         ) : null}
 
         <div className="gate-dialog-actions">
-          <button className="secondary-button" onClick={onCancel} type="button">
+          <button className="secondary-button" onClick={handleCancel} type="button">
             {cancelLabel}
           </button>
-          <button
-            className="primary-button"
-            disabled={busy}
-            onClick={() => void onConfirm()}
-            type="button"
-          >
-            {busy ? confirmBusyLabel ?? "Arbeite..." : confirmLabel}
-          </button>
+          {confirmHref && !isFollowup ? (
+            <a
+              className="primary-button"
+              aria-disabled={busy}
+              href={busy ? undefined : confirmHref}
+              onClick={(event) => {
+                if (busy) {
+                  event.preventDefault();
+                  return;
+                }
+
+                setStage("followup");
+              }}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {busy ? confirmBusyLabel ?? "Arbeite..." : confirmLabel}
+            </a>
+          ) : (
+            <button
+              className="primary-button"
+              disabled={busy}
+              onClick={handleConfirm}
+              type="button"
+            >
+              {busy ? confirmBusyLabel ?? "Arbeite..." : isFollowup ? followupLabel : confirmLabel}
+            </button>
+          )}
         </div>
       </div>
     </div>

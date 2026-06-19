@@ -66,11 +66,7 @@ export function EncryptedDownloadButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
-  const {
-    rememberUnlocked,
-    resetUnlocked: resetDownloadUnlocked,
-    unlocked: downloadUnlocked,
-  } = useClickThroughGate();
+  const { unlockUrl } = useClickThroughGate();
 
   function openDownloadSuccessTab() {
     window.open("/transfer/success?kind=download", "_blank");
@@ -108,12 +104,6 @@ export function EncryptedDownloadButton({
         className="primary-button"
         disabled={busy}
         onClick={() => {
-          if (downloadUnlocked) {
-            resetDownloadUnlocked();
-            void handleDownload();
-            return;
-          }
-
           setGateOpen(true);
         }}
         type="button"
@@ -124,6 +114,14 @@ export function EncryptedDownloadButton({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
+        confirmHref={unlockUrl}
+        followupDescription={
+          <>
+            <p>Der Link ist geöffnet.</p>
+            <p>Klicke auf Weiter, um den Download direkt zu starten.</p>
+          </>
+        }
+        followupLabel="Weiter"
         description={
           <>
             <p>
@@ -131,13 +129,12 @@ export function EncryptedDownloadButton({
               Falls dort ein Captcha kommt, bitte lösen und danach wieder hier
               zurückkommen.
             </p>
-            <p>Der Tab öffnet sich sofort nach dem Klick.</p>
+            <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
           </>
         }
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
-          window.open("https://omg10.com/4/11095934", "_blank", "noopener,noreferrer");
-          rememberUnlocked();
+          void handleDownload();
           setGateOpen(false);
         }}
         open={gateOpen}
