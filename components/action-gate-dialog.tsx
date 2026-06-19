@@ -8,8 +8,6 @@ type ActionGateDialogProps = {
   title: string;
   description: ReactNode;
   confirmLabel: string;
-  confirmHref?: string;
-  confirmTarget?: string;
   cancelLabel?: string;
   confirmBusyLabel?: string;
   error?: string | null;
@@ -23,8 +21,6 @@ export function ActionGateDialog({
   title,
   description,
   confirmLabel,
-  confirmHref,
-  confirmTarget = "_blank",
   cancelLabel = "Zurück",
   confirmBusyLabel,
   error,
@@ -102,27 +98,14 @@ export function ActionGateDialog({
           <button className="secondary-button" onClick={onCancel} type="button">
             {cancelLabel}
           </button>
-          {confirmHref ? (
-            <form
-              action={confirmHref}
-              method="get"
-              onSubmit={() => void onConfirm()}
-              target={confirmTarget}
-            >
-              <button className="primary-button" disabled={busy} type="submit">
-                {busy ? confirmBusyLabel ?? "Arbeite..." : confirmLabel}
-              </button>
-            </form>
-          ) : (
-            <button
-              className="primary-button"
-              disabled={busy}
-              onClick={() => void onConfirm()}
-              type="button"
-            >
-              {busy ? confirmBusyLabel ?? "Arbeite..." : confirmLabel}
-            </button>
-          )}
+          <button
+            className="primary-button"
+            disabled={busy}
+            onClick={() => void onConfirm()}
+            type="button"
+          >
+            {busy ? confirmBusyLabel ?? "Arbeite..." : confirmLabel}
+          </button>
         </div>
       </div>
     </div>

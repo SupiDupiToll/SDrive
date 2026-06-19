@@ -608,7 +608,6 @@ export function TransferUploadForm({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
-        confirmHref="https://omg10.com/4/11095934"
         description={
           <>
             <p>
@@ -621,6 +620,7 @@ export function TransferUploadForm({
         }
         onCancel={() => setTransferGateOpen(false)}
         onConfirm={() => {
+          window.open("https://omg10.com/4/11095934", "_blank", "noopener,noreferrer");
           rememberUnlocked();
           setTransferGateOpen(false);
         }}

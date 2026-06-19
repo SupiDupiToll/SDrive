@@ -124,7 +124,6 @@ export function EncryptedDownloadButton({
 
       <ActionGateDialog
         confirmLabel="Freischalten"
-        confirmHref="https://omg10.com/4/11095934"
         description={
           <>
             <p>
@@ -137,6 +136,7 @@ export function EncryptedDownloadButton({
         }
         onCancel={() => setGateOpen(false)}
         onConfirm={() => {
+          window.open("https://omg10.com/4/11095934", "_blank", "noopener,noreferrer");
           rememberUnlocked();
           setGateOpen(false);
         }}

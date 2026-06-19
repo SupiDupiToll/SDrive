@@ -226,7 +226,6 @@ export default function DocumentViewer({
 
         <ActionGateDialog
           confirmLabel="Freischalten"
-          confirmHref="https://omg10.com/4/11095934"
           description={
             <>
               <p>
@@ -239,6 +238,7 @@ export default function DocumentViewer({
           }
           onCancel={() => setDownloadGateOpen(false)}
           onConfirm={() => {
+            window.open("https://omg10.com/4/11095934", "_blank", "noopener,noreferrer");
             rememberUnlocked();
             setDownloadGateOpen(false);
           }}
