@@ -26,7 +26,12 @@ export function SmartAdLink({
       >
         {children}
       </button>
-      <span className="smart-ad-link-mark" aria-label={tooltip} role="img" tabIndex={0}>
+      <span
+        className="smart-ad-link-mark"
+        aria-label={tooltip}
+        role="img"
+        tabIndex={0}
+      >
         i
         <span className="smart-ad-link-tooltip" role="tooltip">
           {tooltip}
@@ -45,11 +50,14 @@ export function SmartAdLink({
         description={
           <>
             <p>
-              Der Link öffnet sich in einem neuen Tab oder Popup-Fenster.
-              Falls dort ein Captcha kommt, dort lösen und danach wieder zu
-              dieser Website zurückkommen.
+              Sie werden auf eine Werbeseite weitergeleitet. Dies ist
+              erforderlich um den Service am laufen zu halten.
             </p>
-            <p>Das Popup bleibt geöffnet, bis du auf Weiter klickst.</p>
+            <h2>Falls ein Popup kommt das bitte lösen</h2>
+            <h1>
+              Schließe danach den Werbetab und komme auf diesen Tab zurück
+            </h1>
+            <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
           </>
         }
         onCancel={() => setOpen(false)}

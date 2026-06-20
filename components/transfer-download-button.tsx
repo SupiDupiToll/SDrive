@@ -51,7 +51,7 @@ export function TransferDownloadButton({
     successWindowRef.current = window.open("", "_blank");
     if (successWindowRef.current) {
       successWindowRef.current.document.write(
-        "<!doctype html><title>Download</title><body style=\"margin:0;display:grid;place-items:center;min-height:100vh;font-family:Arial,sans-serif;background:#f6f8fc;color:#152644\"><div style=\"padding:24px;text-align:center\"><strong style=\"display:block;font-size:1.2rem;margin-bottom:8px\">Download wird vorbereitet</strong><span>Bitte kurz warten.</span></div></body>",
+        '<!doctype html><title>Download</title><body style="margin:0;display:grid;place-items:center;min-height:100vh;font-family:Arial,sans-serif;background:#f6f8fc;color:#152644"><div style="padding:24px;text-align:center"><strong style="display:block;font-size:1.2rem;margin-bottom:8px">Download wird vorbereitet</strong><span>Bitte kurz warten.</span></div></body>',
       );
       successWindowRef.current.document.close();
     }
@@ -80,13 +80,18 @@ export function TransferDownloadButton({
 
       {challengeOpen && siteKey ? (
         <div className="transfer-download-challenge">
-          <span className="transfer-download-challenge-label">Turnstile für den Download</span>
+          <span className="transfer-download-challenge-label">
+            Turnstile für den Download
+          </span>
           <CloudflareTurnstile
             className="transfer-download-turnstile"
             onError={() => {
               setBusy(false);
               setChallengeOpen(false);
-              if (successWindowRef.current && !successWindowRef.current.closed) {
+              if (
+                successWindowRef.current &&
+                !successWindowRef.current.closed
+              ) {
                 successWindowRef.current.close();
               }
             }}
@@ -103,7 +108,10 @@ export function TransferDownloadButton({
             onClick={() => {
               setChallengeOpen(false);
               setBusy(false);
-              if (successWindowRef.current && !successWindowRef.current.closed) {
+              if (
+                successWindowRef.current &&
+                !successWindowRef.current.closed
+              ) {
                 successWindowRef.current.close();
               }
             }}
@@ -126,10 +134,13 @@ export function TransferDownloadButton({
         description={
           <>
             <p>
-              Der Link öffnet sich in einem neuen Tab oder Popup-Fenster.
-              Falls dort ein Captcha erscheint, bitte lösen und danach wieder
-              hierher zurückkommen.
+              Sie werden auf eine Werbeseite weitergeleitet. Dies ist
+              erforderlich um den Service am laufen zu halten.
             </p>
+            <h2>Falls ein Popup kommt das bitte lösen</h2>
+            <h1>
+              Schließe danach den Werbetab und komme auf diesen Tab zurück
+            </h1>
             <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
           </>
         }

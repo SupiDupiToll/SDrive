@@ -247,7 +247,11 @@ function getFileBadge(file: FileItem) {
 }
 
 function getAdminTransferStatus(transfer: AdminTransferRow, now: number) {
-  return transfer.expiresAt ? (new Date(transfer.expiresAt).getTime() > now ? "Aktiv" : "Abgelaufen") : "Aktiv";
+  return transfer.expiresAt
+    ? new Date(transfer.expiresAt).getTime() > now
+      ? "Aktiv"
+      : "Abgelaufen"
+    : "Aktiv";
 }
 
 function getAdminShareLinkStatus(shareLink: AdminShareLinkRow, now: number) {
@@ -426,9 +430,8 @@ export function DriveDashboard({
   const [adminDrafts, setAdminDrafts] = useState(() =>
     makeAdminDrafts(initialAdminUsers),
   );
-  const [adminDashboard, setAdminDashboard] = useState<AdminDashboardPayload | null>(
-    null,
-  );
+  const [adminDashboard, setAdminDashboard] =
+    useState<AdminDashboardPayload | null>(null);
   const [adminDashboardLoadedAt, setAdminDashboardLoadedAt] = useState<
     number | null
   >(null);
@@ -1473,10 +1476,13 @@ export function DriveDashboard({
             description={
               <>
                 <p>
-                  Der Link öffnet sich in einem neuen Tab oder Popup-Fenster.
-                  Dort das Captcha abschließen, falls es erscheint, und danach
-                  wieder zu dieser Website zurückkommen.
+                  Sie werden auf eine Werbeseite weitergeleitet. Dies ist
+                  erforderlich um den Service am laufen zu halten.
                 </p>
+                <h2>Falls ein Popup kommt das bitte lösen</h2>
+                <h1>
+                  Schließe danach den Werbetab und komme auf diesen Tab zurück
+                </h1>
                 <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
               </>
             }
@@ -1807,9 +1813,9 @@ export function DriveDashboard({
                   }
                   onClick={() => void handleDeleteFolder(selectedFolder.id)}
                   type="button"
-                  >
-                    Ordner löschen
-                  </button>
+                >
+                  Ordner löschen
+                </button>
                 <button
                   className="primary-button"
                   disabled={busyId === selectedFolder.id}
@@ -2062,7 +2068,9 @@ export function DriveDashboard({
               </div>
 
               <div className="workspace-head-meta">
-                <span>{adminDashboard?.summary.transferCount ?? 0} Transfers</span>
+                <span>
+                  {adminDashboard?.summary.transferCount ?? 0} Transfers
+                </span>
                 <span>
                   {adminDashboard?.summary.shareLinkCount ?? 0} Link-Shares
                 </span>
@@ -2088,13 +2096,18 @@ export function DriveDashboard({
               <article className="summary-card">
                 <span>Transfers</span>
                 <strong>{adminDashboard?.summary.transferCount ?? 0}</strong>
-                <small>{adminDashboard?.summary.activeTransfers ?? 0} aktiv</small>
+                <small>
+                  {adminDashboard?.summary.activeTransfers ?? 0} aktiv
+                </small>
               </article>
               <article className="summary-card">
                 <span>Transfer-Dateien</span>
-                <strong>{adminDashboard?.summary.transferFileCount ?? 0}</strong>
+                <strong>
+                  {adminDashboard?.summary.transferFileCount ?? 0}
+                </strong>
                 <small>
-                  {formatBytes(adminDashboard?.summary.transferBytes ?? 0)} gesamt
+                  {formatBytes(adminDashboard?.summary.transferBytes ?? 0)}{" "}
+                  gesamt
                 </small>
               </article>
               <article className="summary-card">
@@ -2137,9 +2150,7 @@ export function DriveDashboard({
               </div>
               <div className="workspace-head-meta">
                 <span>Nach Erstellungsdatum sortiert</span>
-                <span>
-                  {adminDashboard?.transfers.length ?? 0} Einträge
-                </span>
+                <span>{adminDashboard?.transfers.length ?? 0} Einträge</span>
               </div>
             </div>
 
@@ -2192,7 +2203,9 @@ export function DriveDashboard({
                         </small>
                       </div>
                       <div className="admin-table-cell">
-                        <span className={`status-pill${status === "Aktiv" ? " status-pill-accent" : ""}`}>
+                        <span
+                          className={`status-pill${status === "Aktiv" ? " status-pill-accent" : ""}`}
+                        >
                           {status}
                         </span>
                       </div>
@@ -2213,7 +2226,10 @@ export function DriveDashboard({
                         >
                           Link kopieren
                         </button>
-                        <Link className="ghost-button" href={`/transfer/${transfer.token}`}>
+                        <Link
+                          className="ghost-button"
+                          href={`/transfer/${transfer.token}`}
+                        >
                           Öffnen
                         </Link>
                       </div>
@@ -2240,9 +2256,7 @@ export function DriveDashboard({
               </div>
               <div className="workspace-head-meta">
                 <span>Aktive und widerrufene Links</span>
-                <span>
-                  {adminDashboard?.shareLinks.length ?? 0} Einträge
-                </span>
+                <span>{adminDashboard?.shareLinks.length ?? 0} Einträge</span>
               </div>
             </div>
 
@@ -2276,7 +2290,9 @@ export function DriveDashboard({
                         <small>{shareLink.createdBy.email}</small>
                       </div>
                       <div className="admin-table-cell">
-                        <span className={`status-pill${status === "Aktiv" ? " status-pill-accent" : ""}`}>
+                        <span
+                          className={`status-pill${status === "Aktiv" ? " status-pill-accent" : ""}`}
+                        >
                           {status}
                         </span>
                       </div>
@@ -2310,12 +2326,17 @@ export function DriveDashboard({
                         <button
                           className="ghost-button"
                           disabled={adminBusyId === shareLink.id}
-                          onClick={() => void handleDeleteShareLink(shareLink.id)}
+                          onClick={() =>
+                            void handleDeleteShareLink(shareLink.id)
+                          }
                           type="button"
                         >
                           Löschen
                         </button>
-                        <Link className="ghost-button" href={`/share/${shareLink.token}`}>
+                        <Link
+                          className="ghost-button"
+                          href={`/share/${shareLink.token}`}
+                        >
                           Öffnen
                         </Link>
                       </div>

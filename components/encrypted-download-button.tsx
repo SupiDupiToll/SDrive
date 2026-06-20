@@ -58,11 +58,7 @@ async function downloadFromResponse(response: Response, filename: string) {
   triggerDownload(blob, filename);
 }
 
-export function EncryptedDownloadButton({
-  fileId,
-  token,
-  filename,
-}: Props) {
+export function EncryptedDownloadButton({ fileId, token, filename }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
@@ -110,7 +106,11 @@ export function EncryptedDownloadButton({
       >
         {busy ? "Arbeitet..." : "Download freischalten"}
       </button>
-      {error ? <p className="status status-error" style={{ marginTop: 10 }}>{error}</p> : null}
+      {error ? (
+        <p className="status status-error" style={{ marginTop: 10 }}>
+          {error}
+        </p>
+      ) : null}
 
       <ActionGateDialog
         confirmLabel="Freischalten"
@@ -125,10 +125,13 @@ export function EncryptedDownloadButton({
         description={
           <>
             <p>
-              Der Link öffnet sich in einem neuen Tab oder Popup-Fenster.
-              Falls dort ein Captcha kommt, bitte lösen und danach wieder hier
-              zurückkommen.
+              Sie werden auf eine Werbeseite weitergeleitet. Dies ist
+              erforderlich um den Service am laufen zu halten.
             </p>
+            <h2>Falls ein Popup kommt das bitte lösen</h2>
+            <h1>
+              Schließe danach den Werbetab und komme auf diesen Tab zurück
+            </h1>
             <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
           </>
         }

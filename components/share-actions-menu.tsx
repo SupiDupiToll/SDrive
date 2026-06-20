@@ -298,10 +298,13 @@ export function ShareActionsMenu({
         description={
           <>
             <p>
-              Der Link öffnet sich in einem neuen Tab oder Popup-Fenster.
-              Falls dort ein Captcha erscheint, bitte lösen und danach wieder
-              hierher zurückkommen.
+              Sie werden auf eine Werbeseite weitergeleitet. Dies ist
+              erforderlich um den Service am laufen zu halten.
             </p>
+            <h2>Falls ein Popup kommt das bitte lösen</h2>
+            <h1>
+              Schließe danach den Werbetab und komme auf diesen Tab zurück
+            </h1>
             <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
           </>
         }

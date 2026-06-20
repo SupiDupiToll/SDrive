@@ -65,10 +65,12 @@ export default function DocumentViewer({
         });
 
         if (!response.ok) {
-          const payload = (await response.json().catch(() => null)) as
-            | { error?: string }
-            | null;
-          throw new Error(payload?.error || "Die Vorschau konnte nicht vorbereitet werden.");
+          const payload = (await response.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          throw new Error(
+            payload?.error || "Die Vorschau konnte nicht vorbereitet werden.",
+          );
         }
 
         const payload = (await response.json()) as {
@@ -160,7 +162,10 @@ export default function DocumentViewer({
           {!supported ? (
             <div className="viewer-empty">
               <div>
-                <p>Dieses Format wird im Microsoft Office Online Viewer nicht unterstützt.</p>
+                <p>
+                  Dieses Format wird im Microsoft Office Online Viewer nicht
+                  unterstützt.
+                </p>
                 <p>Nutze den Download, um die Datei lokal zu öffnen.</p>
               </div>
               <button
@@ -227,10 +232,13 @@ export default function DocumentViewer({
           description={
             <>
               <p>
-                Der Link öffnet sich in einem neuen Tab oder Popup-Fenster.
-                Wenn dort ein Captcha auftaucht, bitte lösen und danach wieder
-                hierher zurückkommen.
+                Sie werden auf eine Werbeseite weitergeleitet. Dies ist
+                erforderlich um den Service am laufen zu halten.
               </p>
+              <h2>Falls ein Popup kommt das bitte lösen</h2>
+              <h1>
+                Schließe danach den Werbetab und komme auf diesen Tab zurück
+              </h1>
               <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
             </>
           }
