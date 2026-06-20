@@ -617,6 +617,7 @@ export function TransferUploadForm({
               Schließe danach den Werbetab und komme auf diesen Tab zurück
             </h1>
             <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
+          </>
         }
         onCancel={() => setTransferGateOpen(false)}
         onConfirm={() => {
