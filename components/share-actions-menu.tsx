@@ -301,7 +301,7 @@ export function ShareActionsMenu({
               Sie werden auf eine Werbeseite weitergeleitet. Dies ist
               erforderlich um den Service am laufen zu halten.
             </p>
-            <h2>Falls ein Popup kommt das bitte lösen</h2>
+            <p>Falls ein Popup kommt das bitte lösen</p>
             <h1>
               Schließe danach den Werbetab und komme auf diesen Tab zurück
             </h1>
