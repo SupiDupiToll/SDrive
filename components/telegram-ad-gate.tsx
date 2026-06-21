@@ -26,10 +26,10 @@ export function TelegramAdGate({
   onCancel,
   onConfirm,
 }: TelegramAdGateProps) {
-  const [stage, setStage] = useState<"ad" | "done">("ad");
+  const [stage, setStage] = useState<"ad" | "bonus" | "done">("ad");
   const [adBusy, setAdBusy] = useState(false);
   const [adError, setAdError] = useState(false);
-  const { showInterstitial } = useMonetagTG();
+  const { showInterstitial, showRewardedPopup } = useMonetagTG();
   const { hapticFeedback } = useTelegram();
 
   useEffect(() => {
@@ -67,12 +67,30 @@ export function TelegramAdGate({
     try {
       await showInterstitial();
       hapticFeedback.notification("success");
-      setStage("done");
+      setStage("bonus");
     } catch {
       setAdError(true);
     } finally {
       setAdBusy(false);
     }
+  }
+
+  async function handleShowBonus() {
+    hapticFeedback.impact("light");
+    setAdBusy(true);
+    await showRewardedPopup().catch(() => {});
+    setAdBusy(false);
+    setStage("done");
+  }
+
+  function handleSkipBonus() {
+    hapticFeedback.impact("light");
+    setStage("done");
+  }
+
+  async function handleFinalConfirm() {
+    hapticFeedback.impact("light");
+    onConfirm();
   }
 
   const dialog = (
@@ -123,26 +141,39 @@ export function TelegramAdGate({
               </button>
             </div>
           </>
+        ) : stage === "bonus" ? (
+          <>
+            <div className="gate-dialog-copy">
+              <p>Danke! Eine kurze Bonus-Werbung hilft uns zusätzlich.</p>
+            </div>
+
+            <div className="gate-dialog-actions">
+              <button className="secondary-button" onClick={handleSkipBonus} type="button">
+                Überspringen
+              </button>
+              <button
+                className="primary-button"
+                disabled={adBusy}
+                onClick={handleShowBonus}
+                type="button"
+              >
+                {adBusy ? "Wird geladen..." : "Bonus ansehen"}
+              </button>
+            </div>
+          </>
         ) : (
           <>
             <div className="gate-dialog-copy">
               {followupDescription ?? (
                 <>
-                  <p>Danke fürs Ansehen.</p>
+                  <p>Vielen Dank für deine Unterstützung!</p>
                   <p>Klicke auf Weiter, um fortzufahren.</p>
                 </>
               )}
             </div>
 
             <div className="gate-dialog-actions">
-              <button
-                className="primary-button"
-                onClick={() => {
-                  hapticFeedback.impact("light");
-                  onConfirm();
-                }}
-                type="button"
-              >
+              <button className="primary-button" onClick={handleFinalConfirm} type="button">
                 {followupLabel}
               </button>
             </div>

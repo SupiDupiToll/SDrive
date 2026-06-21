@@ -484,7 +484,7 @@ export function DriveDashboard({
 
   useEffect(() => {
     if (isInTelegram) {
-      setupAutoInterstitial(5);
+      setupAutoInterstitial(2);
     }
     return () => clearAutoInterstitial();
   }, [isInTelegram, setupAutoInterstitial, clearAutoInterstitial]);

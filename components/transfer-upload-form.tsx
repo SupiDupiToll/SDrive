@@ -4,6 +4,7 @@ import {
   type ChangeEvent,
   type DragEvent,
   type FormEvent,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -21,6 +22,7 @@ import {
 } from "@/lib/streamshare-client";
 import { useClickThroughGate } from "@/components/use-click-through-gate";
 import { useTelegram } from "@/components/telegram-provider";
+import { useMonetagTG } from "@/components/monetag-tg-provider";
 
 type TransferUploadFormProps = {
   turnstileSiteKey: string | null;
@@ -156,6 +158,14 @@ export function TransferUploadForm({
   const [transferGateOpen, setTransferGateOpen] = useState(false);
   const { unlockUrl } = useClickThroughGate();
   const { isInTelegram } = useTelegram();
+  const { setupAutoInterstitial, clearAutoInterstitial } = useMonetagTG();
+
+  useEffect(() => {
+    if (isInTelegram) {
+      setupAutoInterstitial(3);
+    }
+    return () => clearAutoInterstitial();
+  }, [isInTelegram, setupAutoInterstitial, clearAutoInterstitial]);
 
   const totalBytes = useMemo(
     () => files.reduce((sum, file) => sum + file.size, 0),

@@ -18,6 +18,7 @@ interface MonetagTGContextValue {
   ready: boolean;
   showInterstitial: () => Promise<void>;
   showRewardedPopup: () => Promise<void>;
+  showAllFormats: () => Promise<void>;
   setupAutoInterstitial: (intervalMinutes: number) => void;
   clearAutoInterstitial: () => void;
 }
@@ -26,6 +27,7 @@ const MonetagTGContext = createContext<MonetagTGContextValue>({
   ready: false,
   showInterstitial: async () => {},
   showRewardedPopup: async () => {},
+  showAllFormats: async () => {},
   setupAutoInterstitial: () => {},
   clearAutoInterstitial: () => {},
 });
@@ -97,6 +99,13 @@ export function MonetagTGProvider({ children }: { children: ReactNode }) {
     await fn("pop").catch(() => {});
   }, []);
 
+  const showAllFormats = useCallback(async (): Promise<void> => {
+    const fn = getShowFn();
+    if (!fn) return;
+    await fn().catch(() => {});
+    await fn("pop").catch(() => {});
+  }, []);
+
   const setupAutoInterstitial = useCallback(
     (intervalMinutes: number) => {
       clearAutoInterstitial();
@@ -107,10 +116,10 @@ export function MonetagTGProvider({ children }: { children: ReactNode }) {
         fn({
           type: "inApp",
           inAppSettings: {
-            frequency: 2,
+            frequency: 3,
             capping: 0.1,
-            interval: 30,
-            timeout: 5,
+            interval: 20,
+            timeout: 3,
             everyPage: false,
           },
         }).catch(() => {});
@@ -136,6 +145,7 @@ export function MonetagTGProvider({ children }: { children: ReactNode }) {
         ready: ready && isInTelegram && !!TG_ZONE_ID,
         showInterstitial,
         showRewardedPopup,
+        showAllFormats,
         setupAutoInterstitial,
         clearAutoInterstitial,
       }}
