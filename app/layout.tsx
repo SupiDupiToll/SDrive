@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Script from "next/script";
 import { Providers } from "@/app/providers";
@@ -8,6 +8,14 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "SDrive",
   description: "Kostenloser Drive Platz",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: "cover",
+  themeColor: "#f5f4f0",
 };
 
 export default function RootLayout({

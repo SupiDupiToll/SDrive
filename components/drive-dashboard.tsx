@@ -17,6 +17,11 @@ import { LoadingSpinner } from "@/components/loading-spinner";
 import { RichTextPreview } from "@/components/rich-text-preview";
 import { LogoutButton } from "@/components/logout-button";
 import { SmartAdLink } from "@/components/smart-ad-link";
+import { MobileNav } from "@/components/mobile-nav";
+import { MobileDrawer } from "@/components/mobile-drawer";
+import { MobileSheet } from "@/components/mobile-sheet";
+import { useIsMobile } from "@/lib/use-media-query";
+import { useTelegram } from "@/components/telegram-provider";
 import { decryptBlob, encryptFile } from "@/lib/file-crypto";
 import {
   deleteFileOnStreamshare,
@@ -467,6 +472,10 @@ export function DriveDashboard({
   const [shareRole, setShareRole] = useState<PermissionRole>("VIEWER");
   const [linkRole, setLinkRole] = useState<PermissionRole>("VIEWER");
   const [uploadGateOpen, setUploadGateOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const isMobile = useIsMobile();
+  const { hapticFeedback } = useTelegram();
   const { unlockUrl } = useClickThroughGate();
   const router = useRouter();
   const uploadSuccessWindowRef = useRef<Window | null>(null);
@@ -1309,9 +1318,9 @@ export function DriveDashboard({
   return (
     <main
       id="main-content"
-      className={`app-shell${viewMode === "admin" ? " admin-mode" : ""}`}
+      className={`app-shell${viewMode === "admin" ? " admin-mode" : ""}${isMobile ? " is-mobile" : ""}`}
     >
-      <header className="topbar">
+      <header className={`topbar${!isMobile ? "" : " topbar-mobile"}`}>
         <div className="brand-block">
           <div className="brand-mark">S</div>
           <div>
@@ -1329,174 +1338,243 @@ export function DriveDashboard({
           />
         </label>
 
-        <div className="topbar-actions">
-          <div className="dashboard-tabs" role="tablist" aria-label="Bereiche">
-            <button
-              aria-selected={viewMode === "drive"}
-              className={`dashboard-tab${viewMode === "drive" ? " is-active" : ""}`}
-              onClick={() => setViewMode("drive")}
-              role="tab"
-              type="button"
-            >
-              Ablage
-            </button>
-            {isAdmin ? (
+        {!isMobile ? (
+          <div className="topbar-actions">
+            <div className="dashboard-tabs" role="tablist" aria-label="Bereiche">
               <button
-                aria-selected={viewMode === "admin"}
-                className={`dashboard-tab${viewMode === "admin" ? " is-active" : ""}`}
-                onClick={() => {
-                  setViewMode("admin");
-                  if (
-                    adminDashboardState === "idle" ||
-                    adminDashboardState === "error"
-                  ) {
-                    void loadAdminDashboard();
-                  }
-                }}
+                aria-selected={viewMode === "drive"}
+                className={`dashboard-tab${viewMode === "drive" ? " is-active" : ""}`}
+                onClick={() => setViewMode("drive")}
                 role="tab"
                 type="button"
               >
-                Admin
+                Ablage
               </button>
-            ) : null}
-          </div>
+              {isAdmin ? (
+                <button
+                  aria-selected={viewMode === "admin"}
+                  className={`dashboard-tab${viewMode === "admin" ? " is-active" : ""}`}
+                  onClick={() => {
+                    setViewMode("admin");
+                    if (
+                      adminDashboardState === "idle" ||
+                      adminDashboardState === "error"
+                    ) {
+                      void loadAdminDashboard();
+                    }
+                  }}
+                  role="tab"
+                  type="button"
+                >
+                  Admin
+                </button>
+              ) : null}
+            </div>
 
-          <Link className="ghost-button" href="/transfer">
-            Dateien senden
-          </Link>
-          <Link className="secondary-button" href="/account">
-            Account
-          </Link>
-          {creatingFolder ? (
-            <div className="inline-create">
-              <input
-                autoFocus
-                placeholder="Ordnername"
-                value={newFolderName}
-                onChange={(event) => setNewFolderName(event.target.value)}
-              />
+            <Link className="ghost-button" href="/transfer">
+              Dateien senden
+            </Link>
+            <Link className="secondary-button" href="/account">
+              Account
+            </Link>
+            {creatingFolder ? (
+              <div className="inline-create">
+                <input
+                  autoFocus
+                  placeholder="Ordnername"
+                  value={newFolderName}
+                  onChange={(event) => setNewFolderName(event.target.value)}
+                />
+                <button
+                  className="primary-button"
+                  disabled={busyId === "folder-create"}
+                  onClick={() => void handleCreateFolder()}
+                  type="button"
+                >
+                  {busyId === "folder-create" ? "..." : "Anlegen"}
+                </button>
+              </div>
+            ) : (
               <button
-                className="primary-button"
-                disabled={busyId === "folder-create"}
-                onClick={() => void handleCreateFolder()}
+                className="secondary-button"
+                onClick={() => setCreatingFolder(true)}
                 type="button"
               >
-                {busyId === "folder-create" ? "..." : "Anlegen"}
+                Neuer Ordner
+              </button>
+            )}
+
+            <div className="ad-redirect-action">
+              <button
+                className="upload-button upload-button-inline"
+                onClick={() => {
+                  setUploadGateOpen(true);
+                }}
+                type="button"
+              >
+                Upload freischalten
               </button>
             </div>
-          ) : (
-            <button
-              className="secondary-button"
-              onClick={() => setCreatingFolder(true)}
-              type="button"
-            >
-              Neuer Ordner
-            </button>
-          )}
 
-          <div className="ad-redirect-action">
-            <button
-              className="upload-button upload-button-inline"
-              onClick={() => {
-                setUploadGateOpen(true);
-              }}
-              type="button"
-            >
-              Upload freischalten
-            </button>
-          </div>
-
-          {uploadStatus ? (
-            <div className="upload-status" aria-live="polite">
-              <div className="upload-status-head">
-                <span>
-                  {uploadStatus.phase === "encrypting"
-                    ? "Verschlüsseln"
-                    : uploadStatus.phase === "creating"
-                      ? "Vorbereiten"
-                      : "Hochladen"}
-                </span>
-                <strong>
-                  {uploadStatus.phase === "uploading"
-                    ? `${Math.min(100, Math.round((uploadStatus.sentBytes / Math.max(1, uploadStatus.totalBytes)) * 100))}%`
-                    : "0%"}
-                </strong>
-              </div>
-              <div
-                className="upload-progress"
-                role="progressbar"
-                aria-label="Upload-Fortschritt"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={
-                  uploadStatus.phase === "uploading"
-                    ? Math.min(
-                        100,
-                        Math.round(
-                          (uploadStatus.sentBytes /
-                            Math.max(1, uploadStatus.totalBytes)) *
-                            100,
-                        ),
-                      )
-                    : 0
-                }
-              >
-                <span
-                  style={{
-                    width:
-                      uploadStatus.phase === "uploading"
-                        ? `${Math.min(100, Math.round((uploadStatus.sentBytes / Math.max(1, uploadStatus.totalBytes)) * 100))}%`
-                        : "0%",
-                  }}
-                />
-              </div>
-              {uploadStatus.fileCount > 1 ? (
+            {uploadStatus ? (
+              <div className="upload-status" aria-live="polite">
+                <div className="upload-status-head">
+                  <span>
+                    {uploadStatus.phase === "encrypting"
+                      ? "Verschlüsseln"
+                      : uploadStatus.phase === "creating"
+                        ? "Vorbereiten"
+                        : "Hochladen"}
+                  </span>
+                  <strong>
+                    {uploadStatus.phase === "uploading"
+                      ? `${Math.min(100, Math.round((uploadStatus.sentBytes / Math.max(1, uploadStatus.totalBytes)) * 100))}%`
+                      : "0%"}
+                  </strong>
+                </div>
+                <div
+                  className="upload-progress"
+                  role="progressbar"
+                  aria-label="Upload-Fortschritt"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={
+                    uploadStatus.phase === "uploading"
+                      ? Math.min(
+                          100,
+                          Math.round(
+                            (uploadStatus.sentBytes /
+                              Math.max(1, uploadStatus.totalBytes)) *
+                              100,
+                          ),
+                        )
+                      : 0
+                  }
+                >
+                  <span
+                    style={{
+                      width:
+                        uploadStatus.phase === "uploading"
+                          ? `${Math.min(100, Math.round((uploadStatus.sentBytes / Math.max(1, uploadStatus.totalBytes)) * 100))}%`
+                          : "0%",
+                    }}
+                  />
+                </div>
+                {uploadStatus.fileCount > 1 ? (
+                  <small>
+                    Datei {uploadStatus.fileIndex}/{uploadStatus.fileCount}
+                  </small>
+                ) : null}
                 <small>
-                  Datei {uploadStatus.fileIndex}/{uploadStatus.fileCount}
+                  {uploadStatus.phase === "uploading"
+                    ? `${formatBytes(uploadStatus.sentBytes)} / ${formatBytes(uploadStatus.totalBytes)}`
+                    : uploadStatus.fileName}
                 </small>
-              ) : null}
-              <small>
-                {uploadStatus.phase === "uploading"
-                  ? `${formatBytes(uploadStatus.sentBytes)} / ${formatBytes(uploadStatus.totalBytes)}`
-                  : uploadStatus.fileName}
-              </small>
+              </div>
+            ) : null}
+
+            <ActionGateDialog
+              confirmLabel="Freischalten"
+              confirmHref={unlockUrl}
+              followupDescription={
+                <>
+                  <p>Der Link ist geöffnet.</p>
+                  <p>Klicke auf Weiter, um die Upload-Seite zu öffnen.</p>
+                </>
+              }
+              followupLabel="Weiter"
+              description={
+                <>
+                  <p>
+                    Sie werden auf eine Werbeseite weitergeleitet. Dies ist
+                    erforderlich um den Service am laufen zu halten.
+                  </p>
+                  <p>Falls ein Popup kommt das bitte lösen</p>
+                  <h1>
+                    Schließe danach den Werbetab und komme auf diesen Tab zurück
+                  </h1>
+                  <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
+                </>
+              }
+              onCancel={() => setUploadGateOpen(false)}
+              onConfirm={() => {
+                openDriveUploadPage();
+                setUploadGateOpen(false);
+              }}
+              open={uploadGateOpen}
+              title="Upload freischalten"
+            />
+
+            <LogoutButton />
+          </div>
+        ) : (
+          <div className="topbar-actions-mobile">
+            <div className="topbar-actions-mobile-row">
+              <button
+                className="secondary-button"
+                onClick={() => setCreatingFolder(true)}
+                type="button"
+              >
+                Neuer Ordner
+              </button>
+              <button
+                className="upload-button"
+                onClick={() => setUploadGateOpen(true)}
+                type="button"
+              >
+                Upload
+              </button>
             </div>
-          ) : null}
 
-          <ActionGateDialog
-            confirmLabel="Freischalten"
-            confirmHref={unlockUrl}
-            followupDescription={
-              <>
-                <p>Der Link ist geöffnet.</p>
-                <p>Klicke auf Weiter, um die Upload-Seite zu öffnen.</p>
-              </>
-            }
-            followupLabel="Weiter"
-            description={
-              <>
-                <p>
-                  Sie werden auf eine Werbeseite weitergeleitet. Dies ist
-                  erforderlich um den Service am laufen zu halten.
-                </p>
-                <p>Falls ein Popup kommt das bitte lösen</p>
-                <h1>
-                  Schließe danach den Werbetab und komme auf diesen Tab zurück
-                </h1>
-                <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
-              </>
-            }
-            onCancel={() => setUploadGateOpen(false)}
-            onConfirm={() => {
-              openDriveUploadPage();
-              setUploadGateOpen(false);
-            }}
-            open={uploadGateOpen}
-            title="Upload freischalten"
-          />
+            {creatingFolder ? (
+              <div className="inline-create">
+                <input
+                  autoFocus
+                  placeholder="Ordnername"
+                  value={newFolderName}
+                  onChange={(event) => setNewFolderName(event.target.value)}
+                />
+                <button
+                  className="primary-button"
+                  disabled={busyId === "folder-create"}
+                  onClick={() => void handleCreateFolder()}
+                  type="button"
+                >
+                  {busyId === "folder-create" ? "..." : "Anlegen"}
+                </button>
+              </div>
+            ) : null}
 
-          <LogoutButton />
-        </div>
+            {uploadStatus ? (
+              <div className="upload-status" aria-live="polite">
+                <div className="upload-status-head">
+                  <span>
+                    {uploadStatus.phase === "encrypting"
+                      ? "Verschlüsseln"
+                      : uploadStatus.phase === "creating"
+                        ? "Vorbereiten"
+                        : "Hochladen"}
+                  </span>
+                  <strong>
+                    {uploadStatus.phase === "uploading"
+                      ? `${Math.min(100, Math.round((uploadStatus.sentBytes / Math.max(1, uploadStatus.totalBytes)) * 100))}%`
+                      : "0%"}
+                  </strong>
+                </div>
+                <div className="upload-progress">
+                  <span
+                    style={{
+                      width:
+                        uploadStatus.phase === "uploading"
+                          ? `${Math.min(100, Math.round((uploadStatus.sentBytes / Math.max(1, uploadStatus.totalBytes)) * 100))}%`
+                          : "0%",
+                    }}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </div>
+        )}
       </header>
 
       <div className="drive-layout">
@@ -2602,6 +2680,127 @@ export function DriveDashboard({
           </section>
         </div>
       ) : null}
+
+      {isMobile ? (
+        <MobileNav
+          onUpload={() => {
+            setUploadGateOpen(true);
+          }}
+          onMenuToggle={() => setMobileDrawerOpen((prev) => !prev)}
+          isMenuOpen={mobileDrawerOpen}
+        />
+      ) : null}
+
+      <MobileDrawer
+        open={mobileDrawerOpen}
+        onClose={() => setMobileDrawerOpen(false)}
+        title="Menü"
+      >
+        <aside className="sidebar sidebar-in-drawer">
+          <section className="sidebar-card sidebar-card-compact">
+            <p className="eyebrow">Speicher</p>
+            <strong>{buildUsageLabel(currentLimit, usage)}</strong>
+            <span className="muted-inline">{currentUserEmail}</span>
+            <span className="muted-inline">
+              {usage.fileCount} Dateien · {usage.folderCount}{" "}
+              <SmartAdLink href="https://omg10.com/4/11095934">
+                Ordner
+              </SmartAdLink>
+            </span>
+            <div className="usage-block">
+              <div className="usage-head">
+                <span>Quote</span>
+                <strong>
+                  {currentLimit?.maxStorageBytes
+                    ? `${Math.min(100, Math.round((usage.storageBytes / currentLimit.maxStorageBytes) * 100))}%`
+                    : "∞"}
+                </strong>
+              </div>
+              <div className="usage-bar" aria-hidden="true">
+                <span
+                  style={{
+                    width: currentLimit?.maxStorageBytes
+                      ? `${Math.min(100, Math.max(8, (usage.storageBytes / currentLimit.maxStorageBytes) * 100))}%`
+                      : "42%",
+                  }}
+                />
+              </div>
+              <small>
+                {currentLimit?.maxFiles
+                  ? `Files ${usage.fileCount}/${currentLimit.maxFiles}`
+                  : "Files unbegrenzt"}
+              </small>
+              <small>{recentCount} in 7 Tagen</small>
+            </div>
+          </section>
+
+          <section className="sidebar-card">
+            <p className="eyebrow">Transfer</p>
+            <strong>Ohne Konto Dateien senden.</strong>
+            <span className="muted-inline">
+              Bis zu 7 Tage, optional mit{" "}
+              <SmartAdLink href="https://omg10.com/4/11095934">
+                Passwort
+              </SmartAdLink>{" "}
+              und Turnstile.
+            </span>
+            <Link
+              className="secondary-button"
+              href="/transfer"
+              onClick={() => setMobileDrawerOpen(false)}
+            >
+              Dateien senden
+            </Link>
+          </section>
+
+          <nav className="sidebar-nav" aria-label="Ordner">
+            <button
+              className={`sidebar-nav-item${resolvedFolderId === null ? " is-active" : ""}`}
+              onClick={() => {
+                setActiveFolderId(null);
+                setSelectedItemId(null);
+                setSelectedKind(null);
+                setViewerOpen(false);
+                setMobileDrawerOpen(false);
+              }}
+              type="button"
+            >
+              <span>
+                <strong>Mein SDrive</strong>
+                <small>{folders.length} Ordner</small>
+              </span>
+              <span className="sidebar-count">{files.length}</span>
+            </button>
+
+            {tree.map((node) => (
+              <FolderTreeButton
+                depth={0}
+                key={node.id}
+                node={node}
+                activeFolderId={resolvedFolderId}
+                onSelect={(folderId) => {
+                  setActiveFolderId(folderId);
+                  setSelectedItemId(null);
+                  setSelectedKind(null);
+                  setViewerOpen(false);
+                  setMobileDrawerOpen(false);
+                }}
+              />
+            ))}
+          </nav>
+
+          <div className="sidebar-drawer-footer">
+            <Link
+              className="ghost-button"
+              href="/account"
+              onClick={() => setMobileDrawerOpen(false)}
+            >
+              Account
+            </Link>
+            <LogoutButton />
+          </div>
+        </aside>
+      </MobileDrawer>
     </main>
   );
 }
