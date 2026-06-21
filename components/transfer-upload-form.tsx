@@ -10,6 +10,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { ActionGateDialog } from "@/components/action-gate-dialog";
+import { TelegramAdGate } from "@/components/telegram-ad-gate";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 import { SmartAdLink } from "@/components/smart-ad-link";
 import { TransferFilePreview } from "@/components/transfer-file-preview";
@@ -19,6 +20,7 @@ import {
   uploadFileToStreamshareWithProgress,
 } from "@/lib/streamshare-client";
 import { useClickThroughGate } from "@/components/use-click-through-gate";
+import { useTelegram } from "@/components/telegram-provider";
 
 type TransferUploadFormProps = {
   turnstileSiteKey: string | null;
@@ -153,6 +155,7 @@ export function TransferUploadForm({
   const successWindowRef = useRef<Window | null>(null);
   const [transferGateOpen, setTransferGateOpen] = useState(false);
   const { unlockUrl } = useClickThroughGate();
+  const { isInTelegram } = useTelegram();
 
   const totalBytes = useMemo(
     () => files.reduce((sum, file) => sum + file.size, 0),
@@ -596,37 +599,52 @@ export function TransferUploadForm({
         {busy ? "Arbeitet..." : "Transfer freischalten"}
       </button>
 
-      <ActionGateDialog
-        confirmLabel="Freischalten"
-        confirmHref={unlockUrl}
-        followupDescription={
-          <>
-            <p>Der Link ist geöffnet.</p>
-            <p>Klicke auf Weiter, um den Transfer direkt zu starten.</p>
-          </>
-        }
-        followupLabel="Weiter"
-        description={
-          <>
-            <p>
-              Sie werden auf eine Werbeseite weitergeleitet. Dies ist
-              erforderlich um den Service am laufen zu halten.
-            </p>
-            <p>Falls ein Popup kommt das bitte lösen</p>
-            <h1>
-              Schließe danach den Werbetab und komme auf diesen Tab zurück
-            </h1>
-            <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
-          </>
-        }
-        onCancel={() => setTransferGateOpen(false)}
-        onConfirm={() => {
-          void submitTransfer();
-          setTransferGateOpen(false);
-        }}
-        open={transferGateOpen}
-        title="Transfer freischalten"
-      />
+      {isInTelegram ? (
+        <TelegramAdGate
+          cancelLabel="Zurück"
+          description={<p>Sieh dir kurz eine Werbung an, um den Transfer freizuschalten.</p>}
+          followupLabel="Transfer starten"
+          onCancel={() => setTransferGateOpen(false)}
+          onConfirm={() => {
+            void submitTransfer();
+            setTransferGateOpen(false);
+          }}
+          open={transferGateOpen}
+          title="Transfer freischalten"
+        />
+      ) : (
+        <ActionGateDialog
+          confirmLabel="Freischalten"
+          confirmHref={unlockUrl}
+          followupDescription={
+            <>
+              <p>Der Link ist geöffnet.</p>
+              <p>Klicke auf Weiter, um den Transfer direkt zu starten.</p>
+            </>
+          }
+          followupLabel="Weiter"
+          description={
+            <>
+              <p>
+                Sie werden auf eine Werbeseite weitergeleitet. Dies ist
+                erforderlich um den Service am laufen zu halten.
+              </p>
+              <p>Falls ein Popup kommt das bitte lösen</p>
+              <h1>
+                Schließe danach den Werbetab und komme auf diesen Tab zurück
+              </h1>
+              <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
+            </>
+          }
+          onCancel={() => setTransferGateOpen(false)}
+          onConfirm={() => {
+            void submitTransfer();
+            setTransferGateOpen(false);
+          }}
+          open={transferGateOpen}
+          title="Transfer freischalten"
+        />
+      )}
     </form>
   );
 }

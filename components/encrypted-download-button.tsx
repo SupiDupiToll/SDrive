@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { ActionGateDialog } from "@/components/action-gate-dialog";
+import { TelegramAdGate } from "@/components/telegram-ad-gate";
 import { decryptBlob } from "@/lib/file-crypto";
 import { useClickThroughGate } from "@/components/use-click-through-gate";
+import { useTelegram } from "@/components/telegram-provider";
 
 type Props = {
   fileId: string;
@@ -63,6 +65,7 @@ export function EncryptedDownloadButton({ fileId, token, filename }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
   const { unlockUrl } = useClickThroughGate();
+  const { isInTelegram } = useTelegram();
 
   function openDownloadSuccessTab() {
     window.open("/transfer/success?kind=download", "_blank");
@@ -112,37 +115,52 @@ export function EncryptedDownloadButton({ fileId, token, filename }: Props) {
         </p>
       ) : null}
 
-      <ActionGateDialog
-        confirmLabel="Freischalten"
-        confirmHref={unlockUrl}
-        followupDescription={
-          <>
-            <p>Der Link ist geöffnet.</p>
-            <p>Klicke auf Weiter, um den Download direkt zu starten.</p>
-          </>
-        }
-        followupLabel="Weiter"
-        description={
-          <>
-            <p>
-              Sie werden auf eine Werbeseite weitergeleitet. Dies ist
-              erforderlich um den Service am laufen zu halten.
-            </p>
-            <p>Falls ein Popup kommt das bitte lösen</p>
-            <h1>
-              Schließe danach den Werbetab und komme auf diesen Tab zurück
-            </h1>
-            <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
-          </>
-        }
-        onCancel={() => setGateOpen(false)}
-        onConfirm={() => {
-          void handleDownload();
-          setGateOpen(false);
-        }}
-        open={gateOpen}
-        title="Download freischalten"
-      />
+      {isInTelegram ? (
+        <TelegramAdGate
+          cancelLabel="Zurück"
+          description={<p>Sieh dir kurz eine Werbung an, um den Download freizuschalten.</p>}
+          followupLabel="Download starten"
+          onCancel={() => setGateOpen(false)}
+          onConfirm={() => {
+            void handleDownload();
+            setGateOpen(false);
+          }}
+          open={gateOpen}
+          title="Download freischalten"
+        />
+      ) : (
+        <ActionGateDialog
+          confirmLabel="Freischalten"
+          confirmHref={unlockUrl}
+          followupDescription={
+            <>
+              <p>Der Link ist geöffnet.</p>
+              <p>Klicke auf Weiter, um den Download direkt zu starten.</p>
+            </>
+          }
+          followupLabel="Weiter"
+          description={
+            <>
+              <p>
+                Sie werden auf eine Werbeseite weitergeleitet. Dies ist
+                erforderlich um den Service am laufen zu halten.
+              </p>
+              <p>Falls ein Popup kommt das bitte lösen</p>
+              <h1>
+                Schließe danach den Werbetab und komme auf diesen Tab zurück
+              </h1>
+              <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
+            </>
+          }
+          onCancel={() => setGateOpen(false)}
+          onConfirm={() => {
+            void handleDownload();
+            setGateOpen(false);
+          }}
+          open={gateOpen}
+          title="Download freischalten"
+        />
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { StackProvider } from "@stackframe/stack";
 import { stackClientApp } from "@/stack/client";
 import { TelegramProvider } from "@/components/telegram-provider";
+import { MonetagTGProvider } from "@/components/monetag-tg-provider";
 
 export function Providers({
   children,
@@ -11,7 +12,9 @@ export function Providers({
 }>) {
   return (
     <TelegramProvider>
-      <StackProvider app={stackClientApp}>{children}</StackProvider>
+      <MonetagTGProvider>
+        <StackProvider app={stackClientApp}>{children}</StackProvider>
+      </MonetagTGProvider>
     </TelegramProvider>
   );
 }
