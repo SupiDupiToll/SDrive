@@ -545,6 +545,11 @@ export function DriveDashboard({
   }
 
   function openDriveUploadPage() {
+    if (isInTelegram) {
+      router.push(resolvedFolderId ? `/drive-upload?folder=${encodeURIComponent(resolvedFolderId)}` : "/drive-upload");
+      return;
+    }
+
     const uploadUrl = new URL("/drive-upload", window.location.origin);
 
     if (resolvedFolderId) {
@@ -1483,59 +1488,6 @@ export function DriveDashboard({
               </div>
             ) : null}
 
-            {isInTelegram ? (
-              <TelegramAdGate
-                cancelLabel="Zurück"
-                description={
-                  <>
-                    <p>
-                      Sieh dir kurz eine Werbung an, um den Upload freizuschalten.
-                    </p>
-                  </>
-                }
-                followupLabel="Upload öffnen"
-                onCancel={() => setUploadGateOpen(false)}
-                onConfirm={() => {
-                  openDriveUploadPage();
-                  setUploadGateOpen(false);
-                }}
-                open={uploadGateOpen}
-                title="Upload freischalten"
-              />
-            ) : (
-              <ActionGateDialog
-                confirmLabel="Freischalten"
-                confirmHref={unlockUrl}
-                followupDescription={
-                  <>
-                    <p>Der Link ist geöffnet.</p>
-                    <p>Klicke auf Weiter, um die Upload-Seite zu öffnen.</p>
-                  </>
-                }
-                followupLabel="Weiter"
-                description={
-                  <>
-                    <p>
-                      Sie werden auf eine Werbeseite weitergeleitet. Dies ist
-                      erforderlich um den Service am laufen zu halten.
-                    </p>
-                    <p>Falls ein Popup kommt das bitte lösen</p>
-                    <h1>
-                      Schließe danach den Werbetab und komme auf diesen Tab zurück
-                    </h1>
-                    <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
-                  </>
-                }
-                onCancel={() => setUploadGateOpen(false)}
-                onConfirm={() => {
-                  openDriveUploadPage();
-                  setUploadGateOpen(false);
-                }}
-                open={uploadGateOpen}
-                title="Upload freischalten"
-              />
-            )}
-
             <LogoutButton />
           </div>
         ) : (
@@ -1607,6 +1559,59 @@ export function DriveDashboard({
           </div>
         )}
       </header>
+
+      {isInTelegram ? (
+        <TelegramAdGate
+          cancelLabel="Zurück"
+          description={
+            <>
+              <p>
+                Sieh dir kurz eine Werbung an, um den Upload freizuschalten.
+              </p>
+            </>
+          }
+          followupLabel="Upload öffnen"
+          onCancel={() => setUploadGateOpen(false)}
+          onConfirm={() => {
+            openDriveUploadPage();
+            setUploadGateOpen(false);
+          }}
+          open={uploadGateOpen}
+          title="Upload freischalten"
+        />
+      ) : (
+        <ActionGateDialog
+          confirmLabel="Freischalten"
+          confirmHref={unlockUrl}
+          followupDescription={
+            <>
+              <p>Der Link ist geöffnet.</p>
+              <p>Klicke auf Weiter, um die Upload-Seite zu öffnen.</p>
+            </>
+          }
+          followupLabel="Weiter"
+          description={
+            <>
+              <p>
+                Sie werden auf eine Werbeseite weitergeleitet. Dies ist
+                erforderlich um den Service am laufen zu halten.
+              </p>
+              <p>Falls ein Popup kommt das bitte lösen</p>
+              <h1>
+                Schließe danach den Werbetab und komme auf diesen Tab zurück
+              </h1>
+              <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
+            </>
+          }
+          onCancel={() => setUploadGateOpen(false)}
+          onConfirm={() => {
+            openDriveUploadPage();
+            setUploadGateOpen(false);
+          }}
+          open={uploadGateOpen}
+          title="Upload freischalten"
+        />
+      )}
 
       <div className="drive-layout">
         <aside className="sidebar">
