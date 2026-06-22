@@ -5,7 +5,7 @@ import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { TelegramAdGate } from "@/components/telegram-ad-gate";
 import { decryptBlob } from "@/lib/file-crypto";
 import { useClickThroughGate } from "@/components/use-click-through-gate";
-import { useTelegram } from "@/components/telegram-provider";
+import { isTelegram } from "@/lib/telegram";
 
 type ShareActionsMenuProps = {
   fileId: string;
@@ -117,7 +117,6 @@ export function ShareActionsMenu({
   const [status, setStatus] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
   const { unlockUrl } = useClickThroughGate();
-  const { isInTelegram } = useTelegram();
   const [pendingAction, setPendingAction] = useState<
     "download" | "report" | "preview" | null
   >(null);
@@ -154,7 +153,7 @@ export function ShareActionsMenu({
     setStatus(null);
 
     try {
-      openDownloadSuccessTab();
+      if (!isTelegram()) openDownloadSuccessTab();
       const response = await fetch(
         `/api/files/${fileId}/download?token=${encodeURIComponent(token)}&client=1`,
         { cache: "no-store" },
@@ -190,7 +189,11 @@ export function ShareActionsMenu({
   }
 
   function handleOpenPreview() {
-    window.open(publicUrl, "_blank", "noopener,noreferrer");
+    if (isTelegram()) {
+      window.location.href = publicUrl;
+    } else {
+      window.open(publicUrl, "_blank", "noopener,noreferrer");
+    }
     setOpen(false);
   }
 
@@ -288,7 +291,7 @@ export function ShareActionsMenu({
         </div>
       ) : null}
 
-      {isInTelegram ? (
+      {isTelegram() ? (
         <TelegramAdGate
           cancelLabel="Zurück"
           description={<p>Sieh dir kurz eine Werbung an, um die Aktion freizuschalten.</p>}

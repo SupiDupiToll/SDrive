@@ -5,7 +5,7 @@ import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { TelegramAdGate } from "@/components/telegram-ad-gate";
 import { decryptBlob } from "@/lib/file-crypto";
 import { useClickThroughGate } from "@/components/use-click-through-gate";
-import { useTelegram } from "@/components/telegram-provider";
+import { isTelegram } from "@/lib/telegram";
 
 type Props = {
   fileId: string;
@@ -65,8 +65,6 @@ export function EncryptedDownloadButton({ fileId, token, filename }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
   const { unlockUrl } = useClickThroughGate();
-  const { isInTelegram } = useTelegram();
-
   function openDownloadSuccessTab() {
     window.open("/transfer/success?kind=download", "_blank");
   }
@@ -76,7 +74,7 @@ export function EncryptedDownloadButton({ fileId, token, filename }: Props) {
     setError(null);
 
     try {
-      openDownloadSuccessTab();
+      if (!isTelegram()) openDownloadSuccessTab();
       const url = token
         ? `/api/files/${fileId}/download?token=${encodeURIComponent(token)}&client=1`
         : `/api/files/${fileId}/download?client=1`;
@@ -115,7 +113,7 @@ export function EncryptedDownloadButton({ fileId, token, filename }: Props) {
         </p>
       ) : null}
 
-      {isInTelegram ? (
+      {isTelegram() ? (
         <TelegramAdGate
           cancelLabel="Zurück"
           description={<p>Sieh dir kurz eine Werbung an, um den Download freizuschalten.</p>}

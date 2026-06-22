@@ -22,6 +22,7 @@ import {
 } from "@/lib/streamshare-client";
 import { useClickThroughGate } from "@/components/use-click-through-gate";
 import { useTelegram } from "@/components/telegram-provider";
+import { isTelegram } from "@/lib/telegram";
 import { useMonetagTG } from "@/components/monetag-tg-provider";
 
 type TransferUploadFormProps = {
@@ -609,7 +610,7 @@ export function TransferUploadForm({
         {busy ? "Arbeitet..." : "Transfer freischalten"}
       </button>
 
-      {isInTelegram ? (
+      {isTelegram() ? (
         <TelegramAdGate
           cancelLabel="Zurück"
           description={<p>Sieh dir kurz eine Werbung an, um den Transfer freizuschalten.</p>}

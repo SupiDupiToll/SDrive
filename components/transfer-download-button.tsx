@@ -5,7 +5,7 @@ import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { TelegramAdGate } from "@/components/telegram-ad-gate";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
 import { useClickThroughGate } from "@/components/use-click-through-gate";
-import { useTelegram } from "@/components/telegram-provider";
+import { isTelegram } from "@/lib/telegram";
 
 type TransferDownloadButtonProps = {
   href: string;
@@ -20,7 +20,6 @@ export function TransferDownloadButton({
   const [busy, setBusy] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const { unlockUrl } = useClickThroughGate();
-  const { isInTelegram } = useTelegram();
   const successWindowRef = useRef<Window | null>(null);
 
   function buildSuccessUrl(downloadUrl: string) {
@@ -32,10 +31,16 @@ export function TransferDownloadButton({
   }
 
   function openSuccessTab(downloadUrl: string, token: string | null) {
-    const successWindow = successWindowRef.current;
     const successUrl = token
       ? `${buildSuccessUrl(downloadUrl)}#turnstileToken=${encodeURIComponent(token)}`
       : buildSuccessUrl(downloadUrl);
+
+    if (isTelegram()) {
+      window.location.href = successUrl;
+      return;
+    }
+
+    const successWindow = successWindowRef.current;
 
     if (successWindow && !successWindow.closed) {
       successWindow.location.href = successUrl;
@@ -51,6 +56,17 @@ export function TransferDownloadButton({
 
   function startDownloadFlow() {
     setBusy(true);
+
+    if (isTelegram()) {
+      if (!siteKey) {
+        window.location.href = buildSuccessUrl(href);
+        setBusy(false);
+        return;
+      }
+      setChallengeOpen(true);
+      return;
+    }
+
     successWindowRef.current = window.open("", "_blank");
     if (successWindowRef.current) {
       successWindowRef.current.document.write(
@@ -124,7 +140,7 @@ export function TransferDownloadButton({
         </div>
       ) : null}
 
-      {isInTelegram ? (
+      {isTelegram() ? (
         <TelegramAdGate
           cancelLabel="Zurück"
           description={<p>Sieh dir kurz eine Werbung an, um den Download freizuschalten.</p>}

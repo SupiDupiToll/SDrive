@@ -24,6 +24,7 @@ import { MobileDrawer } from "@/components/mobile-drawer";
 import { MobileSheet } from "@/components/mobile-sheet";
 import { useIsMobile } from "@/lib/use-media-query";
 import { useTelegram } from "@/components/telegram-provider";
+import { isTelegram } from "@/lib/telegram";
 import { decryptBlob, encryptFile } from "@/lib/file-crypto";
 import {
   deleteFileOnStreamshare,
@@ -1560,7 +1561,7 @@ export function DriveDashboard({
         )}
       </header>
 
-      {isInTelegram ? (
+      {isTelegram() ? (
         <TelegramAdGate
           cancelLabel="Zurück"
           description={

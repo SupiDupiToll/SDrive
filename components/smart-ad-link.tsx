@@ -3,7 +3,7 @@
 import { type ReactNode, useState } from "react";
 import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { TelegramAdGate } from "@/components/telegram-ad-gate";
-import { useTelegram } from "@/components/telegram-provider";
+import { isTelegram } from "@/lib/telegram";
 
 type SmartAdLinkProps = {
   href: string;
@@ -16,7 +16,6 @@ export function SmartAdLink({
   children,
   tooltip = "Werbung",
 }: SmartAdLinkProps) {
-  const { isInTelegram } = useTelegram();
   const [open, setOpen] = useState(false);
 
   return (
@@ -41,7 +40,7 @@ export function SmartAdLink({
         </span>
       </span>
 
-      {isInTelegram ? (
+      {isTelegram() ? (
         <TelegramAdGate
           cancelLabel="Zurück"
           description={
@@ -55,7 +54,7 @@ export function SmartAdLink({
           onCancel={() => setOpen(false)}
           onConfirm={() => {
             setOpen(false);
-            window.open(href, "_blank", "noopener,noreferrer");
+            window.location.href = href;
           }}
           open={open}
           title="Werbung freischalten"

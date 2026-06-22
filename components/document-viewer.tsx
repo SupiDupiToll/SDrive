@@ -8,6 +8,7 @@ import { LoadingSpinner } from "@/components/loading-spinner";
 import { isMicrosoftOfficeViewerSupportedFile } from "@/lib/file-types";
 import { useClickThroughGate } from "@/components/use-click-through-gate";
 import { useTelegram } from "@/components/telegram-provider";
+import { isTelegram } from "@/lib/telegram";
 
 type OfficeFile = {
   id: string;
@@ -110,13 +111,13 @@ export default function DocumentViewer({
     ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(publicUrl)}`
     : null;
 
-  function openDownloadSuccessTab() {
-    window.open("/transfer/success?kind=download", "_blank");
-  }
-
   function handleDownload() {
-    openDownloadSuccessTab();
-    openDirectFile(downloadUrl);
+    if (isInTelegram) {
+      openDirectFile(downloadUrl);
+    } else {
+      window.open("/transfer/success?kind=download", "_blank");
+      openDirectFile(downloadUrl);
+    }
   }
 
   function handleDownloadClick() {
@@ -222,7 +223,7 @@ export default function DocumentViewer({
           )}
         </div>
 
-        {isInTelegram ? (
+        {isTelegram() ? (
           <TelegramAdGate
             cancelLabel="Zurück"
             description={<p>Sieh dir kurz eine Werbung an, um den Download freizuschalten.</p>}
