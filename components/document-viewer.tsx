@@ -2,13 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { TelegramAdGate } from "@/components/telegram-ad-gate";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { isMicrosoftOfficeViewerSupportedFile } from "@/lib/file-types";
-import { useClickThroughGate } from "@/components/use-click-through-gate";
-import { useTelegram } from "@/components/telegram-provider";
-import { isTelegram } from "@/lib/telegram";
 
 type OfficeFile = {
   id: string;
@@ -37,8 +33,6 @@ export default function DocumentViewer({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [downloadGateOpen, setDownloadGateOpen] = useState(false);
-  const { unlockUrl } = useClickThroughGate();
-  const { isInTelegram } = useTelegram();
 
   const supported = useMemo(
     () => isMicrosoftOfficeViewerSupportedFile(file),
@@ -112,12 +106,7 @@ export default function DocumentViewer({
     : null;
 
   function handleDownload() {
-    if (isInTelegram) {
-      openDirectFile(downloadUrl);
-    } else {
-      window.open("/transfer/success?kind=download", "_blank");
-      openDirectFile(downloadUrl);
-    }
+    openDirectFile(downloadUrl);
   }
 
   function handleDownloadClick() {
@@ -223,52 +212,18 @@ export default function DocumentViewer({
           )}
         </div>
 
-        {isTelegram() ? (
-          <TelegramAdGate
-            cancelLabel="Zurück"
-            description={<p>Sieh dir kurz eine Werbung an, um den Download freizuschalten.</p>}
-            followupLabel="Download starten"
-            onCancel={() => setDownloadGateOpen(false)}
-            onConfirm={() => {
-              handleDownload();
-              setDownloadGateOpen(false);
-            }}
-            open={downloadGateOpen}
-            title="Download freischalten"
-          />
-        ) : (
-          <ActionGateDialog
-            confirmLabel="Freischalten"
-            confirmHref={unlockUrl}
-            followupDescription={
-              <>
-                <p>Der Link ist geöffnet.</p>
-                <p>Klicke auf Weiter, um den Download direkt zu starten.</p>
-              </>
-            }
-            followupLabel="Weiter"
-            description={
-              <>
-                <p>
-                  Sie werden auf eine Werbeseite weitergeleitet. Dies ist
-                  erforderlich um den Service am laufen zu halten.
-                </p>
-                <p>Falls ein Popup kommt das bitte lösen</p>
-                <h1>
-                  Schließe danach den Werbetab und komme auf diesen Tab zurück
-                </h1>
-                <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
-              </>
-            }
-            onCancel={() => setDownloadGateOpen(false)}
-            onConfirm={() => {
-              handleDownload();
-              setDownloadGateOpen(false);
-            }}
-            open={downloadGateOpen}
-            title="Download freischalten"
-          />
-        )}
+        <TelegramAdGate
+          cancelLabel="Zurück"
+          description={<p>Sieh dir kurz eine Werbung an, um den Download freizuschalten.</p>}
+          followupLabel="Download starten"
+          onCancel={() => setDownloadGateOpen(false)}
+          onConfirm={() => {
+            handleDownload();
+            setDownloadGateOpen(false);
+          }}
+          open={downloadGateOpen}
+          title="Download freischalten"
+        />
       </section>
     </main>
   );

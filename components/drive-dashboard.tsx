@@ -11,7 +11,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { TelegramAdGate } from "@/components/telegram-ad-gate";
 import { useMonetagTG } from "@/components/monetag-tg-provider";
 import { CustomVideoPlayer } from "@/components/custom-video-player";
@@ -24,13 +23,11 @@ import { MobileDrawer } from "@/components/mobile-drawer";
 import { MobileSheet } from "@/components/mobile-sheet";
 import { useIsMobile } from "@/lib/use-media-query";
 import { useTelegram } from "@/components/telegram-provider";
-import { isTelegram } from "@/lib/telegram";
 import { decryptBlob, encryptFile } from "@/lib/file-crypto";
 import {
   deleteFileOnStreamshare,
   uploadFileToStreamshareWithProgress,
 } from "@/lib/streamshare-client";
-import { useClickThroughGate } from "@/components/use-click-through-gate";
 import {
   canPreviewFile,
   getFileTypeLabel,
@@ -480,7 +477,6 @@ export function DriveDashboard({
   const isMobile = useIsMobile();
   const { isInTelegram, hapticFeedback } = useTelegram();
   const { setupAutoInterstitial, clearAutoInterstitial } = useMonetagTG();
-  const { unlockUrl } = useClickThroughGate();
   const router = useRouter();
 
   useEffect(() => {
@@ -1561,58 +1557,24 @@ export function DriveDashboard({
         )}
       </header>
 
-      {isTelegram() ? (
-        <TelegramAdGate
-          cancelLabel="Zurück"
-          description={
-            <>
-              <p>
-                Sieh dir kurz eine Werbung an, um den Upload freizuschalten.
-              </p>
-            </>
-          }
-          followupLabel="Upload öffnen"
-          onCancel={() => setUploadGateOpen(false)}
-          onConfirm={() => {
-            openDriveUploadPage();
-            setUploadGateOpen(false);
-          }}
-          open={uploadGateOpen}
-          title="Upload freischalten"
-        />
-      ) : (
-        <ActionGateDialog
-          confirmLabel="Freischalten"
-          confirmHref={unlockUrl}
-          followupDescription={
-            <>
-              <p>Der Link ist geöffnet.</p>
-              <p>Klicke auf Weiter, um die Upload-Seite zu öffnen.</p>
-            </>
-          }
-          followupLabel="Weiter"
-          description={
-            <>
-              <p>
-                Sie werden auf eine Werbeseite weitergeleitet. Dies ist
-                erforderlich um den Service am laufen zu halten.
-              </p>
-              <p>Falls ein Popup kommt das bitte lösen</p>
-              <h1>
-                Schließe danach den Werbetab und komme auf diesen Tab zurück
-              </h1>
-              <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
-            </>
-          }
-          onCancel={() => setUploadGateOpen(false)}
-          onConfirm={() => {
-            openDriveUploadPage();
-            setUploadGateOpen(false);
-          }}
-          open={uploadGateOpen}
-          title="Upload freischalten"
-        />
-      )}
+      <TelegramAdGate
+        cancelLabel="Zurück"
+        description={
+          <>
+            <p>
+              Sieh dir kurz eine Werbung an, um den Upload freizuschalten.
+            </p>
+          </>
+        }
+        followupLabel="Upload öffnen"
+        onCancel={() => setUploadGateOpen(false)}
+        onConfirm={() => {
+          openDriveUploadPage();
+          setUploadGateOpen(false);
+        }}
+        open={uploadGateOpen}
+        title="Upload freischalten"
+      />
 
       <div className="drive-layout">
         <aside className="sidebar">

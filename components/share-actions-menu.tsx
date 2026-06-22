@@ -1,11 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ActionGateDialog } from "@/components/action-gate-dialog";
 import { TelegramAdGate } from "@/components/telegram-ad-gate";
 import { decryptBlob } from "@/lib/file-crypto";
-import { useClickThroughGate } from "@/components/use-click-through-gate";
-import { isTelegram } from "@/lib/telegram";
 
 type ShareActionsMenuProps = {
   fileId: string;
@@ -116,7 +113,6 @@ export function ShareActionsMenu({
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
-  const { unlockUrl } = useClickThroughGate();
   const [pendingAction, setPendingAction] = useState<
     "download" | "report" | "preview" | null
   >(null);
@@ -153,7 +149,6 @@ export function ShareActionsMenu({
     setStatus(null);
 
     try {
-      if (!isTelegram()) openDownloadSuccessTab();
       const response = await fetch(
         `/api/files/${fileId}/download?token=${encodeURIComponent(token)}&client=1`,
         { cache: "no-store" },
@@ -189,11 +184,7 @@ export function ShareActionsMenu({
   }
 
   function handleOpenPreview() {
-    if (isTelegram()) {
-      window.location.href = publicUrl;
-    } else {
-      window.open(publicUrl, "_blank", "noopener,noreferrer");
-    }
+    window.location.href = publicUrl;
     setOpen(false);
   }
 
@@ -291,82 +282,33 @@ export function ShareActionsMenu({
         </div>
       ) : null}
 
-      {isTelegram() ? (
-        <TelegramAdGate
-          cancelLabel="Zurück"
-          description={<p>Sieh dir kurz eine Werbung an, um die Aktion freizuschalten.</p>}
-          followupLabel="Aktion ausführen"
-          onCancel={() => setGateOpen(false)}
-          onConfirm={() => {
-            const nextAction = pendingAction;
-            setPendingAction(null);
-            setGateOpen(false);
+      <TelegramAdGate
+        cancelLabel="Zurück"
+        description={<p>Sieh dir kurz eine Werbung an, um die Aktion freizuschalten.</p>}
+        followupLabel="Aktion ausführen"
+        onCancel={() => setGateOpen(false)}
+        onConfirm={() => {
+          const nextAction = pendingAction;
+          setPendingAction(null);
+          setGateOpen(false);
 
-            if (nextAction === "download") {
-              void handleDownload();
-              return;
-            }
-
-            if (nextAction === "report") {
-              handleReport();
-              return;
-            }
-
-            if (nextAction === "preview") {
-              handleOpenPreview();
-            }
-          }}
-          open={gateOpen}
-          title="Aktion freischalten"
-        />
-      ) : (
-        <ActionGateDialog
-          confirmLabel="Freischalten"
-          confirmHref={unlockUrl}
-          followupDescription={
-            <>
-              <p>Der Link ist geöffnet.</p>
-              <p>Klicke auf Weiter, um die gewählte Aktion auszuführen.</p>
-            </>
+          if (nextAction === "download") {
+            void handleDownload();
+            return;
           }
-          followupLabel="Weiter"
-          description={
-            <>
-              <p>
-                Sie werden auf eine Werbeseite weitergeleitet. Dies ist
-                erforderlich um den Service am laufen zu halten.
-              </p>
-              <p>Falls ein Popup kommt das bitte lösen</p>
-              <h1>
-                Schließe danach den Werbetab und komme auf diesen Tab zurück
-              </h1>
-              <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
-            </>
+
+          if (nextAction === "report") {
+            handleReport();
+            return;
           }
-          onCancel={() => setGateOpen(false)}
-          onConfirm={() => {
-            const nextAction = pendingAction;
-            setPendingAction(null);
-            setGateOpen(false);
 
-            if (nextAction === "download") {
-              void handleDownload();
-              return;
-            }
-
-            if (nextAction === "report") {
-              handleReport();
-              return;
-            }
-
-            if (nextAction === "preview") {
-              handleOpenPreview();
-            }
-          }}
-          open={gateOpen}
-          title="Aktion freischalten"
-        />
-      )}
+          if (nextAction === "preview") {
+            handleOpenPreview();
+          }
+        }}
+        open={gateOpen}
+        title="Aktion freischalten"
+      />
     </div>
   );
 }
