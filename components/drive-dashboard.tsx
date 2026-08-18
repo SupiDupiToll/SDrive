@@ -190,6 +190,7 @@ type Props = {
   adminUsers: AdminUserRow[];
   isAdmin: boolean;
   referenceTime: number;
+  initialViewMode?: "drive" | "admin";
 };
 
 type TreeNode = FolderItem & {
@@ -427,6 +428,7 @@ export function DriveDashboard({
   adminUsers: initialAdminUsers,
   isAdmin: initialIsAdmin,
   referenceTime,
+  initialViewMode = "drive",
 }: Props) {
   const [files, setFiles] = useState(initialFiles);
   const [folders, setFolders] = useState(initialFolders);
@@ -434,7 +436,7 @@ export function DriveDashboard({
   const [currentLimit, setCurrentLimit] = useState(currentUserLimit);
   const [adminUsers, setAdminUsers] = useState(initialAdminUsers);
   const [isAdmin, setIsAdmin] = useState(initialIsAdmin);
-  const [viewMode, setViewMode] = useState<"drive" | "admin">("drive");
+  const [viewMode, setViewMode] = useState<"drive" | "admin">(initialViewMode);
   const [adminDrafts, setAdminDrafts] = useState(() =>
     makeAdminDrafts(initialAdminUsers),
   );
@@ -901,6 +903,14 @@ export function DriveDashboard({
       );
     }
   }, [isAdmin]);
+
+  useEffect(() => {
+    if (initialViewMode === "admin" && isAdmin) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      void loadAdminDashboard();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleCreateFolder() {
     const name = newFolderName.trim();
