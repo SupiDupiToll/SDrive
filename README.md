@@ -193,6 +193,6 @@ Die Datenbank besteht aus 8 Modellen:
 
 ---
 
-## Lizenz
+## License
 
-Siehe [LICENSE](./LICENSE).
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/legalcode.en)
