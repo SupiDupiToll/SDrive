@@ -164,7 +164,7 @@ export function DemoTransferView() {
             </div>
 
             <button className="primary-button transfer-submit" disabled type="button">
-              Transfer freischalten
+              Transfer erstellen
             </button>
           </div>
         </div>
@@ -269,7 +269,7 @@ export function DemoShareView() {
                 </small>
               </div>
               <button className="primary-button" disabled type="button">
-                Download freischalten
+                Download
               </button>
             </article>
           ))}

@@ -4,26 +4,18 @@ import {
   type ChangeEvent,
   type DragEvent,
   type FormEvent,
-  useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import Link from "next/link";
-import { ActionGateDialog } from "@/components/action-gate-dialog";
-import { TelegramAdGate } from "@/components/telegram-ad-gate";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
-import { SmartAdLink } from "@/components/smart-ad-link";
 import { TransferFilePreview } from "@/components/transfer-file-preview";
 import { encryptFile } from "@/lib/file-crypto";
 import {
   deleteFileOnStreamshare,
   uploadFileToStreamshareWithProgress,
 } from "@/lib/streamshare-client";
-import { useClickThroughGate } from "@/components/use-click-through-gate";
-import { useTelegram } from "@/components/telegram-provider";
-import { isTelegram } from "@/lib/telegram";
-import { useMonetagTG } from "@/components/monetag-tg-provider";
 
 type TransferUploadFormProps = {
   turnstileSiteKey: string | null;
@@ -156,17 +148,6 @@ export function TransferUploadForm({
   const [dragActive, setDragActive] = useState(false);
   const dropDepthRef = useRef(0);
   const successWindowRef = useRef<Window | null>(null);
-  const [transferGateOpen, setTransferGateOpen] = useState(false);
-  const { unlockUrl } = useClickThroughGate();
-  const { isInTelegram } = useTelegram();
-  const { setupAutoInterstitial, clearAutoInterstitial } = useMonetagTG();
-
-  useEffect(() => {
-    if (isInTelegram) {
-      setupAutoInterstitial(3);
-    }
-    return () => clearAutoInterstitial();
-  }, [isInTelegram, setupAutoInterstitial, clearAutoInterstitial]);
 
   const totalBytes = useMemo(
     () => files.reduce((sum, file) => sum + file.size, 0),
@@ -339,7 +320,7 @@ export function TransferUploadForm({
       return;
     }
 
-    setTransferGateOpen(true);
+    void submitTransfer();
   }
 
   function addFiles(nextFiles: File[]) {
@@ -431,11 +412,8 @@ export function TransferUploadForm({
           </strong>
           <span>
             Dateien ziehen, loslassen oder klicken, um sie auszuwählen. Bilder,
-            PDFs, Office-Dateien und mehr funktionieren. Für den schnellen{" "}
-            <SmartAdLink href="https://omg10.com/4/11095934">
-              Versand
-            </SmartAdLink>{" "}
-            reicht das hier.
+            PDFs, Office-Dateien und mehr funktionieren. Für den schnellen
+            Versand reicht das hier.
           </span>
           <div className="transfer-dropzone-hints">
             <span>Verschlüsselt im Browser</span>
@@ -544,10 +522,7 @@ export function TransferUploadForm({
         ) : (
           <p className="status status-error">
             Turnstile ist nicht konfiguriert. Bitte
-            `NEXT_PUBLIC_TURNSTILE_SITE_KEY` setzen, damit der{" "}
-            <SmartAdLink href="https://omg10.com/4/11095934">
-              Schutz
-            </SmartAdLink>{" "}
+            `NEXT_PUBLIC_TURNSTILE_SITE_KEY` setzen, damit der Schutz
             funktioniert.
           </p>
         )}
@@ -607,55 +582,8 @@ export function TransferUploadForm({
         disabled={busy || !turnstileSiteKey || !acceptedTerms}
         type="submit"
       >
-        {busy ? "Arbeitet..." : "Transfer freischalten"}
+        {busy ? "Arbeitet..." : "Transfer erstellen"}
       </button>
-
-      {isTelegram() ? (
-        <TelegramAdGate
-          cancelLabel="Zurück"
-          description={<p>Sieh dir kurz eine Werbung an, um den Transfer freizuschalten.</p>}
-          followupLabel="Transfer starten"
-          onCancel={() => setTransferGateOpen(false)}
-          onConfirm={() => {
-            void submitTransfer();
-            setTransferGateOpen(false);
-          }}
-          open={transferGateOpen}
-          title="Transfer freischalten"
-        />
-      ) : (
-        <ActionGateDialog
-          confirmLabel="Freischalten"
-          confirmHref={unlockUrl}
-          followupDescription={
-            <>
-              <p>Der Link ist geöffnet.</p>
-              <p>Klicke auf Weiter, um den Transfer direkt zu starten.</p>
-            </>
-          }
-          followupLabel="Weiter"
-          description={
-            <>
-              <p>
-                Sie werden auf eine Werbeseite weitergeleitet. Dies ist
-                erforderlich um den Service am laufen zu halten.
-              </p>
-              <p>Falls ein Popup kommt das bitte lösen</p>
-              <h1>
-                Schließe danach den Werbetab und komme auf diesen Tab zurück
-              </h1>
-              <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
-            </>
-          }
-          onCancel={() => setTransferGateOpen(false)}
-          onConfirm={() => {
-            void submitTransfer();
-            setTransferGateOpen(false);
-          }}
-          open={transferGateOpen}
-          title="Transfer freischalten"
-        />
-      )}
     </form>
   );
 }

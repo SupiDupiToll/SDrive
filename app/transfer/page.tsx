@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { TransferUploadForm } from "@/components/transfer-upload-form";
-import { SmartAdLink } from "@/components/smart-ad-link";
 import { publicEnv } from "@/lib/public-env";
 
 export default function TransferLandingPage() {
@@ -18,12 +17,7 @@ export default function TransferLandingPage() {
               <span className="status-pill status-pill-accent">
                 Turnstile zuerst
               </span>
-              <span className="status-pill">
-                <SmartAdLink href="https://omg10.com/4/11095934">
-                  Passwort
-                </SmartAdLink>{" "}
-                optional
-              </span>
+              <span className="status-pill">Passwort optional</span>
               <span className="status-pill">Max. 7 Tage</span>
             </div>
           </div>
@@ -44,11 +38,7 @@ export default function TransferLandingPage() {
 
           <p className="section-copy">
             Die Transfer-Dateien landen nicht in einem Sonderraum, sondern
-            direkt in der normalen{" "}
-            <SmartAdLink href="https://omg10.com/4/11095934">
-              Ablage
-            </SmartAdLink>
-            .
+            direkt in der normalen Ablage.
           </p>
 
           <div className="preview-list">

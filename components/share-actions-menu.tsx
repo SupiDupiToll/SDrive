@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ActionGateDialog } from "@/components/action-gate-dialog";
-import { TelegramAdGate } from "@/components/telegram-ad-gate";
 import { decryptBlob } from "@/lib/file-crypto";
-import { useClickThroughGate } from "@/components/use-click-through-gate";
 import { isTelegram } from "@/lib/telegram";
 
 type ShareActionsMenuProps = {
@@ -115,11 +112,6 @@ export function ShareActionsMenu({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
-  const [gateOpen, setGateOpen] = useState(false);
-  const { unlockUrl } = useClickThroughGate();
-  const [pendingAction, setPendingAction] = useState<
-    "download" | "report" | "preview" | null
-  >(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   function openDownloadSuccessTab() {
@@ -208,11 +200,6 @@ export function ShareActionsMenu({
     setOpen(false);
   }
 
-  function handleGateOpen() {
-    setGateOpen(true);
-    setOpen(false);
-  }
-
   return (
     <div className="share-actions-menu" ref={menuRef}>
       <button
@@ -232,10 +219,7 @@ export function ShareActionsMenu({
           <button
             className="share-action-item"
             disabled={busy}
-            onClick={() => {
-              setPendingAction("download");
-              handleGateOpen();
-            }}
+            onClick={() => void handleDownload()}
             role="menuitem"
             type="button"
           >
@@ -259,10 +243,7 @@ export function ShareActionsMenu({
 
           <button
             className="share-action-item"
-            onClick={() => {
-              setPendingAction("report");
-              handleGateOpen();
-            }}
+            onClick={handleReport}
             role="menuitem"
             type="button"
           >
@@ -274,10 +255,7 @@ export function ShareActionsMenu({
 
           <button
             className="share-action-item"
-            onClick={() => {
-              setPendingAction("preview");
-              handleGateOpen();
-            }}
+            onClick={handleOpenPreview}
             role="menuitem"
             type="button"
           >
@@ -290,83 +268,6 @@ export function ShareActionsMenu({
           {status ? <p className="share-action-status">{status}</p> : null}
         </div>
       ) : null}
-
-      {isTelegram() ? (
-        <TelegramAdGate
-          cancelLabel="Zurück"
-          description={<p>Sieh dir kurz eine Werbung an, um die Aktion freizuschalten.</p>}
-          followupLabel="Aktion ausführen"
-          onCancel={() => setGateOpen(false)}
-          onConfirm={() => {
-            const nextAction = pendingAction;
-            setPendingAction(null);
-            setGateOpen(false);
-
-            if (nextAction === "download") {
-              void handleDownload();
-              return;
-            }
-
-            if (nextAction === "report") {
-              handleReport();
-              return;
-            }
-
-            if (nextAction === "preview") {
-              handleOpenPreview();
-            }
-          }}
-          open={gateOpen}
-          title="Aktion freischalten"
-        />
-      ) : (
-        <ActionGateDialog
-          confirmLabel="Freischalten"
-          confirmHref={unlockUrl}
-          followupDescription={
-            <>
-              <p>Der Link ist geöffnet.</p>
-              <p>Klicke auf Weiter, um die gewählte Aktion auszuführen.</p>
-            </>
-          }
-          followupLabel="Weiter"
-          description={
-            <>
-              <p>
-                Sie werden auf eine Werbeseite weitergeleitet. Dies ist
-                erforderlich um den Service am laufen zu halten.
-              </p>
-              <p>Falls ein Popup kommt das bitte lösen</p>
-              <h1>
-                Schließe danach den Werbetab und komme auf diesen Tab zurück
-              </h1>
-              <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
-            </>
-          }
-          onCancel={() => setGateOpen(false)}
-          onConfirm={() => {
-            const nextAction = pendingAction;
-            setPendingAction(null);
-            setGateOpen(false);
-
-            if (nextAction === "download") {
-              void handleDownload();
-              return;
-            }
-
-            if (nextAction === "report") {
-              handleReport();
-              return;
-            }
-
-            if (nextAction === "preview") {
-              handleOpenPreview();
-            }
-          }}
-          open={gateOpen}
-          title="Aktion freischalten"
-        />
-      )}
     </div>
   );
 }

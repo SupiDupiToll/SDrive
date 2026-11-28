@@ -1,10 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ActionGateDialog } from "@/components/action-gate-dialog";
-import { TelegramAdGate } from "@/components/telegram-ad-gate";
 import { CloudflareTurnstile } from "@/components/cloudflare-turnstile";
-import { useClickThroughGate } from "@/components/use-click-through-gate";
 import { isTelegram } from "@/lib/telegram";
 
 type TransferDownloadButtonProps = {
@@ -18,8 +15,6 @@ export function TransferDownloadButton({
 }: TransferDownloadButtonProps) {
   const [challengeOpen, setChallengeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [gateOpen, setGateOpen] = useState(false);
-  const { unlockUrl } = useClickThroughGate();
   const successWindowRef = useRef<Window | null>(null);
 
   function buildSuccessUrl(downloadUrl: string) {
@@ -90,11 +85,9 @@ export function TransferDownloadButton({
         className="primary-button"
         disabled={busy}
         type="button"
-        onClick={() => {
-          setGateOpen(true);
-        }}
+        onClick={startDownloadFlow}
       >
-        {busy ? "Prüfe..." : "Download freischalten"}
+        {busy ? "Prüfe..." : "Download starten"}
       </button>
 
       {challengeOpen && siteKey ? (
@@ -139,53 +132,6 @@ export function TransferDownloadButton({
           </button>
         </div>
       ) : null}
-
-      {isTelegram() ? (
-        <TelegramAdGate
-          cancelLabel="Zurück"
-          description={<p>Sieh dir kurz eine Werbung an, um den Download freizuschalten.</p>}
-          followupLabel="Download starten"
-          onCancel={() => setGateOpen(false)}
-          onConfirm={() => {
-            startDownloadFlow();
-            setGateOpen(false);
-          }}
-          open={gateOpen}
-          title="Download freischalten"
-        />
-      ) : (
-        <ActionGateDialog
-          confirmLabel="Freischalten"
-          confirmHref={unlockUrl}
-          followupDescription={
-            <>
-              <p>Der Link ist geöffnet.</p>
-              <p>Klicke auf Weiter, um den Download zu starten.</p>
-            </>
-          }
-          followupLabel="Weiter"
-          description={
-            <>
-              <p>
-                Sie werden auf eine Werbeseite weitergeleitet. Dies ist
-                erforderlich um den Service am laufen zu halten.
-              </p>
-              <p>Falls ein Popup kommt das bitte lösen</p>
-              <h1>
-                Schließe danach den Werbetab und komme auf diesen Tab zurück
-              </h1>
-              <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
-            </>
-          }
-          onCancel={() => setGateOpen(false)}
-          onConfirm={() => {
-            startDownloadFlow();
-            setGateOpen(false);
-          }}
-          open={gateOpen}
-          title="Download freischalten"
-        />
-      )}
     </div>
   );
 }

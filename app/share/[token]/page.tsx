@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ShareActionsMenu } from "@/components/share-actions-menu";
 import { SharePreview } from "@/components/share-preview";
-import { SmartAdLink } from "@/components/smart-ad-link";
 import {
   getSharedFolderContext,
   resolveShareLink,
@@ -156,11 +155,7 @@ export default async function SharePage({
             <p className="eyebrow">Geteilter Ordner</p>
             <h1>{folderContext.currentFolder.name}</h1>
             <p className="hero-copy">
-              {share.createdBy.displayName} hat diesen Ordner mit dir{" "}
-              <SmartAdLink href="https://omg10.com/4/11095934">
-                geteilt
-              </SmartAdLink>
-              .
+              {share.createdBy.displayName} hat diesen Ordner mit dir geteilt.
             </p>
 
             <div className="share-meta-row">
@@ -330,11 +325,7 @@ export default async function SharePage({
           <p className="eyebrow">Geteilt</p>
           <h1>{share.file.name}</h1>
           <p className="hero-copy">
-            {share.createdBy.displayName} hat diese Datei mit dir{" "}
-            <SmartAdLink href="https://omg10.com/4/11095934">
-              geteilt
-            </SmartAdLink>
-            .
+            {share.createdBy.displayName} hat diese Datei mit dir geteilt.
           </p>
 
           <div className="share-meta-row">

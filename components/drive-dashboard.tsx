@@ -11,26 +11,20 @@ import {
   useRef,
   useState,
 } from "react";
-import { ActionGateDialog } from "@/components/action-gate-dialog";
-import { TelegramAdGate } from "@/components/telegram-ad-gate";
-import { useMonetagTG } from "@/components/monetag-tg-provider";
 import { CustomVideoPlayer } from "@/components/custom-video-player";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { RichTextPreview } from "@/components/rich-text-preview";
 import { LogoutButton } from "@/components/logout-button";
-import { SmartAdLink } from "@/components/smart-ad-link";
 import { MobileNav } from "@/components/mobile-nav";
 import { MobileDrawer } from "@/components/mobile-drawer";
 import { MobileSheet } from "@/components/mobile-sheet";
 import { useIsMobile } from "@/lib/use-media-query";
 import { useTelegram } from "@/components/telegram-provider";
-import { isTelegram } from "@/lib/telegram";
 import { decryptBlob, encryptFile } from "@/lib/file-crypto";
 import {
   deleteFileOnStreamshare,
   uploadFileToStreamshareWithProgress,
 } from "@/lib/streamshare-client";
-import { useClickThroughGate } from "@/components/use-click-through-gate";
 import {
   canPreviewFile,
   getFileTypeLabel,
@@ -476,21 +470,11 @@ export function DriveDashboard({
   const [shareEmail, setShareEmail] = useState("");
   const [shareRole, setShareRole] = useState<PermissionRole>("VIEWER");
   const [linkRole, setLinkRole] = useState<PermissionRole>("VIEWER");
-  const [uploadGateOpen, setUploadGateOpen] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const isMobile = useIsMobile();
   const { isInTelegram, hapticFeedback } = useTelegram();
-  const { setupAutoInterstitial, clearAutoInterstitial } = useMonetagTG();
-  const { unlockUrl } = useClickThroughGate();
   const router = useRouter();
-
-  useEffect(() => {
-    if (isInTelegram) {
-      setupAutoInterstitial(2);
-    }
-    return () => clearAutoInterstitial();
-  }, [isInTelegram, setupAutoInterstitial, clearAutoInterstitial]);
   const uploadSuccessWindowRef = useRef<Window | null>(null);
   const uploadSessionRef = useRef<string | null>(null);
 
@@ -1430,17 +1414,13 @@ export function DriveDashboard({
               </button>
             )}
 
-            <div className="ad-redirect-action">
-              <button
-                className="upload-button upload-button-inline"
-                onClick={() => {
-                  setUploadGateOpen(true);
-                }}
-                type="button"
-              >
-                Upload freischalten
-              </button>
-            </div>
+            <button
+              className="upload-button upload-button-inline"
+              onClick={openDriveUploadPage}
+              type="button"
+            >
+              Upload
+            </button>
 
             {uploadStatus ? (
               <div className="upload-status" aria-live="polite">
@@ -1513,7 +1493,7 @@ export function DriveDashboard({
               </button>
               <button
                 className="upload-button"
-                onClick={() => setUploadGateOpen(true)}
+                onClick={openDriveUploadPage}
                 type="button"
               >
                 Upload
@@ -1571,59 +1551,6 @@ export function DriveDashboard({
         )}
       </header>
 
-      {isTelegram() ? (
-        <TelegramAdGate
-          cancelLabel="Zurück"
-          description={
-            <>
-              <p>
-                Sieh dir kurz eine Werbung an, um den Upload freizuschalten.
-              </p>
-            </>
-          }
-          followupLabel="Upload öffnen"
-          onCancel={() => setUploadGateOpen(false)}
-          onConfirm={() => {
-            openDriveUploadPage();
-            setUploadGateOpen(false);
-          }}
-          open={uploadGateOpen}
-          title="Upload freischalten"
-        />
-      ) : (
-        <ActionGateDialog
-          confirmLabel="Freischalten"
-          confirmHref={unlockUrl}
-          followupDescription={
-            <>
-              <p>Der Link ist geöffnet.</p>
-              <p>Klicke auf Weiter, um die Upload-Seite zu öffnen.</p>
-            </>
-          }
-          followupLabel="Weiter"
-          description={
-            <>
-              <p>
-                Sie werden auf eine Werbeseite weitergeleitet. Dies ist
-                erforderlich um den Service am laufen zu halten.
-              </p>
-              <p>Falls ein Popup kommt das bitte lösen</p>
-              <h1>
-                Schließe danach den Werbetab und komme auf diesen Tab zurück
-              </h1>
-              <p>Das Popup bleibt offen, bis du auf Weiter klickst.</p>
-            </>
-          }
-          onCancel={() => setUploadGateOpen(false)}
-          onConfirm={() => {
-            openDriveUploadPage();
-            setUploadGateOpen(false);
-          }}
-          open={uploadGateOpen}
-          title="Upload freischalten"
-        />
-      )}
-
       <div className="drive-layout">
         <aside className="sidebar">
           <section className="sidebar-card sidebar-card-compact">
@@ -1631,10 +1558,7 @@ export function DriveDashboard({
             <strong>{buildUsageLabel(currentLimit, usage)}</strong>
             <span className="muted-inline">{currentUserEmail}</span>
             <span className="muted-inline">
-              {usage.fileCount} Dateien · {usage.folderCount}{" "}
-              <SmartAdLink href="https://omg10.com/4/11095934">
-                Ordner
-              </SmartAdLink>
+              {usage.fileCount} Dateien · {usage.folderCount} Ordner
             </span>
             <div className="usage-block">
               <div className="usage-head">
@@ -1681,11 +1605,7 @@ export function DriveDashboard({
             <p className="eyebrow">Transfer</p>
             <strong>Ohne Konto Dateien senden.</strong>
             <span className="muted-inline">
-              Bis zu 7 Tage, optional mit{" "}
-              <SmartAdLink href="https://omg10.com/4/11095934">
-                Passwort
-              </SmartAdLink>{" "}
-              und Turnstile.
+              Bis zu 7 Tage, optional mit Passwort und Turnstile.
             </span>
             <Link className="secondary-button" href="/transfer">
               Dateien senden
@@ -1825,13 +1745,7 @@ export function DriveDashboard({
                 <div>
                   <p className="eyebrow">Leer</p>
                   <h3>Dieser Ordner ist leer.</h3>
-                  <p>
-                    Lege einen{" "}
-                    <SmartAdLink href="https://omg10.com/4/11095934">
-                      Ordner
-                    </SmartAdLink>{" "}
-                    an oder lade Dateien hoch.
-                  </p>
+                  <p>Lege einen Ordner an oder lade Dateien hoch.</p>
                 </div>
               </article>
             ) : (
@@ -2024,15 +1938,7 @@ export function DriveDashboard({
             <section className="detail-card">
               <p className="eyebrow">Freigabe</p>
               <p className="section-copy">
-                Mit Personen{" "}
-                <SmartAdLink href="https://omg10.com/4/11095934">
-                  freigeben
-                </SmartAdLink>{" "}
-                oder direkt einen{" "}
-                <SmartAdLink href="https://omg10.com/4/11095934">
-                  Link
-                </SmartAdLink>{" "}
-                erzeugen.
+                Mit Personen freigeben oder direkt einen Link erzeugen.
               </p>
               <div className="detail-form">
                 <label>
@@ -2637,7 +2543,7 @@ export function DriveDashboard({
                       )}`}
                     </span>
                     {canEditFile(selectedFile, selectedFileRole ?? "VIEWER") ? (
-                      <div className="ad-redirect-action ad-redirect-action-inline-end">
+                      <div>
                         <button
                           className="primary-button"
                           disabled={editorSaving || editorLoading}
@@ -2730,9 +2636,7 @@ export function DriveDashboard({
 
       {isMobile ? (
         <MobileNav
-          onUpload={() => {
-            setUploadGateOpen(true);
-          }}
+          onUpload={openDriveUploadPage}
           onMenuToggle={() => setMobileDrawerOpen((prev) => !prev)}
           isMenuOpen={mobileDrawerOpen}
         />
@@ -2749,10 +2653,7 @@ export function DriveDashboard({
             <strong>{buildUsageLabel(currentLimit, usage)}</strong>
             <span className="muted-inline">{currentUserEmail}</span>
             <span className="muted-inline">
-              {usage.fileCount} Dateien · {usage.folderCount}{" "}
-              <SmartAdLink href="https://omg10.com/4/11095934">
-                Ordner
-              </SmartAdLink>
+              {usage.fileCount} Dateien · {usage.folderCount} Ordner
             </span>
             <div className="usage-block">
               <div className="usage-head">
@@ -2785,11 +2686,7 @@ export function DriveDashboard({
             <p className="eyebrow">Transfer</p>
             <strong>Ohne Konto Dateien senden.</strong>
             <span className="muted-inline">
-              Bis zu 7 Tage, optional mit{" "}
-              <SmartAdLink href="https://omg10.com/4/11095934">
-                Passwort
-              </SmartAdLink>{" "}
-              und Turnstile.
+              Bis zu 7 Tage, optional mit Passwort und Turnstile.
             </span>
             <Link
               className="secondary-button"

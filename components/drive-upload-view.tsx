@@ -10,7 +10,6 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { LogoutButton } from "@/components/logout-button";
-import { SmartAdLink } from "@/components/smart-ad-link";
 import { encryptFile } from "@/lib/file-crypto";
 import {
   deleteFileOnStreamshare,
@@ -321,12 +320,7 @@ export function DriveUploadView({
             <div className="transfer-dropzone-hints">
               <span>Mehrere Dateien möglich</span>
               <span>Klicken zum Auswählen</span>
-              <span>
-                <SmartAdLink href="https://omg10.com/4/11095934">
-                  Verschlüsselt
-                </SmartAdLink>{" "}
-                im Browser
-              </span>
+              <span>Verschlüsselt im Browser</span>
             </div>
           </div>
         </div>

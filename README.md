@@ -25,10 +25,6 @@
 - Der Server hat **niemals Zugriff** auf unverschlüsselte Inhalte
 - Große Dateien werden in 512-KB-Chunks mit eigenem IV pro Chunk verarbeitet ("SDC1"-Format)
 
-### 💰 Monetarisierung
-- Monetag-Werbeeinblendungen (Popunder, Vignetten)
-- Click-Through-Ad-Gate vor dem Hochladen
-
 ---
 
 ## Technologie-Stack
