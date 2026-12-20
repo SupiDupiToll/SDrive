@@ -4,6 +4,7 @@ import { getCurrentUser, isAdminEmail } from "@/lib/auth";
 import { listAccessibleFiles, listOwnedFolders } from "@/lib/drive";
 import { getUserLimit, getUserUsage, listAdminUsers } from "@/lib/limits";
 import { getReferenceTime } from "@/lib/time";
+import { decryptEncryptionKey } from "@/lib/key-encryption";
 
 export default async function HomePage() {
   const user = await getCurrentUser();
@@ -118,7 +119,7 @@ export default async function HomePage() {
         createdAt: file.createdAt.toISOString(),
         updatedAt: file.updatedAt.toISOString(),
         folderId: file.folderId,
-        encryptionKey: file.encryptionKey,
+        encryptionKey: decryptEncryptionKey(file.encryptionKey),
         iv: file.iv,
         owner: {
           displayName: file.owner.displayName,

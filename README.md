@@ -156,7 +156,13 @@ STACK_ADMIN_EMAILS="admin@example.com"
 # Cloudflare Turnstile (optional)
 NEXT_PUBLIC_TURNSTILE_SITE_KEY="your-turnstile-site-key"
 TURNSTILE_SECRET_KEY="your-turnstile-secret-key"
+
+# Verschluesselung der Dateischluessel in der Datenbank (32 Bytes, Base64)
+# Erzeugen mit: openssl rand -base64 32
+ENCRYPTION_KEY="your-base64-encoded-32-byte-key"
 ```
+
+Die Dateischluessel in `DriveFile.encryptionKey` und `TransferFile.encryptionKey` werden mit `ENCRYPTION_KEY` per AES-256-GCM verschluesselt gespeichert. Bestehende Klartext-Werte bleiben lesbar und koennen mit `pnpm encrypt-keys` (mit gesetztem `ENCRYPTION_KEY` und `DATABASE_URL`) umgestellt werden. `ENCRYPTION_KEY` verlieren heisst: verschluesselte Dateischluessel sind nicht mehr entschluesselbar.
 
 ## Skripte
 
@@ -168,6 +174,7 @@ TURNSTILE_SECRET_KEY="your-turnstile-secret-key"
 | `pnpm lint` | ESLint ausführen |
 | `pnpm prisma:generate` | Prisma-Client generieren |
 | `pnpm prisma:migrate` | Datenbank-Migrationen ausführen |
+| `pnpm encrypt-keys` | Bestehende Dateischluessel in der Datenbank verschluesseln |
 
 ## Datenbank-Schema (Prisma)
 

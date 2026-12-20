@@ -1,5 +1,6 @@
 import { webcrypto } from "node:crypto";
 import { NextResponse } from "next/server";
+import { decryptEncryptionKey } from "@/lib/key-encryption";
 import { STREAMSHARE_BASE } from "@/lib/streamshare";
 
 type FilePayload = {
@@ -112,7 +113,9 @@ export async function createDecryptedFileResponse(
   }
 
   const encrypted = Uint8Array.from(await loadEncryptedFile(file));
-  const keyBytes = Uint8Array.from(Buffer.from(file.encryptionKey, "base64"));
+  const keyBytes = Uint8Array.from(
+    Buffer.from(decryptEncryptionKey(file.encryptionKey), "base64"),
+  );
   const key = await cryptoApi.subtle.importKey(
     "raw",
     toArrayBuffer(keyBytes),
