@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { deleteStoredFile } from "@/lib/storage";
 import { rejectCrossOrigin } from "@/lib/request-security";
 import { buildStreamshareDownloadLink, deleteFileOnStreamshare } from "@/lib/streamshare";
+import { encryptEncryptionKey } from "@/lib/key-encryption";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -80,7 +81,7 @@ async function saveUploadedFile(request: Request, id: string) {
       downloadLink: resolvedDownloadLink,
       size: Number.isFinite(size) ? Math.max(0, Math.floor(size)) : access.file.size,
       mimeType,
-      encryptionKey,
+      encryptionKey: encryptEncryptionKey(encryptionKey),
       iv,
     },
   });
@@ -94,7 +95,7 @@ async function saveUploadedFile(request: Request, id: string) {
     void deleteStoredFile(access.file.storageKey).catch(() => undefined);
   }
 
-  return NextResponse.json({ file: updated });
+  return NextResponse.json({ file: { ...updated, encryptionKey } });
 }
 
 export async function GET(

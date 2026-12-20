@@ -8,6 +8,7 @@ import {
 import { promisify } from "node:util";
 import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
+import { encryptEncryptionKey } from "@/lib/key-encryption";
 import { cleanupExpiredTransferPackages } from "@/lib/cleanup";
 
 const scrypt = promisify(scryptCallback);
@@ -195,7 +196,7 @@ export async function createTransferPackage(params: {
           downloadLink: file.downloadLink ?? null,
           size: file.size,
           mimeType: file.mimeType ?? null,
-          encryptionKey: file.encryptionKey,
+          encryptionKey: encryptEncryptionKey(file.encryptionKey),
           iv: file.iv,
         })),
       },

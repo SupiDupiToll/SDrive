@@ -9,6 +9,11 @@ const envSchema = z.object({
   STACK_ADMIN_EMAILS: z.string().optional(),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.string().optional(),
+  ENCRYPTION_KEY: z
+    .string()
+    .refine((value) => Buffer.from(value, "base64").length === 32, {
+      message: "muss 32 Bytes (Base64) sein",
+    }),
 });
 
 const parsed = envSchema.safeParse({
@@ -21,6 +26,7 @@ const parsed = envSchema.safeParse({
   STACK_ADMIN_EMAILS: process.env.STACK_ADMIN_EMAILS,
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
   TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
+  ENCRYPTION_KEY: process.env.ENCRYPTION_KEY,
 });
 
 if (!parsed.success) {

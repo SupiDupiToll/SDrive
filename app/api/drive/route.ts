@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser, isAdminEmail } from "@/lib/auth";
 import { listAccessibleFiles, listOwnedFolders } from "@/lib/drive";
 import { getUserLimit, getUserUsage, listAdminUsers } from "@/lib/limits";
+import { decryptEncryptionKey } from "@/lib/key-encryption";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,7 +31,10 @@ export async function GET() {
     const adminUsers = admin ? await listAdminUsers() : [];
 
     return NextResponse.json({
-      files,
+      files: files.map((file) => ({
+        ...file,
+        encryptionKey: decryptEncryptionKey(file.encryptionKey),
+      })),
       folders,
       usage,
       limit,

@@ -5,6 +5,10 @@ import { ensureUploadWithinLimit } from "@/lib/limits";
 import { prisma } from "@/lib/prisma";
 import { rejectCrossOrigin } from "@/lib/request-security";
 import { buildStreamshareDownloadLink } from "@/lib/streamshare";
+import {
+  decryptEncryptionKey,
+  encryptEncryptionKey,
+} from "@/lib/key-encryption";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,7 +21,12 @@ export async function GET() {
     }
 
     const files = await listAccessibleFiles(user.id);
-    return NextResponse.json({ files });
+    return NextResponse.json({
+      files: files.map((file) => ({
+        ...file,
+        encryptionKey: decryptEncryptionKey(file.encryptionKey),
+      })),
+    });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Unbekannter Serverfehler";
@@ -97,13 +106,16 @@ export async function POST(request: NextRequest) {
         downloadLink: resolvedDownloadLink,
         size: Number.isFinite(size) ? Math.max(0, Math.floor(size)) : 0,
         mimeType,
-        encryptionKey,
+        encryptionKey: encryptEncryptionKey(encryptionKey),
         iv,
         folderId,
       },
     });
 
-    return NextResponse.json({ file: created }, { status: 201 });
+    return NextResponse.json(
+      { file: { ...created, encryptionKey } },
+      { status: 201 },
+    );
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Unbekannter Serverfehler";

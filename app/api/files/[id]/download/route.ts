@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getFileAccess, getSharedFileAccess } from "@/lib/drive";
 import { createDecryptedFileResponse } from "@/lib/file-response";
 import { buildStreamshareDownloadLink } from "@/lib/streamshare";
+import { decryptEncryptionKey } from "@/lib/key-encryption";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,7 +44,7 @@ export async function GET(
         name: file.name,
         mimeType: file.mimeType,
         downloadLink: buildStreamshareDownloadLink(file.storageKey),
-        encryptionKey: file.encryptionKey,
+        encryptionKey: decryptEncryptionKey(file.encryptionKey),
         iv: file.iv,
       });
     }
